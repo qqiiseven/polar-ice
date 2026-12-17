@@ -1,274 +1,814 @@
-// Orthographic ray/sphere intersection. Use the inverse camera rotation to
-// sample Natural Earth and the Hughes 1980 north polar stereographic grid.
+// Polar stereographic sampling on an orthographic globe. Terrain and ice
+// textures are lighting effects, never quantitative encodings of thickness.
 const Globe = (() => {
   const C = document.getElementById("globe"),
-    ctx = C.getContext("2d"),
-    D = Math.PI / 180;
-  const masks = POLAR.ice.map((a) => {
-    let m = new Uint8Array(304 * 448);
-    for (let i = 0; i < a.length; i += 2) m.fill(1, a[i], a[i] + a[i + 1]);
+    ctx = C.getContext("2d");
+  const D = Math.PI / 180,
+    R = 0.474,
+    SIZE = 1280,
+    PREVIEW = 452;
+  const initial = { lon: -90, lat: 81, zoom: 1 };
+  const english = location.search.includes("english");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const wrap = (n) => ((((n + 180) % 360) + 360) % 360) - 180;
+  const center = { ...initial };
+  const masks = POLAR.ice.map((runs) => {
+    const m = new Uint8Array(304 * 448);
+    for (let k = 0; k < runs.length; k += 2)
+      m.fill(1, runs[k], runs[k] + runs[k + 1]);
+    // Only shade the inner edge. Never dilate or smooth the observed mask.
+    for (let i = 0; i < m.length; i++)
+      if (m[i] && !(m[i - 1] && m[i + 1] && m[i + 304] && m[i - 304])) m[i] = 2;
     return m;
   });
-  let land,
-    lon = -80,
-    lat = 80,
-    zoom = 1.03,
-    drag = null,
-    state = [46, 0, true],
+  let selection = [46, 0, true],
+    atlas,
     cache,
-    queued = false;
+    hit,
+    queued = false,
+    flight;
+  const fingers = new Map();
+  // Hughes 1980 ellipsoid, NSIDC northern grid. The geographic pole lies
+  // at column 154, row 234. Numerical values come from the published CSV.
   const e = Math.sqrt(2 / 298.279411123064 - 1 / 298.279411123064 ** 2);
-  const ts = (phi) =>
-    Math.tan(Math.PI / 4 - phi / 2) /
-    Math.pow((1 - e * Math.sin(phi)) / (1 + e * Math.sin(phi)), e / 2);
+  const ts = (p) =>
+    Math.tan(Math.PI / 4 - p / 2) /
+    Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2);
   const f =
     (6378273 * Math.cos(70 * D)) /
     Math.sqrt(1 - e * e * Math.sin(70 * D) ** 2) /
     ts(70 * D) /
     25000;
-  const rho = Float32Array.from(
-    { length: 18001 },
-    (_, i) => f * ts((i / 100 - 90) * D),
+  const radius = Float32Array.from(
+    { length: 52001 },
+    (_, i) => f * ts((38 + i / 1000) * D),
   );
-  function isLand(lon, lat) {
-    return (
-      land[
-        (Math.min(2159, Math.max(0, Math.floor((90 - lat) * 12))) * 4320 +
-          Math.floor(((lon + 540) % 360) * 12)) *
-          4
-      ] > 128
-    );
-  }
-  function raster() {
-    // During a drag use a smaller framebuffer, then restore full resolution on release.
-    const target = drag ? 388 : 850;
-    if (C.width !== target) {
-      C.width = C.height = target;
+  // A fixed multiscale texture is sampled in projected coordinates. Rotating
+  // the globe does not scramble details or cause flicker during playback.
+  function iceGrain() {
+    const texture = new Float32Array(512 * 512);
+    let seed = 283;
+    function rng() {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296 - 0.5;
     }
-    const w = C.width,
-      H = w * w,
-      rad = w * 0.432 * zoom,
+    for (const span of [64, 24, 12, 5, 2, 1]) {
+      const side = Math.floor(512 / span),
+        field = Float32Array.from({ length: side * side }, rng);
+      for (let j = 0; j < 512; j++)
+        for (let i = 0; i < 512; i++) {
+          const u = (i * side) / 512,
+            v = (j * side) / 512,
+            x = u | 0,
+            y = v | 0,
+            dx = u - x,
+            dy = v - y;
+          const a = y * side,
+            b = ((y + 1) % side) * side,
+            x1 = (x + 1) % side;
+          const val =
+            (1 - dy) * ((1 - dx) * field[a + x] + dx * field[a + x1]) +
+            dy * ((1 - dx) * field[b + x] + dx * field[b + x1]);
+          texture[j * 512 + i] += val * (span === 1 ? 12 : 8);
+        }
+    }
+    return texture;
+  }
+  const grain = iceGrain();
+  function project(w) {
+    const key = w * w;
+    return {
+      image: ctx.createImageData(w, w),
+      base: new Uint8ClampedArray(4 * key),
+      id: new Uint32Array(key),
+      pixels: new Uint32Array(key),
+      shade: new Uint8ClampedArray(key),
+      n: 0,
+    };
+  }
+  const views = new Map();
+  function raster(preview) {
+    if (!atlas) return;
+    const w = preview ? PREVIEW : SIZE;
+    if (C.width !== w || C.height !== w) C.width = C.height = w;
+    if (!views.has(w)) views.set(w, project(w));
+    cache = views.get(w);
+    const { base, id, pixels, shade } = cache;
+    const { lon, lat, zoom } = center;
+    const rad = w * R * zoom,
       phi = lat * D,
       lambda = lon * D,
       sp = Math.sin(phi),
       cp = Math.cos(phi);
-    const out = ctx.createImageData(w, w),
-      a = out.data,
-      map = new Int32Array(H).fill(-1),
-      light = new Uint8Array(H);
-    for (let j = 0; j < w; j++)
+    let count = 0;
+    base.fill(0);
+    for (let j = 0; j < w; j++) {
+      const v = (w * 0.5 - j - 0.5) / rad;
       for (let i = 0; i < w; i++) {
-        let v = (w * 0.48 - j) / rad,
-          u = (i - w * 0.5) / rad,
+        const u = (i + 0.5 - w * 0.5) / rad,
           q = 1 - u * u - v * v;
-        if (q <= 0) continue;
-        const z = Math.sqrt(q),
-          y = v * cp + z * sp,
-          p = Math.asin(Math.max(-1, Math.min(1, y))),
-          l = lambda + Math.atan2(u, z * cp - v * sp);
-        let L = l / D,
-          P = p / D,
-          k = w * j + i,
-          b = k * 4;
-        const sun = 0.87 + 0.13 * z - 0.09 * u + 0.08 * v,
-          edge = 1 - z,
-          grid =
-            Math.abs(Math.sin(p * 18)) < 0.024 ||
-            Math.abs(Math.sin(l * 6)) < 0.012 / Math.max(0.12, Math.cos(p))
-              ? 12
-              : 0;
-        let col = isLand(L, P)
-          ? [151, 186, 202]
-          : [17 + 21 * edge, 113 + 33 * edge, 177 + 22 * edge];
-        for (let h = 0; h < 3; h++)
-          a[b + h] = col[h] * sun + grid + edge ** 5 * 45;
-        a[b + 3] = 255;
-        if (P > 38) {
-          const r = rho[Math.round((P + 90) * 100)],
-            t = l + Math.PI / 4,
-            x = Math.floor(154 + r * Math.sin(t)),
-            row = Math.floor(234 + r * Math.cos(t));
-          if (x >= 0 && x < 304 && row >= 0 && row < 448) {
-            map[k] = row * 304 + x;
-            light[k] = Math.min(255, 248 * sun + grid * 0.45);
-          }
+        if (q <= 0 || (zoom > 1 && (1 - q) * zoom * zoom > 1)) continue;
+        const z = Math.sqrt(q);
+        const p = Math.asin(clamp(v * cp + z * sp, -1, 1));
+        const l = lambda + Math.atan2(u, z * cp - v * sp);
+        const P = p / D,
+          ax = clamp(((l / D + 540) % 360) * 12 - 0.5, 0, 4318.999),
+          ay = clamp((90 - P) * 12 - 0.5, 0, 2158.999);
+        const k = (j * w + i) * 4;
+        const x0 = ax | 0,
+          y0 = ay | 0,
+          b = y0 * 4320 + x0;
+        // Bilinear filtering applies to the decorative basemap only.
+        let t = atlas[b],
+          coverage = t >> 8;
+        if (!preview) {
+          const dx = ax - x0,
+            dy = ay - y0,
+            a = atlas[b + 1],
+            c = atlas[b + 4320],
+            d = atlas[b + 4321];
+          coverage =
+            (1 - dy) * (coverage * (1 - dx) + (a >> 8) * dx) +
+            dy * ((c >> 8) * (1 - dx) + (d >> 8) * dx);
+          t = (1 - dy) * (t * (1 - dx) + a * dx) + dy * (c * (1 - dx) + d * dx);
         }
+        const ocean = 1 - coverage;
+        const height = t - 256 * coverage;
+        const sun = 0.77 * z - 0.39 * u + 0.5 * v;
+        const edge = 1 - z,
+          haze = edge * edge,
+          glint = Math.max(0, sun);
+        const focus = glint * glint;
+        // The near and far sides use different blue hues to preserve relief
+        // in shadow. The coast tint draws the eye to the irregular ice edge.
+        const relief = height - 128;
+        const light = 117 + 71 * sun + relief * (0.64 + 0.36 * z);
+        const salt = grain[((ay | 0) & 511) * 512 + ((ax | 0) & 511)] * 0.39;
+        const shelf = height - 50 + salt;
+        const red =
+          4 + 9 * glint + 12 * focus * focus + 20 * haze + 0.12 * shelf;
+        const green =
+          54 + 52 * sun + 24 * focus * focus + 0.54 * shelf + 55 * haze;
+        const blue = 128 + 58 * sun + 16 * focus + 0.33 * shelf + 67 * haze;
+        base[k] = coverage * (light + 21 * haze) + ocean * red;
+        base[k + 1] =
+          coverage * (light * 0.77 + 67 + 10 * haze) + ocean * green;
+        base[k + 2] = coverage * (light * 0.59 + 118) + ocean * blue;
+        base[k + 3] = Math.min(255, q * rad * 127.5);
+        if (P <= 38) continue;
+        const rho = radius[Math.round((P - 38) * 1000)],
+          angle = l + Math.PI / 4;
+        const x = 154 + rho * Math.sin(angle),
+          y = 234 + rho * Math.cos(angle);
+        if (x < 0 || x >= 304 || y < 0 || y >= 448) continue;
+        id[count] = (y | 0) * 304 + (x | 0);
+        pixels[count] = k;
+        shade[count] =
+          226 + 25 * sun + grain[((y * 8) & 511) * 512 + ((x * 8) & 511)] * 1.8;
+        count++;
       }
-    cache = { out, map, light, base: new Uint8ClampedArray(a) };
+    }
+    cache.n = count;
     paint();
+    C.dataset.ready = "1";
   }
   function paint() {
     if (!cache) return;
-    const { out, map, base, light } = cache,
-      a = out.data,
-      [year, ref, compare] = state,
+    const { image, base, id, pixels, shade, n } = cache,
+      a = image.data;
+    const [year, ref, compare] = selection,
       m = masks[year],
       old = masks[ref];
     a.set(base);
-    for (let k = 0; k < map.length; k++) {
-      const v = map[k];
-      if (v < 0) continue;
-      const b = k * 4;
-      if (m[v]) {
-        let shade = light[k];
-        a[b] = shade - 6;
-        a[b + 1] = shade + 3;
-        a[b + 2] = 255;
-        if (compare && !old[v]) {
-          a[b] = 110;
-          a[b + 1] = 231;
-          a[b + 2] = 230;
-        }
-      } else if (compare && old[v]) {
-        a[b] = 83;
-        a[b + 1] = 181;
-        a[b + 2] = 236;
+    for (let i = 0; i < n; i++) {
+      const ix = id[i],
+        v = m[ix],
+        b = compare ? old[ix] : v;
+      if (!v && !b) continue;
+      const k = pixels[i],
+        s = shade[i];
+      if (v && b) {
+        const delta = (v === 2 ? 21 : 0) + 255 - s;
+        a[k] = 255 - 1.33 * delta;
+        a[k + 1] = 255 - 0.42 * delta;
+        a[k + 2] = 255 - 0.14 * delta;
+      } else if (b) {
+        a[k] = 255 - (255 - s) * 0.18;
+        a[k + 1] = 132 + (s - 240) * 0.7;
+        a[k + 2] = 95 + (s - 240) * 0.55;
+      } else {
+        a[k] = 70 + (s - 240) * 0.95;
+        a[k + 1] = 224 + (s - 240) * 0.32;
+        a[k + 2] = 186 + (s - 240) * 0.4;
       }
     }
-    ctx.putImageData(out, 0, 0);
-    const w = C.width;
+    ctx.putImageData(image, 0, 0);
+    decorate();
+  }
+
+  const labelSpace = () => Math.max(260, C.clientWidth || 590);
+  function decorate() {
+    const css = labelSpace(),
+      s = C.width / css,
+      r = css * R * center.zoom,
+      half = css / 2;
+    const phi = center.lat * D,
+      sp = Math.sin(phi),
+      cp = Math.cos(phi);
+    function point(lon, lat) {
+      const a = (lon - center.lon) * D,
+        v = lat * D;
+      const h = Math.cos(a) * Math.cos(v);
+      return [
+        half + r * Math.cos(v) * Math.sin(a),
+        half - r * (Math.sin(v) * cp - h * sp),
+        Math.sin(v) * sp + h * cp,
+      ];
+    }
     ctx.save();
-    ctx.font =
-      "600 " +
-      Math.round(((C.clientWidth < 450 ? 28 : 21) * w) / 850) +
-      'px "PingFang SC",sans-serif';
-    ctx.textAlign = "center";
-    for (let [name, l, p] of [
-      ["格陵兰", -42, 74],
-      ["加拿大", -112, 62],
-      ["俄罗斯", 111, 63],
-      ["北极点", 0, 90],
-      ["哈德逊湾", -85, 59],
-    ]) {
-      if (location.search.includes("english"))
-        name = {
-          格陵兰: "Greenland",
-          俄罗斯: "Russia",
-          加拿大: "Canada",
-          北极点: "North Pole",
-          哈德逊湾: "Hudson Bay",
-        }[name];
-      let d = (l - lon) * D,
-        t = p * D,
-        g = lat * D,
-        z = Math.sin(t) * Math.sin(g) + Math.cos(t) * Math.cos(d) * Math.cos(g);
-      if (z < 0.2) continue;
-      const x = w * (0.5 + 0.432 * zoom * Math.cos(t) * Math.sin(d)),
-        y =
-          w *
-          (0.48 -
-            0.432 *
-              zoom *
-              (Math.sin(t) * Math.cos(g) -
-                Math.cos(t) * Math.cos(d) * Math.sin(g)));
-      if (x < w * 0.082 || x > w * 0.918 || y < w * 0.054 || y > w * 0.904)
-        continue;
-      if (p === 90 || p === 59) {
-        ctx.beginPath();
-        ctx.arc(x, y, (6 * w) / 850, 0, Math.PI * 2);
-        ctx.fillStyle = "#004b88";
-        ctx.fill();
-        ctx.strokeStyle = "white";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+    ctx.scale(s, s);
+    // Fine curved graticule, clipped to the hemisphere facing the viewer.
+    function curve(fn, start, end) {
+      let pen = false;
+      for (let i = start; i <= end; i += 1.5) {
+        const [x, y, z] = fn(i);
+        if (z <= 0.035) {
+          pen = false;
+          continue;
+        }
+        if (pen) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+        pen = true;
       }
-      ctx.lineWidth = (5 * w) / 850;
+    }
+    ctx.beginPath();
+    for (let p = -75; p <= 75; p += 15) curve((a) => point(a, p), -180, 180);
+    for (let l = -180; l < 180; l += 30) curve((a) => point(l, a), -84, 84);
+    ctx.strokeStyle = "rgba(216,247,255,.26)";
+    ctx.lineWidth = 0.58;
+    ctx.stroke();
+    ctx.beginPath();
+    curve((a) => point(a, 66.56), -180, 180);
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = "rgba(232,251,255,.5)";
+    ctx.lineWidth = 0.88;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Optically thin atmosphere at the limb and a soft daylight reflection.
+    {
+      const frame = css * R;
+      if (center.zoom > 1) {
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.beginPath();
+        ctx.arc(half, half, frame, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+      }
+      const atmosphere = ctx.createRadialGradient(
+        half,
+        half,
+        frame * 0.77,
+        half,
+        half,
+        frame * 1.05,
+      );
+      for (const [x, color] of [
+        [0, "#96eaff00"],
+        [0.48, "#7acbfc25"],
+        [0.71, "#b7f0ff6b"],
+        [0.802, "#dbf9ffc7"],
+        [0.82, "#f1ffffdc"],
+        [0.827, "#8fdfff7d"],
+        [1, "#96dcff00"],
+      ])
+        atmosphere.addColorStop(x, color);
+      ctx.fillStyle = atmosphere;
+      ctx.fillRect(0, 0, css, css);
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(half, half, css * R, 0, Math.PI * 2);
+    ctx.clip();
+    const light = ctx.createRadialGradient(
+      half - r * 0.44,
+      half - r * 0.63,
+      0,
+      half - r * 0.44,
+      half - r * 0.63,
+      r * 0.81,
+    );
+    light.addColorStop(0, "#f1ffff6b");
+    light.addColorStop(0.58, "#dcffff22");
+    light.addColorStop(1, "#c8ecff00");
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, css, css);
+    ctx.restore();
+    const size = clamp(css * 0.022, 11, 15);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const font = '"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif';
+    const [px, py, pz] = point(0, 90);
+    if (pz > 0.3 && Math.hypot(px - half, py - half) < css * R - 28) {
+      ctx.font = "650 " + size * 0.83 + "px " + font;
+      ctx.fillStyle = "#154875";
+      ctx.strokeStyle = "rgba(255,255,255,.75)";
+      ctx.lineWidth = 2.3;
+      ctx.strokeText("90° N", px, py + 13);
+      ctx.fillText("90° N", px, py + 13);
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fill();
+    }
+    // Subdued place names and one selectable callout for the study area.
+    let [hx, hy, hz] = point(-85, 59);
+    const sign = hx > css * 0.68 ? -1 : 1;
+    let ly = hy + (hy > css * 0.78 ? -1 : 1) * Math.max(30, css * 0.086);
+    let lx = clamp(hx + sign * Math.max(68, css * 0.157), 62, css - 62);
+    if (Math.abs(lx - px) < 75 && Math.abs(ly - py) < 50) {
+      lx = clamp(hx - sign * Math.max(68, css * 0.157), 62, css - 62);
+      ly = hy + (hy > py ? 1 : -1) * Math.max(30, css * 0.086);
+    }
+    // Keep the entire label inside the circular canvas even on phones.
+    ly = clamp(ly, css * 0.15, css * 0.85);
+    const reach =
+      Math.sqrt((half - 3) ** 2 - (Math.abs(ly - half) + 17) ** 2) -
+      (english ? 60 : 49);
+    lx = clamp(lx, half - reach, half + reach);
+    for (const [name, label, lon, lat] of [
+      ["俄罗斯", "Russia", 112, 57],
+      ["加拿大", "Canada", -117, 55],
+      ["格陵兰", "Greenland", -41, 71],
+    ]) {
+      let [x, y, z] = point(lon, lat);
+      if (
+        z < 0.5 ||
+        Math.hypot(x - half, y - half) > css * R - 34 ||
+        Math.hypot(x - px, y - py) < 52 ||
+        (hz > 0.3 &&
+          (Math.hypot(x - hx, y - hy) < 42 ||
+            (Math.abs(x - lx) < 80 && Math.abs(y - ly) < 38)))
+      )
+        continue;
+      ctx.font = "600 " + size * 0.9 + "px " + font;
+      ctx.fillStyle = "#19416d";
+      ctx.shadowColor = "rgba(237,250,255,.94)";
+      ctx.shadowBlur = 5 * s;
+      ctx.fillText(english ? label : name, x, y);
+      ctx.shadowBlur = 0;
+    }
+    hit = null;
+    if (hz > 0.34 && Math.hypot(hx - half, hy - half) < css * R - 15) {
+      ctx.font = "600 " + size + "px " + font;
+      const label = english ? "Hudson Bay" : "哈德逊湾";
+      const width = ctx.measureText(label).width + 38,
+        height = size + 16;
+      const gl = lx - Math.sign(lx - hx) * (width / 2 - 10);
+      ctx.shadowColor = "rgba(8,38,88,.24)";
+      ctx.shadowBlur = 4 * s;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(gl, ly);
+      ctx.lineTo(lx, ly);
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "white";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(hx, hy, 11, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(251,114,66,.33)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ff7348";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.shadowBlur = 9 * s;
+      ctx.shadowOffsetY = 2 * s;
+      ctx.beginPath();
+      ctx.roundRect(lx - width / 2, ly - height / 2, width, height, height / 2);
+      ctx.fillStyle = "rgba(251,254,255,.96)";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = "#114577";
+      ctx.fillText(label, lx - 7, ly + 1);
+      ctx.strokeStyle = "#237ec0";
+      ctx.lineWidth = 1.45;
+      ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(245,253,255,.9)";
-      ctx.strokeText(name, x, y - (14 * w) / 850);
-      ctx.fillStyle = "#124a72";
-      ctx.fillText(name, x, y - (14 * w) / 850);
+      let tx = lx + width / 2 - 15,
+        ty = ly;
+      if (focused()) {
+        ctx.translate(tx, ty);
+        ctx.rotate(Math.PI);
+        tx = ty = 0;
+      }
+      ctx.beginPath();
+      ctx.moveTo(tx - 3, ty + 3);
+      ctx.lineTo(tx + 3, ty - 3);
+      ctx.moveTo(tx - 3, ty - 3);
+      ctx.lineTo(tx + 3, ty - 3);
+      ctx.lineTo(tx + 3, ty + 3);
+      ctx.stroke();
+      hit = (x, y) =>
+        Math.hypot(x - hx, y - hy) < 20 ||
+        (Math.abs(x - lx) <= width / 2 + 5 &&
+          Math.abs(y - ly) <= height / 2 + 5);
     }
     ctx.restore();
+    if (probe) drawReading(css, font, lx, ly);
   }
-  function update() {
-    if (!land || queued) return;
+  // Click or tap for a short, unobtrusive reading. Use the same lookup
+  // index as the painted pixel, with no resampling of the scientific grid.
+  let probe, probeTimer;
+  const instructions =
+    (C.getAttribute("aria-label") || "") +
+    (english
+      ? " Click for a reading or press Enter to sample the center."
+      : " 单击查询冰况，回车查询中心点。");
+  C.setAttribute("aria-label", instructions);
+  function clearProbe() {
+    if (!probe) return;
+    probe = null;
+    clearTimeout(probeTimer);
+    C.setAttribute("aria-label", instructions);
+    delete C.dataset.reading;
+    paint();
+  }
+  function sample(x, y) {
+    if (!cache || Math.hypot(x - 0.5, y - 0.5) > R) return;
+    const u = (x - 0.5) / (R * center.zoom),
+      v = (0.5 - y) / (R * center.zoom);
+    const z = Math.sqrt(Math.max(0, 1 - u * u - v * v)),
+      p = center.lat * D,
+      sp = Math.sin(p),
+      cp = Math.cos(p);
+    const lat = Math.asin(clamp(v * cp + z * sp, -1, 1)) / D,
+      lon = wrap(center.lon + Math.atan2(u, z * cp - v * sp) / D);
+    const land =
+      atlas[
+        Math.min(2159, Math.floor((90 - lat) * 12)) * 4320 +
+          Math.floor((lon + 180) * 12)
+      ] > 255;
+    const w = C.width,
+      k = 4 * (Math.floor(y * w) * w + Math.floor(x * w));
+    const i = cache.pixels.subarray(0, cache.n).indexOf(k);
+    const coords =
+      Math.abs(lat).toFixed(1) +
+      "°" +
+      (lat >= 0 ? "N" : "S") +
+      "   " +
+      Math.abs(lon).toFixed(1) +
+      "°" +
+      (lon >= 0 ? "E" : "W");
+    probe = { x, y, coords, land, id: i < 0 ? -1 : cache.id[i] };
+    clearTimeout(probeTimer);
+    probeTimer = setTimeout(clearProbe, 3200);
+    paint();
+  }
+  function drawReading(css, font, ox, oy) {
+    const { x, y, coords, land, id } = probe;
+    const [selected, ref, compare] = selection;
+    const value = (j) =>
+      POLAR.years[j] +
+      " " +
+      (masks[j][id]
+        ? english
+          ? "Ice"
+          : "有冰"
+        : english
+          ? "No mark"
+          : "未标冰");
+    let reading;
+    if (land && !masks[selected][id] && !(compare && masks[ref][id]))
+      reading = english ? "Land" : "陆地";
+    else if (id < 0) reading = english ? "Outside grid" : "观测网格外";
+    else
+      reading =
+        value(selected) +
+        (compare && selected !== ref ? "  ·  " + value(ref) : "");
+    const details = coords + "  " + reading;
+    C.dataset.reading = details;
+    C.setAttribute("aria-label", instructions + " " + details);
+    const pt = clamp(css * 0.021, 11, 15),
+      px = x * css,
+      py = y * css;
+    ctx.save();
+    ctx.scale(C.width / css, C.width / css);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "600 " + pt + "px " + font;
+    const w =
+        Math.max(
+          ctx.measureText(reading).width,
+          ctx.measureText(coords).width,
+        ) + 27,
+      h = pt * 2 + 27;
+    const padding = w / 2 + Math.min(28, css * 0.036);
+    let best = Infinity,
+      bx,
+      by;
+    // Prefer a spot toward the center, away from the Hudson Bay callout.
+    for (const [dx, dy] of [
+      [0, -1],
+      [0, 1],
+      [-0.7, -1],
+      [0.7, -1],
+      [-0.7, 1],
+      [0.7, 1],
+      [-1, 0],
+      [1, 0],
+    ]) {
+      const tx = clamp(px + padding * dx, padding, css - padding),
+        ty = clamp(py + (h / 2 + 28) * dy, h / 2 + 8, css - h / 2 - 8);
+      let score =
+        Math.hypot(tx - css * 0.5, ty - css * 0.5) +
+        0.45 * Math.hypot(tx - px, ty - py);
+      if (
+        Math.hypot(
+          Math.abs(tx - css * 0.5) + w / 2,
+          Math.abs(ty - css * 0.5) + h / 2,
+        ) >
+        css * 0.5
+      )
+        score += 1100;
+      if (
+        hit &&
+        Math.abs(tx - ox) < w / 2 + 62 &&
+        Math.abs(ty - oy) < h / 2 + 23
+      )
+        score += 500;
+      if (Math.abs(tx - px) < w / 2 + 10 && Math.abs(ty - py) < h / 2 + 12)
+        score += 900;
+      if (score < best) {
+        best = score;
+        bx = tx;
+        by = ty;
+      }
+    }
+    ctx.shadowColor = "#0f487d55";
+    ctx.shadowBlur = (7 * C.width) / css;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+    ctx.fillStyle = "#073b71";
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(13,54,102,.96)";
+    ctx.beginPath();
+    ctx.roundRect(bx - w / 2, by - h / 2, w, h, 11);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ade3ff";
+    ctx.fillText(coords, bx, by - pt * 0.72);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(reading, bx, by + pt * 0.82);
+    ctx.restore();
+  }
+  document.addEventListener("pointerdown", clearProbe, true);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") clearProbe();
+  });
+
+  function request() {
+    if (queued) return;
     queued = true;
-    requestAnimationFrame(() => {
+    requestAnimationFrame((now) => {
       queued = false;
-      raster();
+      if (flight) {
+        const t = clamp((now - flight.start) / flight.duration, 0, 1);
+        const easing = t * t * (3 - 2 * t);
+        center.lon = wrap(
+          flight.from.lon + wrap(flight.to.lon - flight.from.lon) * easing,
+        );
+        center.lat =
+          flight.from.lat + (flight.to.lat - flight.from.lat) * easing;
+        center.zoom =
+          flight.from.zoom + (flight.to.zoom - flight.from.zoom) * easing;
+        if (t === 1) flight = null;
+        else request();
+      }
+      raster(!!flight || fingers.size > 0);
     });
   }
-  function view(l, p, z) {
-    lon = ((((l + 540) % 360) + 360) % 360) - 180;
-    lat = Math.min(90, Math.max(-88, p));
-    zoom = Math.max(1, Math.min(4, z));
-    update();
+  function view(lon, lat, zoom, duration = 0) {
+    clearProbe();
+    const target = {
+      lon: wrap(lon),
+      lat: clamp(lat, -88, 90),
+      zoom: clamp(zoom, 1, 4.2),
+    };
+    if (duration > 0 && !reduced.matches)
+      flight = {
+        from: { ...center },
+        to: target,
+        start: performance.now(),
+        duration,
+      };
+    else {
+      flight = null;
+      Object.assign(center, target);
+    }
+    request();
+  }
+  const home = () => view(initial.lon, initial.lat, initial.zoom, 520);
+  const locate = () => view(-85, 60, 3.85, 560);
+  const focused = () =>
+    center.zoom >= 3 &&
+    Math.abs(center.lon + 85) < 5 &&
+    Math.abs(center.lat - 60) < 4;
+  function step(ratio) {
+    const dest = flight ? flight.to : center;
+    view(dest.lon, dest.lat, dest.zoom * ratio, 230);
+  }
+  const connect = (name, fn) => {
+    const el = document.getElementById(name);
+    if (el) el.onclick = fn;
+  };
+  connect("plus", () => step(1.25));
+  connect("minus", () => step(0.8));
+  connect("reset", home);
+  connect("locate", locate);
+  let drag;
+  function basis() {
+    const first = Array.from(fingers.values());
+    if (first.length < 2) return { x: first[0].x, y: first[0].y, d: 1 };
+    const [a, b] = first;
+    return {
+      x: (a.x + b.x) * 0.5,
+      y: (a.y + b.y) * 0.5,
+      d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+    };
+  }
+  function over(e) {
+    const box = C.getBoundingClientRect();
+    return (
+      hit &&
+      hit(
+        ((e.clientX - box.left) * labelSpace()) / box.width,
+        ((e.clientY - box.top) * labelSpace()) / box.width,
+      )
+    );
   }
   C.onpointerdown = (e) => {
+    if (e.button !== 0) return;
     C.setPointerCapture(e.pointerId);
-    drag = [e.clientX, e.clientY, lon, lat];
+    flight = null;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    drag = { ...center, ...basis(), click: fingers.size === 1 };
+    C.style.cursor = "grabbing";
   };
   C.onpointermove = (e) => {
-    if (!drag) return;
-    let s = 155 / C.clientWidth / zoom;
+    if (!fingers.has(e.pointerId)) {
+      C.style.cursor = over(e) ? "pointer" : "grab";
+      return;
+    }
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const { x, y, d } = basis();
+    if (drag.click && Math.hypot(x - drag.x, y - drag.y) <= 4) return;
+    drag.click = false;
+    const sensitivity = 147 / C.clientWidth / drag.zoom;
     view(
-      drag[2] - (e.clientX - drag[0]) * s,
-      drag[3] + (e.clientY - drag[1]) * s,
-      zoom,
+      drag.lon - (x - drag.x) * sensitivity,
+      drag.lat + (y - drag.y) * sensitivity,
+      (drag.zoom * d) / drag.d,
     );
   };
-  C.onlostpointercapture =
+  C.onpointerup =
     C.onpointercancel =
-    C.onpointerup =
-      () => {
-        if (drag) {
-          drag = null;
-          update();
+    C.onlostpointercapture =
+      (e) => {
+        if (!fingers.delete(e.pointerId)) return;
+        if (fingers.size) {
+          drag = { ...center, ...basis(), click: false };
+          return;
         }
+        C.style.cursor = "grab";
+        if (e.type === "pointerup" && drag.click) {
+          if (over(e)) {
+            if (focused()) home();
+            else locate();
+          } else {
+            const box = C.getBoundingClientRect();
+            if (C.width !== SIZE) raster(false);
+            sample(
+              (e.clientX - box.left) / box.width,
+              (e.clientY - box.top) / box.height,
+            );
+          }
+        } else request();
       };
+  C.ondblclick = locate;
   C.onkeydown = (e) => {
-    let a = {
+    const a = {
       ArrowLeft: [-8, 0, 1],
       ArrowRight: [8, 0, 1],
       ArrowDown: [0, -5, 1],
       ArrowUp: [0, 5, 1],
       "+": [0, 0, 1.15],
+      "=": [0, 0, 1.15],
       "-": [0, 0, 0.86],
     }[e.key];
     if (a) {
       e.preventDefault();
-      view(lon + a[0], lat + a[1], zoom * a[2]);
+      const dest = flight ? flight.to : center;
+      view(dest.lon + a[0], dest.lat + a[1], dest.zoom * a[2], 150);
     }
+    if (e.key === "Home") {
+      e.preventDefault();
+      home();
+    }
+    if (e.key === "Enter") sample(0.5, 0.5);
   };
-  document.getElementById("plus").onclick = () => view(lon, lat, zoom * 1.25);
-  document.getElementById("minus").onclick = () => view(lon, lat, zoom / 1.25);
-  document.getElementById("reset").onclick = () => view(-80, 80, 1.03);
-  C.ondblclick = document.getElementById("locate").onclick = () =>
-    view(-85, 61, 3.8);
   function bay() {
-    let c = document.createElement("canvas");
+    const host = document.getElementById("baymap");
+    if (!host) return;
+    const c = document.createElement("canvas"),
+      g = c.getContext("2d");
     c.width = 900;
     c.height = 676;
-    const g = c.getContext("2d"),
-      d = g.createImageData(c.width, c.height);
-    for (let y = 0; y < c.height; y++)
-      for (let x = 0; x < c.width; x++) {
-        let i = (y * c.width + x) * 4,
-          on = isLand(-98 + (x / c.width) * 24, 65 - (y / c.height) * 12);
-        d.data.set(on ? [220, 235, 241, 255] : [141, 210, 241, 255], i);
+    const d = g.createImageData(c.width, c.height),
+      a = d.data;
+    for (let j = 0; j < c.height; j++)
+      for (let i = 0; i < c.width; i++) {
+        const idx = (j * c.width + i) * 4;
+        const tx = 984 + (i / c.width) * 288,
+          ty = 300 + (j / c.height) * 144;
+        const x = tx | 0,
+          y = ty | 0,
+          dx = tx - x,
+          dy = ty - y,
+          k = y * 4320 + x;
+        const t =
+          atlas[k] * (1 - dx) * (1 - dy) +
+          atlas[k + 1] * dx * (1 - dy) +
+          atlas[k + 4320] * (1 - dx) * dy +
+          atlas[k + 4321] * dx * dy;
+        const cover =
+          (atlas[k] >> 8) * (1 - dx) * (1 - dy) +
+          (atlas[k + 1] >> 8) * dx * (1 - dy) +
+          (atlas[k + 4320] >> 8) * (1 - dx) * dy +
+          (atlas[k + 4321] >> 8) * dx * dy;
+        const tone = t - 256 * cover,
+          h = tone - 128;
+        const m = clamp(cover * 1.44 - 0.22, 0, 1);
+        a[idx] = m * (204 + 0.56 * h) + (1 - m) * (23 + tone * 0.35);
+        a[idx + 1] = m * (230 + 0.33 * h) + (1 - m) * (109 + 0.54 * tone);
+        a[idx + 2] = m * (240 + 0.21 * h) + (1 - m) * (184 + 0.26 * tone);
+        a[idx + 3] = 255;
       }
     g.putImageData(d, 0, 0);
-    document.getElementById("baymap").prepend(c);
+    host.prepend(c);
   }
-  const img = new Image();
-  img.onload = () => {
-    let c = document.createElement("canvas");
-    c.width = 4320;
-    c.height = 2160;
-    let g = c.getContext("2d");
-    g.drawImage(img, 0, 0);
-    land = g.getImageData(0, 0, c.width, c.height).data;
+  async function load() {
+    const land = new Image(),
+      texture = new Image();
+    land.src = POLAR.land;
+    if (POLAR.relief) texture.src = POLAR.relief;
+    await Promise.all([
+      land.decode(),
+      POLAR.relief ? texture.decode().catch(() => {}) : null,
+    ]);
+    const canvas = document.createElement("canvas");
+    canvas.width = 4320;
+    canvas.height = 2160;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    atlas = new Uint16Array(4320 * 2160);
+    g.drawImage(land, 0, 0);
+    let raw = g.getImageData(0, 0, 4320, 2160).data;
+    for (let i = 0; i < atlas.length; i++)
+      atlas[i] = raw[4 * i] > 128 ? 256 : 0;
+    if (texture.naturalWidth) {
+      g.drawImage(texture, 0, 0);
+      raw = g.getImageData(0, 0, 4320, 2160).data;
+      for (let i = 0; i < atlas.length; i++) atlas[i] += raw[4 * i];
+    } else {
+      for (let i = 0; i < atlas.length; i++) atlas[i] += atlas[i] ? 128 : 50;
+    }
+    canvas.width = canvas.height = 1;
+    raster(false);
     bay();
-    raster();
-    C.dataset.ready = "1";
-  };
-  img.src = POLAR.land;
+    new ResizeObserver(() => {
+      if (!queued) paint();
+    }).observe(C);
+  }
+  load();
   return {
     set: (...s) => {
-      state = s;
+      selection = s;
       paint();
     },
     view,
+    home,
+    locate,
+    getView: () => ({ ...center }),
   };
 })();

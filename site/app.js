@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id),
   { years, extent, daily, scenario } = POLAR;
 let ix = 46,
   ref = 0,
-  compare = true,
+  compare = false,
   timer = null,
   hy = 2025,
   cut = 30,
@@ -11,10 +11,10 @@ let ix = 46,
   temp = 2,
   exporting = location.search.includes("export");
 if (exporting) document.documentElement.classList.add("export");
-const dark = "#124976",
-  blue = "#096fae",
-  sky = "#48b4df",
-  alt = "#565abb",
+const dark = "#123d68",
+  blue = "#087ae8",
+  sky = "#64caf5",
+  alt = "#e26d47",
   muted = "#466986",
   pale = "#d3e6f1";
 let W, L, R, small, F;
@@ -125,62 +125,141 @@ $("trend").innerHTML =
   "</b>，减少约 <b>" +
   ((1 - last / first) * 100).toFixed(1) +
   "%</b>。";
-function historyPlot() {
-  let x = (i) => L + ((R - L) * i) / 46,
-    y = (a) => 250 - (a - 3) * 39,
-    s = "";
-  for (let k = 3; k <= 8; k++)
-    s += line(L, y(k), R, y(k)) + txt(L - 12, y(k) + 6, k, muted, F, "end");
-  for (let i of small
-    ? [0, 11, 21, 33, 46]
-    : [0, 6, 11, 16, 21, 26, 33, 41, 46])
-    s += txt(x(i), 284, years[i], muted, F, "middle");
-  s += path(
-    extent.map((v, i) => [x(i), y(v)]),
-    blue,
-    3.5,
+
+const icon = (n) =>
+  '<svg aria-hidden="true" class="icon i-' +
+  n +
+  '"><use href="#i-' +
+  n +
+  '"/></svg>';
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+const rangePaint = (id) => {
+  let el = $(id);
+  el.style.setProperty(
+    "--ratio",
+    (100 * (el.value - el.min)) / (el.max - el.min) + "%",
   );
+};
+const tip = $("tooltip");
+function inspectAt(e, label) {
+  tip.textContent = label;
+  tip.hidden = false;
+  tip.style.left =
+    clamp(
+      e.clientX - tip.offsetWidth / 2,
+      10,
+      innerWidth - tip.offsetWidth - 10,
+    ) + "px";
+  tip.style.top = Math.max(6, e.clientY - tip.offsetHeight - 16) + "px";
+}
+const clearTip = () => {
+  tip.hidden = true;
+};
+window.addEventListener("scroll", clearTip, { passive: true });
+function scrub(id, inspect, select) {
+  const el = $(id);
+  let held = false;
+  function pointer(e) {
+    const pos = coords(id, e);
+    const info = inspect(pos, e);
+    if (info) inspectAt(e, info);
+    else clearTip();
+    if (held) select(pos, e);
+  }
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    held = true;
+    el.setPointerCapture(e.pointerId);
+    pointer(e);
+  });
+  el.addEventListener("pointermove", pointer);
+  el.addEventListener("pointerup", () => {
+    held = false;
+    clearTip();
+  });
+  el.addEventListener("pointercancel", () => {
+    held = false;
+    clearTip();
+  });
+  el.addEventListener("pointerleave", clearTip);
+}
+function historyPlot() {
+  const w = Math.max(170, $("history").clientWidth),
+    h = $("history").clientHeight || 48;
+  const x = (i) => (i * w) / 46,
+    y = (v) => 6 + ((h - 12) * (8 - v)) / 5;
+  const pts = extent.map((v, i) => [x(i), y(v)]),
+    mn = extent.indexOf(Math.min(...extent));
+  const curve = pts.map((p) => p.join(",")).join(" ");
+  const grad =
+    '<defs><linearGradient id="seaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#188ef6" stop-opacity=".31"/><stop offset="100%" stop-color="#168beb" stop-opacity=".025"/></linearGradient><clipPath id="through"><rect width="' +
+    x(ix) +
+    '" height="' +
+    h +
+    '"/></clipPath></defs>';
+  let s = grad;
+  for (let j of [0, 11, 21, 33, 41, 46])
+    s += line(x(j), 6, x(j), h, "#abc7df", 0.8, "2 4");
+  s +=
+    '<polygon points="0,' +
+    h +
+    " " +
+    curve +
+    " " +
+    w +
+    "," +
+    h +
+    '" fill="url(#seaFill)"/>' +
+    path(pts, "#8bb5d5", 1.8) +
+    '<g clip-path="url(#through)">' +
+    path(pts, blue, 2.25) +
+    "</g>";
+  s += dot(x(mn), y(extent[mn]), "#ff8055", 4.5);
   if (compare)
     s +=
-      line(x(ref), 36, x(ref), 250, alt, 2, "5 4") +
-      dot(x(ref), y(extent[ref]), alt, 6);
+      line(x(ref), 2, x(ref), h, "#f77752", 1.6, "4 3") +
+      dot(x(ref), y(extent[ref]), "#ff8055", 5);
   s +=
-    line(x(ix), 38, x(ix), 250, blue, 1.8) + dot(x(ix), y(extent[ix]), blue, 7);
-  let k = clamp(x(ix), L + 45, R - 45);
-  s += txt(
-    k,
-    24,
-    years[ix] + "  /  " + extent[ix].toFixed(2),
-    dark,
-    F + 2,
-    "middle",
-    700,
-  );
-  show("history", 302, s, "北极九月月均海冰范围，1979 至 2025 年");
+    line(x(ix), 4, x(ix), h, blue, 1.8) +
+    '<circle cx="' +
+    x(ix) +
+    '" cy="' +
+    y(extent[ix]) +
+    '" r="10" fill="#0078ed24"/>' +
+    dot(x(ix), y(extent[ix]), blue, 5.2);
+  show("history", h, s, "北极九月月均海冰范围，单位万平方千米", w);
 }
-function selectYear(y) {
-  ix = y - 1979;
-  $("year").value = y;
-  hy = y;
-  $("hy").value = y;
-  $("stamp").textContent = y + " 年 9 月";
-  $("amount").innerHTML = extent[ix].toFixed(2) + "<span>百万平方千米</span>";
-  let change = extent[ix] - extent[ref];
-  $("delta").textContent = compare
-    ? "相较 " +
-      years[ref] +
-      " 年" +
-      (change === 0
-        ? "，范围相同"
-        : (change < 0 ? "减少 " : "增加 ") +
-          Math.abs((100 * change) / extent[ref]).toFixed(1) +
-          "%")
-    : "所选年份的九月平均海冰范围";
+function selectYear(yr) {
+  ix = yr - 1979;
+  hy = yr;
+  $("year").value = $("hy").value = yr;
+  rangePaint("year");
+  rangePaint("hy");
+  $("stamp").textContent = yr + " 年 9 月海冰范围";
+  $("amount").textContent = Math.round(extent[ix] * 100);
+  $("current").textContent = yr;
+  const base = compare ? ref : 0,
+    d = extent[ix] - extent[base];
+  $("vs").textContent = "较 " + years[base] + " 年同期";
+  $("delta").className = d > 0 ? "up" : d < 0 ? "" : "flat";
+  $("delta").innerHTML =
+    (d ? icon(d < 0 ? "drop" : "rise") : "") +
+    Math.abs((d / extent[base]) * 100).toFixed(1) +
+    "%";
+  $("delta").setAttribute(
+    "aria-label",
+    (d < 0 ? "减少" : d > 0 ? "增加" : "持平") + $("delta").textContent,
+  );
   $("diff").innerHTML = compare
-    ? '<i class="key" style="background:#53b5ec"></i> 仅对照年有冰　<i class="key" style="background:#6ee7e6"></i> 仅所选年有冰'
-    : "白色代表所选年份的九月海冰。";
+    ? "<i></i>仅 " + years[ref] + " 年有冰<i></i>仅 " + yr + " 年有冰"
+    : '<i class="ice"></i>九月海冰<span class="sep"></span>' +
+      icon("move") +
+      "拖动旋转 · 轻点查冰况";
+  $("sameYear").querySelector("span").textContent =
+    "哈德逊湾 · " +
+    (count(yr) === null ? "当年有缺测" : count(yr) + " 个少冰日");
   Globe.set(ix, ref, compare);
-  press("snap", y);
+  press("snap", yr);
   historyPlot();
   season();
   highlight();
@@ -188,7 +267,8 @@ function selectYear(y) {
 function stop() {
   clearInterval(timer);
   timer = null;
-  $("play").textContent = "▶ 播放";
+  $("play").innerHTML = icon("play");
+  $("play").setAttribute("aria-label", "播放年份");
 }
 $("play").onclick = () => {
   if (timer) {
@@ -196,96 +276,134 @@ $("play").onclick = () => {
     return;
   }
   if (ix === 46) selectYear(1979);
-  $("play").textContent = "Ⅱ 暂停";
+  $("play").innerHTML = icon("pause");
+  $("play").setAttribute("aria-label", "暂停播放");
   timer = setInterval(() => {
-    selectYear(years[ix + 1]);
+    if (ix < 46) selectYear(years[ix + 1]);
     if (ix === 46) stop();
-  }, 460);
+  }, 570);
 };
-$("year").oninput = (e) => {
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stop();
+});
+function chooseYear(y) {
   stop();
-  selectYear(+e.target.value);
-};
-for (let y of years) $("reference").add(new Option(y, y));
+  selectYear(y);
+}
+$("year").oninput = (e) => chooseYear(+e.target.value);
+$("prev").onclick = () => chooseYear(years[(ix + 46) % 47]);
+$("next").onclick = () => chooseYear(years[(ix + 1) % 47]);
+for (const y of years) $("reference").add(new Option(y, y));
 $("reference").onchange = (e) => {
   ref = +e.target.value - 1979;
-  $("compare").checked = compare = true;
-  selectYear(years[ix]);
+  chooseYear(years[ix]);
 };
 $("compare").onchange = (e) => {
   compare = e.target.checked;
-  selectYear(years[ix]);
+  document.querySelector(".base").hidden = !compare;
+  chooseYear(years[ix]);
+  historyPlot();
 };
 group(
   "snap",
   [
     ["1979", 1979],
+    ["1990", 1990],
     ["2000", 2000],
     ["2012 · 最低", 2012],
+    ["2020", 2020],
     ["2025", 2025],
   ],
-  (y) => {
-    stop();
-    selectYear(y);
-  },
+  chooseYear,
 );
-$("history").onclick = (e) => {
-  stop();
-  selectYear(
-    1979 +
-      clamp(Math.round(((coords("history", e).x - L) / (R - L)) * 46), 0, 46),
+for (let b of $("snap").children) {
+  b.style.left = (100 * (+b.dataset.val - 1979)) / 46 + "%";
+  if (b.dataset.val === "2012") b.className = "min";
+}
+const yearAt = (p) =>
+  clamp(
+    Math.round((p.x * 46) / Math.max(170, $("history").clientWidth)),
+    0,
+    46,
   );
+scrub(
+  "history",
+  (p) =>
+    years[yearAt(p)] +
+    " 年 9 月　" +
+    Math.round(extent[yearAt(p)] * 100) +
+    " 万 km²",
+  (p) => chooseYear(years[yearAt(p)]),
+);
+$("sameYear").onclick = () => {
+  chooseYear(years[ix]);
+  if (location.hash === "#calendar") $("calendar").scrollIntoView();
+  else location.hash = "calendar";
 };
+new ResizeObserver(historyPlot).observe($("history"));
+
 function count(y) {
   let d = daily[y];
   return d.includes(null) ? null : d.filter((x) => x < cut).length;
 }
 const cal = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
+
+let dayIndex = 228,
+  survey = 2;
+const monthMid = (i) => (cal[i] + cal[i + 1]) / 2;
 function heat() {
-  let rh = small ? 9 : 8,
-    dx = (R - L) / 365,
-    s = "",
-    top = 36;
-  const avg = (start) =>
-    mean(Array.from({ length: 10 }, (_, i) => count(start + i)));
-  let a = avg(1989),
-    b = avg(2016);
+  const dx = (R - L) / 365,
+    top = 35,
+    rh = small ? 10 : 8;
+  let s = "",
+    a = mean(Array.from({ length: 10 }, (_, i) => count(1989 + i))),
+    b = mean(Array.from({ length: 10 }, (_, i) => count(2016 + i)));
   $("days").innerHTML =
-    "从 1989–1998 年到 2016–2025 年，年均少冰日从 <b>" +
-    a.toFixed(1) +
-    "</b> 天增至 <b>" +
-    b.toFixed(1) +
-    "</b> 天，多了 <b>" +
+    "<div><strong>+" +
     (b - a).toFixed(1) +
-    "</b> 天。";
-  for (let m = 0; m < 12; m++)
-    s += txt(
-      L + ((cal[m] + cal[m + 1]) / 2) * dx,
-      23,
-      m + 1 + "月",
-      muted,
-      small ? 16 : F,
-      "middle",
+    '</strong> 天 / 年</div><div class="annualchange"><span>' +
+    a.toFixed(1) +
+    " 天</span>" +
+    icon("arrow") +
+    "<span>" +
+    b.toFixed(1) +
+    " 天</span></div>";
+  $("threshold").textContent =
+    "当日海冰范围低于全湾冬季峰值的 " +
+    cut +
+    "% 时，记为一个少冰日。橙色虚线标出当前阈值，浅蓝色阴影标出少冰日。";
+  const colors = [
+    [5, 77, 176],
+    [20, 128, 226],
+    [66, 187, 237],
+    [161, 224, 250],
+    [235, 248, 255],
+  ];
+  const rgb = (v) => {
+    if (v == null) return "#9aabba";
+    const t = v / 25,
+      k = Math.min(3, Math.floor(t));
+    return (
+      "rgb(" +
+      colors[k]
+        .map((c, i) => Math.round(c + (colors[k + 1][i] - c) * (t - k)))
+        .join(",") +
+      ")"
     );
-  const rgb = (v) =>
-    v === null
-      ? "#8999a7"
-      : "rgb(" +
-        [9, 98, 166]
-          .map((k, i) => Math.round(k + (([233, 248, 255][i] - k) * v) / 100))
-          .join(",") +
-        ")";
-  let c = document.createElement("canvas");
+  };
+  const c = document.createElement("canvas");
   c.width = 365;
   c.height = 47;
-  let g = c.getContext("2d");
+  const g = c.getContext("2d");
+  for (let i = 0; i < 12; i += small ? 2 : 1)
+    s += txt(L + monthMid(i) * dx, 21, i + 1 + "月", muted, F - 2, "middle");
   years.forEach((year, j) => {
     daily[year].forEach((v, i) => {
       g.fillStyle = rgb(v);
       g.fillRect(i, j, 1, 1);
     });
     if ([0, 6, 11, 16, 21, 26, 31, 36, 41, 46].includes(j))
-      s += txt(L - 10, top + (j + 0.5) * rh + 6, year, muted, F, "end");
+      s += txt(L - 14, top + (j + 0.5) * rh + 5, year, muted, F - 2, "end");
   });
   s +=
     '<image x="' +
@@ -300,192 +418,363 @@ function heat() {
     c.toDataURL() +
     '"/>';
   for (let j = 0; j <= 47; j++)
-    s += line(L, top + j * rh, R, top + j * rh, "#ffffff99", 0.6);
+    s += line(L, top + j * rh, R, top + j * rh, "#ffffff9e", 0.85);
   for (let m of cal)
-    s += line(L + m * dx, top, L + m * dx, top + 47 * rh, "#ffffff77", 1);
+    s += line(L + m * dx, top, L + m * dx, top + 47 * rh, "#ffffff7c", 1);
   s +=
-    '<rect id="activeRow" x="' +
-    L +
+    '<g id="activeRow"><rect x="' +
+    (L - 1) +
     '" width="' +
-    (R - L) +
+    (R - L + 2) +
     '" height="' +
     rh +
-    '" fill="none" stroke="#134472" stroke-width="2"/>';
+    '" fill="none" stroke="#fa7647" stroke-width="2"/><path fill="#fa7647" d="M' +
+    (R + 5) +
+    "," +
+    rh / 2 +
+    'l8 -6 v12z"/></g>';
+  s +=
+    '<g id="activeCol">' +
+    line(0, top, 0, top + rh * 47, "#ffffffbd", 1.5, "4 4") +
+    '<circle id="cursor" r="6.3" fill="#ff7141" stroke="white" stroke-width="2"/></g>';
   show(
     "heat",
-    top + 47 * rh + 5,
+    top + 47 * rh + 12,
     s,
     "哈德逊湾 47 年逐日海冰范围占冬季峰值的比例",
   );
   highlight();
 }
-function highlight() {
-  if ($("activeRow"))
-    $("activeRow").setAttribute("y", 36 + (hy - 1979) * (small ? 9 : 8));
+function dateInfo(i, y) {
+  const m = cal.findIndex((d) => d > i),
+    v = daily[y][i];
+  return (
+    m +
+    " 月 " +
+    (i - cal[m - 1] + 1) +
+    " 日　" +
+    (v === null ? "缺测" : v.toFixed(1) + "%")
+  );
 }
-$("sameYear").onclick = () => {
-  stop();
-  selectYear(years[ix]);
-};
+function highlight() {
+  let rh = small ? 10 : 8;
+  if (!$("activeRow")) return;
+  $("activeRow").setAttribute(
+    "transform",
+    "translate(0 " + (35 + (hy - 1979) * rh) + ")",
+  );
+  $("activeCol").setAttribute(
+    "transform",
+    "translate(" + (L + ((dayIndex + 0.5) * (R - L)) / 365) + " 0)",
+  );
+  $("cursor").setAttribute("cy", 35 + (hy - 1979 + 0.5) * rh);
+  $("probe").textContent = dateInfo(dayIndex, hy);
+}
 function season() {
-  const d = count(years[ix]);
-  $("sameYear").textContent =
-    years[ix] +
-    " 年哈德逊湾　" +
-    (d === null ? "有缺测" : d + " 个少冰日（< " + cut + "%）") +
-    " ↓";
   const a = daily[hy],
     n = count(hy),
-    x = (d) => L + (d * (R - L)) / 365,
-    y = (p) => 204 - 1.44 * p;
+    x = (i) => L + ((i + 0.5) * (R - L)) / 365,
+    y = (v) => 202 - v * 1.42;
   $("hyv").textContent = hy + " 年";
+  $("hy").value = hy;
+  rangePaint("hy");
   let s = txt(
     L,
     26,
-    hy + " 年　" + (n === null ? "有缺测，全年不计" : n + " 个少冰日"),
+    n === null ? "有缺测，全年不计" : n + " 个少冰日",
     dark,
     F + 3,
     "start",
-    650,
+    680,
   );
+  s += txt(R, 26, "阈值 " + cut + "%", alt, F - 1, "end", 520);
   for (let t of [0, 50, 100])
     s +=
       line(L, y(t), R, y(t)) +
-      txt(L - 8, y(t) + 5, t + "%", muted, F - 1, "end");
-  let run = [];
-  a.forEach((v, i) => {
-    if (v === null) {
-      s += path(run);
-      run = [];
-      s += rect(x(i), 60, x(1) - L + 0.1, 144, "#d6dfe7");
-    } else {
-      if (v < cut) s += rect(x(i), 60, x(1) - L + 0.3, 144, "#bcdef6");
-      run.push([x(i), y(v)]);
+      txt(L - 11, y(t) + 5, t + "%", muted, F - 2, "end");
+  let run = [],
+    start = -1;
+  for (let i = 0; i <= 365; i++) {
+    const v = a[i];
+    if (v != null && v < cut) {
+      if (start === -1) start = i;
+    } else if (start !== -1) {
+      s += rect(x(start - 0.5), 60, x(i) - x(start), 142, "#d6f0ff");
+      start = -1;
     }
-  });
-  s += path(run);
-  s +=
-    line(L, y(cut), R, y(cut), alt, 2, "6 4") +
-    txt(R, 25, "虚线为 " + cut + "% 阈值", alt, F, "end");
-  for (let m = 0; m < 12; m++)
-    s += txt(
-      x((cal[m] + cal[m + 1]) / 2),
-      232,
-      m + 1 + "月",
-      muted,
-      small ? 16 : F,
-      "middle",
-    );
-  show("season", 244, s, "选中年份的逐日曲线和少冰日阴影");
+    if (v == null) {
+      if (run.length) s += path(run);
+      run = [];
+      if (i < 365)
+        s += rect(x(i - 0.5), 60, (R - L) / 365 + 0.2, 142, "#bbc9d4");
+    } else run.push([x(i), y(v)]);
+  }
+  s += line(L, y(cut), R, y(cut), alt, 2, "7 5");
+  s += line(x(dayIndex), 54, x(dayIndex), 202, "#326eaf9e", 1.7, "4 4");
+  if (a[dayIndex] != null)
+    s += dot(x(dayIndex), y(a[dayIndex]), "#ff7645", 6.5);
+  for (let i = 0; i < 12; i += small ? 2 : 1)
+    s += txt(x(monthMid(i)), 233, i + 1 + "月", muted, F - 2, "middle");
+  show("season", 244, s, "所选年份每日海冰比例和少冰日阴影");
 }
 group(
   "cuts",
-  [20, 30, 40].map((x) => [x + "%", x]),
+  [20, 30, 40].map((n) => [n + "%", n]),
   (v) => {
     cut = v;
-    press("cuts", v);
+    press("cuts", cut);
     heat();
     season();
+    $("sameYear").querySelector("span").textContent =
+      "哈德逊湾 · " +
+      (count(years[ix]) === null
+        ? "当年有缺测"
+        : count(years[ix]) + " 个少冰日");
   },
 );
-$("hy").oninput = (e) => {
+function chooseDay(y, d = dayIndex) {
   stop();
-  hy = +e.target.value;
+  hy = clamp(y, 1979, 2025);
+  dayIndex = d;
   highlight();
   season();
-};
-$("heat").onclick = (e) => {
-  stop();
-  hy =
-    1979 +
-    clamp(Math.floor((coords("heat", e).y - 36) / (small ? 9 : 8)), 0, 46);
-  $("hy").value = hy;
-  highlight();
-  season();
-};
-
+}
+$("hy").oninput = (e) => chooseDay(+e.target.value);
+$("earlier").onclick = () => chooseDay(hy === 1979 ? 2025 : hy - 1);
+$("later").onclick = () => chooseDay(hy === 2025 ? 1979 : hy + 1);
+const dayAt = (p) => clamp(Math.floor(((p.x - L) * 365) / (R - L)), 0, 364),
+  rowAt = (p) => 1979 + clamp(Math.floor((p.y - 35) / (small ? 10 : 8)), 0, 46);
+scrub(
+  "heat",
+  (p) => rowAt(p) + " 年 " + dateInfo(dayAt(p), rowAt(p)),
+  (p) => chooseDay(rowAt(p), dayAt(p)),
+);
+scrub(
+  "season",
+  (p) => dateInfo(dayAt(p), hy),
+  (p) => chooseDay(hy, dayAt(p)),
+);
 const regions = [
     ["西部", 42],
     ["南部", 41],
   ],
   regionName = () => (region === 42 ? "西部" : "南部");
-for (let id of ["baymap", "groups", "fgroups"])
-  group(id, regions, (v) => {
-    region = v;
+for (const id of ["baymap", "groups", "fgroups"])
+  group(id, regions, (n) => {
+    region = n;
     bear();
     future();
   });
-const labels = $("baymap").children;
-labels[0].style.cssText = "left:30%;top:49%";
-labels[1].style.cssText = "left:65%;top:79%";
+const pins = $("baymap").querySelectorAll("button");
+pins[0].style.cssText = "left:27%;top:49%";
+pins[1].style.cssText = "left:65%;top:76%";
 $("baymap").insertAdjacentHTML(
   "beforeend",
-  '<span class="geo" style="left:57%;top:33%">哈德逊湾</span>',
+  '<span class="geo">哈德逊湾</span><span class="mapcap">CANADA</span>',
 );
 function bear() {
-  for (let id of ["baymap", "groups", "fgroups"]) press(id, region);
-  $("bearTitle").textContent =
-    "哈德逊湾" + regionName() + "北极熊数量估计（只）";
-  const x = (n) => 98 + (n * 434) / 1500;
-  let s = "";
-  for (let n = 0; n <= 1500; n += 500)
-    s += line(x(n), 12, x(n), 220) + txt(x(n), 245, n, muted, 18, "middle");
-  POLAR.surveys[region].forEach(([year, v, a, b], i) => {
-    let y = 46 + i * 74;
+  for (const id of ["baymap", "groups", "fgroups"]) press(id, region);
+  const data = POLAR.surveys[region],
+    [yr, v, a, b] = data[survey];
+  $("bearTitle").textContent = regionName() + " · " + yr + " 年估计";
+  $("bearCount").innerHTML = "<strong>" + v + "</strong> 只";
+  $("bounds").innerHTML =
+    "<span>95% 置信区间</span><b>" + a + " – " + b + " 只</b>";
+  const x = (n) => 91 + (430 * n) / 1500;
+  let s = rect(0, 3 + survey * 79, 550, 75, "#ecf7ff", 12);
+  for (let k = 0; k <= 1500; k += 500)
     s +=
-      txt(85, y + 6, year, dark, 18, "end", 550) +
-      line(x(a), y, x(b), y, sky, 5) +
-      line(x(a), y - 7, x(a), y + 7, blue, 2) +
-      line(x(b), y - 7, x(b), y + 7, blue, 2) +
-      dot(x(v), y, blue, 8);
+      line(x(k), 8, x(k), 232, pale, 1.15, "4 5") +
+      txt(x(k), 260, k, muted, 15, "middle");
+  data.forEach(([yr, v, a, b], j) => {
+    const y = 44 + j * 79,
+      c = j === survey ? blue : "#6aa9cc";
     s +=
-      txt(x(v), y - 15, v, dark, 22, "middle", 700) +
-      txt(x(a), y + 22, a, muted, 16, "middle") +
-      txt(x(b), y + 22, b, muted, 16, "middle");
+      '<g class="confidence" role="button" tabindex="0" data-sample="' +
+      j +
+      '" aria-label="查看 ' +
+      yr +
+      ' 年调查" aria-pressed="' +
+      (j === survey) +
+      '">' +
+      rect(0, y - 41, 550, 77, "transparent", 9);
+    s +=
+      txt(81, y + 5, yr + " ", dark, 16, "end", 600) +
+      line(x(a), y, x(b), y, c, 4) +
+      line(x(a), y - 6, x(a), y + 6, c, 2) +
+      line(x(b), y - 6, x(b), y + 6, c, 2) +
+      dot(x(v), y, c, 7);
+    s +=
+      txt(x(v), y - 13, v + " ", dark, 18, "middle", 680) +
+      txt(x(a), y + 22, a + " ", muted, 15, "middle") +
+      txt(x(b), y + 22, b + " ", muted, 15, "middle") +
+      "</g>";
   });
-  show("bearChart", 258, s, "三次调查的数量估计与 95% 置信区间", 565);
+  show("bearChart", 267, s, "三次调查数量估计和置信区间", 550);
   $("bearNote").textContent =
     region === 42
-      ? "西部三次调查的点估计依次降低。专家组判断，2011 至 2021 年间该种群很可能减少。"
-      : "南部的点估计先降后升，区间较宽。专家组判断，2012 至 2021 年间该种群可能保持稳定。";
+      ? "西部的三次调查估计依次降低。专家组认为，2011 至 2021 年间该种群很可能减少。"
+      : "南部的点估计先降后升，置信区间较宽。专家组认为，2012 至 2021 年间该种群可能保持稳定。";
+}
+function selectSurvey(e) {
+  const el = e.target.closest("[data-sample]");
+  if (!el) return;
+  survey = +el.dataset.sample;
+  bear();
+  if (e.type === "keydown")
+    $("bearChart").querySelectorAll("g")[survey].focus();
+}
+$("bearChart").onclick = selectSurvey;
+$("bearChart").onkeydown = (e) => {
+  if (["Enter", " "].includes(e.key)) {
+    e.preventDefault();
+    selectSurvey(e);
+  }
+};
+
+let wheelId = 0,
+  visibleDates;
+function updateWheel(row) {
+  cancelAnimationFrame(wheelId);
+  if (reduce.matches || !visibleDates) {
+    visibleDates = row.slice(4);
+    wheel(row);
+    return;
+  }
+  const start = performance.now(),
+    from = visibleDates.slice();
+  const step = (now) => {
+    const t = 1 - Math.pow(1 - clamp((now - start) / 390, 0, 1), 3);
+    visibleDates = from.map((v, i) => v + (row[4 + i] - v) * t);
+    wheel([...row.slice(0, 4), ...visibleDates]);
+    if (t < 1) wheelId = requestAnimationFrame(step);
+  };
+  wheelId = requestAnimationFrame(step);
+}
+function wheel(row) {
+  const angle = (d) => 2 * Math.PI * (d / 365 - 0.25),
+    xy = (r, d) => [193 + r * Math.cos(angle(d)), 193 + r * Math.sin(angle(d))];
+  const arc = (r, start, end, color, w) =>
+    '<path d="M' +
+    xy(r, start).join(",") +
+    " A" +
+    r +
+    " " +
+    r +
+    " 0 " +
+    (end - start > 182.5 ? 1 : 0) +
+    " 1 " +
+    xy(r, end).join(",") +
+    '" fill="none" stroke="' +
+    color +
+    '" stroke-width="' +
+    w +
+    '"/>';
+  let s =
+    '<defs><linearGradient id="cold" x2=".65" y2="1"><stop stop-color="#78d9fa"/><stop offset="1" stop-color="#0071dc"/></linearGradient><linearGradient id="warm" x2=".2" y2="1"><stop stop-color="#ff7856"/><stop offset="1" stop-color="#ffd18b"/></linearGradient></defs>';
+  s +=
+    '<circle cx="193" cy="193" r="131" fill="none" stroke="url(#cold)" stroke-width="38"/>' +
+    arc(131, row[4] - 1, row[5] - 1, "url(#warm)", 38);
+  for (let d = 0; d < 365; d += 5)
+    s += line(...xy(154, d), ...xy(158, d), "#aac6da", 1.2);
+  for (let m = 0; m < 12; m++) {
+    let p = xy(176, monthMid(m));
+    s +=
+      line(...xy(111, cal[m]), ...xy(151, cal[m]), "#ffffffbb", 1.5) +
+      txt(p[0], p[1] + 5, m + 1 + "月", muted, 13, "middle", 520);
+  }
+  for (let d of row.slice(4)) s += dot(...xy(131, d - 1), "#f77b51", 7);
+  s +=
+    txt(193, 150, regionName() + " · 偏差校正", muted, 14, "middle", 550) +
+    txt(193, 214, Math.round(row[2]), dark, 64, "middle", 650) +
+    txt(193, 242, "天连续薄冰或无冰", muted, 14, "middle", 520);
+  show("wheel", 386, s, "蓝色冰期与橙色薄冰或无冰时段", 386);
+}
+function calendarChange() {
+  const base = scenario[region][1],
+    cur = scenario[region][(temp - 1) * 2];
+  const x = (d) => 68 + ((d - 120) * 522) / 277;
+  let s = "";
+  for (let [i, d] of [
+    120, 151, 181, 212, 243, 273, 304, 334, 365, 396,
+  ].entries()) {
+    s +=
+      line(x(d), 36, x(d), 127, pale) +
+      txt(
+        x(d),
+        23,
+        i === 8 ? "次年1月" : ((i + 4) % 12) + 1 + "月",
+        muted,
+        13,
+        "middle",
+      );
+  }
+  for (let [j, r] of [base, cur].entries()) {
+    let y = 43 + 44 * j;
+    s +=
+      txt(56, y + 21, "+" + r[0] + "°C", muted, 14, "end", 530) +
+      rect(68, y, 522, 33, "#f2f7fc", 8) +
+      rect(x(r[4]), y, x(r[5]) - x(r[4]), 33, j ? blue : "#4f94c7", 8) +
+      txt(
+        (x(r[4]) + x(r[5])) / 2,
+        y + 22,
+        "约 " + Math.round(r[2]) + " 天",
+        "white",
+        15,
+        "middle",
+        700,
+      );
+  }
+  show("period", 133, s, "偏差校正后的退冰与结冰日期变化", 615);
+  const change = (a, b) =>
+    Math.abs(a - b) < 0.5
+      ? "基本不变"
+      : (a > b ? "推后" : "提前") + "约 " + Math.round(Math.abs(a - b)) + " 天";
+  $("periodNote").textContent =
+    temp === 1.5
+      ? "已选中 +1.5°C 基准组，拖动滑块可与其他升温水平对比。"
+      : "与 +1.5°C 组相比，退冰" +
+        change(cur[4], base[4]) +
+        "，结冰" +
+        change(cur[5], base[5]) +
+        "。";
 }
 function future() {
-  calendarChange();
   const a = scenario[region],
     idx = Math.round(2 * (temp - 1)),
     [t, n, bc, wm] = a[idx],
     x = (i) => L + (i * (R - L)) / 6,
-    y = (v) => 334 - (v - 120) * 1.45;
+    y = (v) => 292 - (v - 120) * 1.53;
   $("temp").value = t;
+  rangePaint("temp");
+  press("ticks", t);
   $("degree").textContent = "+" + t + "°C";
   $("projection").innerHTML =
+    "连续薄冰或无冰期　<span>偏差校正 <b>" +
+    Math.round(bc) +
+    "</b> 天</span><span>模型加权 <b>" +
+    Math.round(wm) +
+    "</b> 天</span>";
+  $("modelNote").textContent =
     "哈德逊湾" +
     regionName() +
-    "的连续薄冰或无冰期，偏差校正后约 <b>" +
-    Math.round(bc) +
-    "</b> 天，采用模型加权约 <b>" +
-    Math.round(wm) +
-    "</b> 天。";
-  $("modelNote").textContent =
-    "该温度组包含 " +
+    " · 该组共 " +
     n +
-    " 个模拟年份。横轴为相对工业化前的全球升温幅度，纵轴为连续天数。";
-  let s = txt(L, 28, "天", muted, F);
+    " 个模拟年份。点击曲线切换升温水平。";
+  updateWheel(a[idx]);
+  calendarChange();
+  let s = txt(L, 23, "天", muted, F - 1);
   for (let k = 120; k <= 280; k += 40)
-    s += line(L, y(k), R, y(k)) + txt(L - 10, y(k) + 6, k, muted, F, "end");
-  s += line(x(idx), 73, x(idx), 334, muted, 1.7, "6 4");
-  for (let [j, c, label] of [
-    [2, blue, "偏差校正"],
-    [3, alt, "模型加权"],
+    s += line(L, y(k), R, y(k)) + txt(L - 10, y(k) + 5, k, muted, F - 2, "end");
+  s += line(x(idx), 42, x(idx), 292, "#7293b0", 1.8, "6 4");
+  for (let [j, c] of [
+    [2, blue],
+    [3, alt],
   ]) {
-    let l = R - (4 - j) * (small ? 159 : 200);
-    s +=
-      line(l, 23, l + 35, 23, c, 4, j === 3 ? "7 4" : "") +
-      txt(l + 45, 29, label, c, F);
     s += path(
       a.map((r, i) => [x(i), y(r[j])]),
       c,
-      3.7,
+      3.5,
     ).replace(
       "<polyline",
       j === 3 ? '<polyline stroke-dasharray="9 5"' : "<polyline",
@@ -497,41 +786,54 @@ function future() {
   a.forEach(([t], i) => {
     s += txt(
       x(i),
-      366,
+      324,
       "+" + t + "°C",
       i === idx ? blue : muted,
-      small ? 16 : F,
+      small ? 15 : F - 1,
       "middle",
       i === idx ? 700 : 450,
     );
   });
-  s += txt(
-    clamp(x(idx), L + 54, R - 54),
-    68,
-    bc.toFixed(1) + "  /  " + wm.toFixed(1),
-    dark,
-    F,
-    "middle",
-    650,
-  );
-  show("model", 380, s, regionName() + "随全球升温变化的连续天数");
+  const pos = clamp(x(idx), L + 105, R - 80);
+  s +=
+    txt(pos - 6, 25, bc.toFixed(1), blue, F + 2, "end", 680) +
+    txt(pos + 6, 25, wm.toFixed(1), alt, F + 2, "start", 680);
+  show("model", 340, s, regionName() + "随全球升温变化的连续天数");
 }
-$("temp").oninput = (e) => {
-  temp = +e.target.value;
+function setTemp(t) {
+  if (temp === t) return;
+  temp = t;
   future();
-};
-$("model").onclick = (e) => {
-  temp =
-    1 +
-    0.5 * clamp(Math.round((6 * (coords("model", e).x - L)) / (R - L)), 0, 6);
-  future();
-};
+}
+group(
+  "ticks",
+  scenario[region].map(([t]) => ["+" + t + "°", t]),
+  setTemp,
+);
+$("temp").oninput = (e) => setTemp(+e.target.value);
+const modelAt = (p) => clamp(Math.round((6 * (p.x - L)) / (R - L)), 0, 6);
+scrub(
+  "model",
+  (p) => {
+    const [t, , b, w] = scenario[region][modelAt(p)];
+    return (
+      "+" +
+      t +
+      "°C　偏差校正 " +
+      b.toFixed(1) +
+      " 天 · 加权 " +
+      w.toFixed(1) +
+      " 天"
+    );
+  },
+  (p) => setTemp(1 + 0.5 * modelAt(p)),
+);
 function layout() {
-  small = !exporting && innerWidth < 780;
-  W = small ? 560 : 1080;
-  L = small ? 62 : 72;
-  R = W - (small ? 37 : 52);
-  F = small ? 17 : 19;
+  small = !exporting && innerWidth < 760;
+  W = small ? 540 : 1080;
+  L = small ? 61 : 72;
+  R = W - (small ? 36 : 42);
+  F = small ? 18 : 17;
   press("cuts", cut);
   heat();
   historyPlot();
@@ -542,100 +844,252 @@ function layout() {
 layout();
 selectYear(2025);
 window.addEventListener("resize", () => {
-  if (small !== (!exporting && innerWidth < 780)) layout();
+  if (small !== (!exporting && innerWidth < 760)) layout();
 });
-// Compare the timing of the two transitions. FAD can fall in the next year.
-function calendarChange() {
-  const base = scenario[region][1],
-    cur = scenario[region][(temp - 1) * 2];
-  const x = (d) => L + ((d - 120) * (R - L)) / 277;
-  let s = "";
-  for (let [i, j] of [
-    120, 151, 181, 212, 243, 273, 304, 334, 365, 396,
-  ].entries()) {
-    s +=
-      line(x(j), 40, x(j), 157) +
-      txt(
-        x(j),
-        24,
-        i === 8 ? "次年1月" : ((i + 4) % 12) + 1 + "月",
-        muted,
-        small ? 15 : F - 1,
-        "middle",
-      );
+
+function wheelRead(e) {
+  const { x, y } = coords("wheel", e),
+    r = Math.hypot(x - 193, y - 193);
+  if (r < 94 || r > 191) {
+    clearTip();
+    return;
   }
-  for (let [j, r] of [base, cur].entries()) {
-    let y = 45 + 62 * j;
-    s += txt(L - 9, y + 28, "+" + r[0] + "°", muted, small ? 16 : F, "end");
-    s +=
-      rect(L, y, R - L, 44, "#fbfeff", 6) +
-      rect(x(r[4]), y, x(r[5]) - x(r[4]), 44, j ? blue : "#4488b3", 6) +
-      txt(
-        (x(r[4]) + x(r[5])) / 2,
-        y + 29,
-        "约 " + Math.round(r[2]) + " 天",
-        "white",
-        F,
-        "middle",
-        650,
-      );
-  }
-  show("period", 171, s, "偏差校正后，连续薄冰或无冰期在年历中的位置");
-  const change = (a, b) =>
-    Math.abs(a - b) < 0.5
-      ? "基本不变"
-      : (a > b ? "推后" : "提前") + "约 " + Math.round(Math.abs(a - b)) + " 天";
-  $("periodNote").textContent =
-    (temp === 1.5
-      ? "已选中 +1.5°C 基准组。"
-      : "与 +1.5°C 组相比，退冰时间" +
-        change(cur[4], base[4]) +
-        "，结冰时间" +
-        change(cur[5], base[5]) +
-        "。") +
-    "蓝条按偏差校正后的平均退冰日和结冰日绘制，条内为独立汇总的连续天数，结冰可能跨年。";
-}
-function inspect(id, describe) {
-  let a = $(id),
-    b = document.createElement("span");
-  a.after(b);
-  b.className = "inspect";
-  const clear = () => {
-    b.hidden = true;
-  };
-  clear();
-  a.addEventListener("pointermove", (e) => {
-    const { x, y } = coords(id, e);
-    if (x < L || x > R) return clear();
-    b.textContent = describe(x, y);
-    b.hidden = false;
-    b.style.left =
-      clamp(e.clientX + 14, 8, innerWidth - b.offsetWidth - 8) + "px";
-    b.style.top = Math.max(4, e.clientY - 52) + "px";
-  });
-  a.addEventListener("pointerleave", clear);
-  a.addEventListener("pointerup", clear);
-  window.addEventListener("scroll", clear, { passive: true });
-}
-inspect("history", (x) => {
-  let j = Math.round(((x - L) * 46) / (R - L));
-  return years[j] + " 年  /  " + extent[j].toFixed(2) + " 百万平方千米";
-});
-function readDay(x, yr) {
-  let i = Math.min(364, Math.floor(((x - L) * 365) / (R - L))),
-    m = cal.findIndex((t) => t > i),
-    v = daily[yr][i];
-  return (
-    yr +
-    " 年 " +
-    m +
-    " 月 " +
-    (i - cal[m - 1] + 1) +
-    " 日　" +
-    (v === null ? "缺测" : v.toFixed(1) + "%")
+  let d =
+    1 +
+    Math.floor(((Math.atan2(y - 193, x - 193) / Math.PI / 2 + 1.25) % 1) * 365);
+  const row = scenario[region][(temp - 1) * 2];
+  const month = cal.findIndex((v) => v >= d);
+  const result =
+    (d >= row[4] && d <= row[5]) || d + 365 <= row[5]
+      ? "薄冰或无冰"
+      : "冰厚 ≥ 10 cm";
+  inspectAt(
+    e,
+    month + " 月 " + (d - cal[month - 1]) + " 日 · " + result + "（模拟均值）",
   );
 }
-inspect("heat", (x, y) =>
-  readDay(x, 1979 + clamp(Math.floor((y - 36) / (small ? 9 : 8)), 0, 46)),
-);
-inspect("season", (x) => readDay(x, hy));
+$("wheel").addEventListener("pointermove", wheelRead);
+$("wheel").addEventListener("pointerdown", wheelRead);
+$("wheel").addEventListener("pointerleave", clearTip);
+
+const navbar = document.querySelector("header"),
+  links = [...document.querySelectorAll("nav a")];
+function follow() {
+  const target =
+    links
+      .filter(
+        (a) =>
+          document.querySelector(a.hash).getBoundingClientRect().top <=
+          innerHeight * 0.35,
+      )
+      .at(-1) || links[0];
+  navbar.classList.toggle("frost", scrollY > 15);
+  links.forEach((a) => {
+    a.classList.toggle("active", a === target);
+    if (a === target) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  });
+  if (target !== links[0] && timer) stop();
+}
+follow();
+window.addEventListener("scroll", follow, { passive: true });
+const sources = $("sources");
+function info() {
+  stop();
+  clearTip();
+  if (!sources.open) sources.showModal();
+}
+for (const b of document.querySelectorAll("[data-info]")) b.onclick = info;
+$("dismiss").onclick = () => sources.close();
+sources.onclick = (e) => {
+  if (e.target === sources) sources.close();
+};
+for (const a of sources.querySelectorAll("a")) {
+  a.target = "_blank";
+  a.rel = "noreferrer";
+}
+if (location.hash === "#sources") info();
+function expand() {
+  const yes = document.body.classList.toggle("immersive");
+  $("expand").innerHTML = icon(yes ? "shrink" : "expand");
+  $("expand").title = yes ? "退出大图" : "放大地图视图";
+  $("expand").setAttribute("aria-label", $("expand").title);
+  if (yes) window.scrollTo({ top: 0, behavior: "instant" });
+}
+$("expand").onclick = expand;
+document.addEventListener("keydown", (e) => {
+  if (sources.open) return;
+  if (e.key === "Escape" && document.body.classList.contains("immersive"))
+    expand();
+  if (
+    (e.target === document.body || e.target === $("globe")) &&
+    scrollY < 150 &&
+    e.code === "Space"
+  ) {
+    e.preventDefault();
+    $("play").click();
+  }
+});
+// An optional, locally synthesized ocean wash. Nothing plays on page load.
+let audio, volume;
+$("sound").onclick = async () => {
+  const el = $("sound"),
+    on = el.getAttribute("aria-pressed") !== "true";
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    volume = audio.createGain();
+    volume.gain.value = 0;
+    volume.connect(audio.destination);
+    const noise = audio.createBuffer(
+      2,
+      Math.floor(audio.sampleRate * 7),
+      audio.sampleRate,
+    );
+    for (let j = 0; j < 2; j++) {
+      let arr = noise.getChannelData(j),
+        prev = 0;
+      for (let i = 0; i < arr.length; i++) {
+        prev = (prev + 0.018 * (Math.random() * 2 - 1)) / 1.018;
+        arr[i] = prev * 3;
+      }
+    }
+    const wave = audio.createBufferSource();
+    wave.buffer = noise;
+    wave.loop = true;
+    const filter = audio.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 750;
+    const swell = audio.createOscillator();
+    swell.frequency.value = 0.11;
+    const size = audio.createGain();
+    size.gain.value = 490;
+    swell.connect(size).connect(filter.frequency);
+    swell.start();
+    const amp = audio.createGain();
+    amp.gain.value = 0.56;
+    const mod = audio.createGain();
+    mod.gain.value = 0.36;
+    swell.connect(mod).connect(amp.gain);
+    wave.connect(filter).connect(amp).connect(volume);
+    wave.start();
+  }
+  if (on) await audio.resume();
+  volume.gain.setTargetAtTime(on ? 0.29 : 0, audio.currentTime, 0.23);
+  el.setAttribute("aria-pressed", on);
+  el.setAttribute("aria-label", on ? "关闭海浪环境音" : "开启海浪环境音");
+  if (!on)
+    setTimeout(() => {
+      if (el.getAttribute("aria-pressed") === "false") audio.suspend();
+    }, 1300);
+};
+
+// Export uses the exact canvas camera, year selection and source series.
+let saveNotice;
+$("save").onclick = async () => {
+  stop();
+  const globe = $("globe"),
+    notice = $("mapAction");
+  clearTimeout(saveNotice);
+  notice.hidden = false;
+  notice.textContent = "正在生成海冰图…";
+  try {
+    for (let i = 0; i < 30 && (!globe.dataset.ready || globe.width < 1000); i++)
+      await new Promise((done) => setTimeout(done, 60));
+    if (!globe.dataset.ready) throw Error("Globe is loading");
+    const image = document.createElement("canvas");
+    image.width = 2160;
+    image.height = 1350;
+    const c = image.getContext("2d");
+    c.scale(1.5, 1.5);
+    const grad = c.createLinearGradient(0, 0, 1440, 900);
+    grad.addColorStop(0, "#f8fcff");
+    grad.addColorStop(1, "#c2e6ff");
+    c.fillStyle = grad;
+    c.fillRect(0, 0, 1440, 900);
+    function write(v, x, y, size, color = dark, bold = 500, align = "left") {
+      c.fillStyle = color;
+      c.font =
+        bold +
+        " " +
+        size +
+        'px "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif';
+      c.textAlign = align;
+      c.fillText(v, x, y);
+    }
+    write("极地档案    /    POLAR ATLAS", 84, 84, 19, blue, 650);
+    write(years[ix] + " 年 9 月", 80, 215, 76, dark, 750);
+    write("北极海冰范围", 84, 276, 28, muted);
+    write(Math.round(extent[ix] * 100) + "", 78, 424, 135, "#0064d7", 700);
+    write("万 km²", 335, 418, 34);
+    let r = compare ? ref : 0,
+      delta = extent[ix] - extent[r];
+    write(
+      "较 " +
+        years[r] +
+        " 年同期" +
+        (delta === 0
+          ? "持平"
+          : (delta < 0 ? "减少 " : "增加 ") +
+            Math.abs((delta / extent[r]) * 100).toFixed(1) +
+            "%"),
+      86,
+      496,
+      31,
+      delta < 0 ? "#d95032" : "#03867e",
+      600,
+    );
+    c.drawImage(globe, 677, 2, 674, 674);
+    const keys = compare
+      ? [
+          ["white", "两年都有海冰"],
+          ["#ff845f", "仅 " + years[ref] + " 年有冰"],
+          ["#46e0ba", "仅 " + years[ix] + " 年有冰"],
+        ]
+      : [
+          ["white", "九月海冰"],
+          ["#bbd6e8", "陆地"],
+          ["#156dbd", "海洋"],
+        ];
+    keys.forEach(([color, t], i) => {
+      c.beginPath();
+      c.arc(96, 586 + 34 * i, 8, 0, Math.PI * 2);
+      c.fillStyle = color;
+      c.fill();
+      c.strokeStyle = "#7ea7cc";
+      c.lineWidth = 0.9;
+      c.stroke();
+      write(t, 118, 593 + 34 * i, 19, muted);
+    });
+    const px = (i) => 88 + (i * 1265) / 46,
+      py = (v) => 785 - (v - 3) * 18;
+    c.lineWidth = 3;
+    c.strokeStyle = blue;
+    c.beginPath();
+    extent.forEach((n, i) => c.lineTo(px(i), py(n)));
+    c.stroke();
+    for (let i of [ix, ...(compare && ref !== ix ? [ref] : [])]) {
+      c.beginPath();
+      c.fillStyle = i === ix ? blue : "#ff754b";
+      c.arc(px(i), py(extent[i]), 8, 0, Math.PI * 2);
+      c.fill();
+    }
+    for (let i of [0, 11, 21, 33, 46])
+      write(String(years[i]), px(i), 813, 19, muted, 550, "center");
+    write("NSIDC Sea Ice Index v4   ·   Natural Earth", 84, 862, 17, muted);
+    write("qqiiseven.github.io/polar-ice/", 1358, 862, 17, blue, 550, "right");
+    const link = document.createElement("a"),
+      blob = await new Promise((done) => image.toBlob(done, "image/png"));
+    link.href = URL.createObjectURL(blob);
+    link.download =
+      "Polar-Atlas-" +
+      years[ix] +
+      (compare ? "-vs-" + years[ref] : "") +
+      ".png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    notice.textContent = "海冰图已生成";
+  } catch {
+    notice.textContent = "请在地球完成加载后重试";
+  }
+  saveNotice = setTimeout(() => (notice.hidden = true), 2200);
+};

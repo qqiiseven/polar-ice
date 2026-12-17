@@ -12,7 +12,7 @@ import struct
 import zipfile
 
 from openpyxl import load_workbook
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from fetch import ROOT
 
@@ -152,7 +152,28 @@ def land():
             )
     out = io.BytesIO()
     im.save(out, format="PNG", optimize=True)
-    return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
+    return im, "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
+
+
+def terrain_texture(coast):
+    """Texture for lighting only. Neither relief nor coastal tint is sea ice data."""
+    with zipfile.ZipFile(ROOT / "relief.zip") as z:
+        with Image.open(io.BytesIO(z.read("SR_50M.tif"))) as source:
+            assert source.mode == "L" and source.size == (10800, 5400)
+            # Natural Earth SR uses neutral grey 206 for unshaded terrain.
+            hills = source.resize(coast.size, Image.Resampling.LANCZOS)
+    hills = hills.point(lambda p: 128 + 2.7 * (p - 206))
+    # Fade seawater toward the coastline; this is decorative, not bathymetry.
+    gradients = [coast.filter(ImageFilter.GaussianBlur(r)) for r in (2, 12, 56)]
+    tint = ImageChops.blend(ImageChops.blend(*gradients[:2], 0.57), gradients[2], 0.38)
+    water = tint.point(lambda p: min(235, 50 + p))
+    texture = Image.composite(hills, water, coast)
+    out = io.BytesIO()
+    texture.save(out, format="JPEG", quality=89, optimize=True)
+    return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
+
+
+coast, land_uri = land()
 
 
 surveys = json.loads(os.getenv("SURVEYS") or (ROOT / "surveys.json").read_text())
@@ -167,7 +188,8 @@ payload = dict(
     daily=daily,
     peak=maximum,
     ice=ice,
-    land=land(),
+    land=land_uri,
+    relief=terrain_texture(coast),
     scenario=scenario,
 )
 dest = ROOT.parent / "site/polar.js"

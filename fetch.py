@@ -19,6 +19,7 @@ URLS = {
     + "686b471d-d0e7-467b-bbee-84bf9d7cc5e1/download/cmip6_biascorrected-and-weightedse_historical-ssp585_1920-2099.csv",
 }
 URLS["land.zip"] = "https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_land.zip"
+URLS["relief.zip"] = "https://naturalearth.s3.amazonaws.com/50m_raster/SR_50M.zip"
 URLS.update(
     {
         str(y) + ".tif": BASE + f"north/monthly/geotiff/09_Sep/N_{y}09_extent_v4.0.tif"
