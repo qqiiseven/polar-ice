@@ -169,8 +169,8 @@ def terrain_texture(coast):
     water = tint.point(lambda p: min(235, 50 + p))
     texture = Image.composite(hills, water, coast)
     out = io.BytesIO()
-    texture.save(out, format="JPEG", quality=89, optimize=True)
-    return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
+    texture.save(out, format="WEBP", quality=78, method=5)
+    return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode()
 
 
 coast, land_uri = land()

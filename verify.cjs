@@ -83,6 +83,8 @@ async function open(browser, touch = false) {
     offline,
   });
   p.setDefaultTimeout(8000);
+  // Allow for a cold load from Pages without relaxing any interaction timeouts.
+  p.setDefaultNavigationTimeout(60000);
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.status() + " " + r.url());

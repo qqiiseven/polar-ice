@@ -14,7 +14,10 @@
     <meta name="theme-color" content="#e3f4ff" />
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=3" />
+    <script defer fetchpriority="high" src="polar.js?v=3"></script>
+    <script defer src="globe.js?v=2"></script>
+    <script defer src="app.js?v=2"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
@@ -196,6 +199,7 @@
           </div>
           <div class="world">
             <div class="orb">
+              <div class="loading" role="status">载入海冰记录</div>
               <div class="orbits" aria-hidden="true"></div>
               <canvas
                 id="globe"
@@ -551,8 +555,5 @@
       </div>
     </dialog>
     <div id="tooltip" hidden></div>
-    <script src="polar.js?v=2"></script>
-    <script src="globe.js?v=2"></script>
-    <script src="app.js?v=2"></script>
   </body>
 </html>

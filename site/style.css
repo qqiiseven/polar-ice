@@ -2762,3 +2762,47 @@ dialog > .row {
     right: 0;
   }
 }
+/* Feedback while the two local textures decode and the camera initializes. */
+.loading {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 27%, #f8fdff68, #3c98e933);
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  color: #205c98;
+  font-size: 14px;
+  font-weight: 550;
+  opacity: 0;
+  animation: showLoad 0.24s 0.32s forwards;
+  pointer-events: none;
+}
+.loading:before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e8f6ff;
+  border-top-color: #1675d2;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.orb:has([data-ready]) .loading {
+  display: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes showLoad {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    opacity: 1;
+  }
+}
