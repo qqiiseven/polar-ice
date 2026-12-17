@@ -11,4 +11,4 @@ talk/
 .DS_Store
 __pycache__/
 node_modules/
-
+.ruff_cache/

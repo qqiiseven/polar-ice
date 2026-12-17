@@ -1,83 +1,184 @@
 """Build the offline atlas. Numerical summaries come from the producers' tables.
 The 25 km grid is for drawing, never for estimating the published extent."""
-from pathlib import Path
-import csv, json, base64, statistics as st, hashlib, struct, zipfile, io, math
-from PIL import Image,ImageDraw
+
+import base64
+import csv
+import hashlib
+import io
+import json
+import os
+import statistics as st
+import struct
+import zipfile
+
 from openpyxl import load_workbook
-from fetch import ROOT,URLS
-years=list(range(1979,2026))
-def avg(values):return round(st.mean(values),3)
+from PIL import Image, ImageDraw
+
+from fetch import ROOT
+
+years = list(range(1979, 2026))
+
+
+def avg(values):
+    return round(st.mean(values), 3)
+
+
 def read(k):
-    with (ROOT/k).open(encoding='utf-8-sig') as f:return list(csv.DictReader(f,skipinitialspace=True))
-sep={int(r['year']):float(r['extent']) for r in read('sep.csv') if int(r['year']) in years}
-assert sorted(sep)==years
+    with (ROOT / k).open(encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f, skipinitialspace=True))
+
+
+sep = {
+    int(r["year"]): float(r["extent"])
+    for r in read("sep.csv")
+    if int(r["year"]) in years
+}
+assert sorted(sep) == years
 # Keep the same 365 calendar positions in every year. No interpolation of missing values.
-sheet=load_workbook(ROOT/'daily.xlsx',read_only=True,data_only=True)['Hudson-Extent-km^2']
-head,*table=list(sheet.values)
-assert len(table)==366 and table[59][1]==29
+sheet = load_workbook(ROOT / "daily.xlsx", read_only=True, data_only=True)[
+    "Hudson-Extent-km^2"
+]
+head, *table = list(sheet.values)
+assert len(table) == 366 and table[59][1] == 29
 table.pop(59)
-maximum=max(v for r in table for v in r[3:50] if v is not None)
-daily={y:[None if row[head.index(y)] is None else round(row[head.index(y)]/maximum*100,5) for row in table] for y in years}
-assert [y for y in years if None in daily[y]]==[1987,1988]
-def icecount(y,t):return sum(x<t for x in daily[y]) if None not in daily[y] else None
+maximum = max(
+    v for r in table for v in [r[head.index(y)] for y in years] if v is not None
+)
+daily = {
+    y: [
+        None
+        if row[head.index(y)] is None
+        else round(row[head.index(y)] / maximum * 100, 5)
+        for row in table
+    ]
+    for y in years
+}
+assert [y for y in years if None in daily[y]] == [1987, 1988]
+
+
+def icecount(y, t):
+    return sum(x < t for x in daily[y]) if None not in daily[y] else None
+
+
 # Published Fig. 4: region 42 western, 41 southern. Group annual ensemble values by global anomaly.
-models=read('mean.csv')
-scenario={}
-for region in [42,41]:
-    series=[]
-    for target in [1,1.5,2,2.5,3,3.5,4]:
-        g=[r for r in models if int(float(r['Region']))==region and target-.25<=float(r['taglobal'])<target+.25]
-        series.append([target,len(g)]+[avg(float(r[k]) for r in g) for k in ['IFP-BC','IFP-WM','LRD-BC','FAD-BC']])
-    scenario[region]=series
-print('winter maximum',maximum,'scenario',scenario)
-print('Sep means',avg(list(sep.values())[:10]),avg(list(sep.values())[-10:]),'min',min(sep,key=sep.get))
-print('OLS per decade',sum((y-2002)*sep[y] for y in years)/sum((y-2002)**2 for y in years)*10)
-for t in [20,30,40]:
-    print('threshold',t)
-    for start in [1989,2016]:
-        vals=[icecount(y,t) for y in range(start,start+10)]
-        print(start,vals,avg(vals))
-print('low ice by year',[(y,icecount(y,30)) for y in years])
+models = read("mean.csv")
+scenario = {}
+for region in [42, 41]:
+    series = []
+    for target in [1, 1.5, 2, 2.5, 3, 3.5, 4]:
+        g = [
+            r
+            for r in models
+            if int(float(r["Region"])) == region
+            and target - 0.25 <= float(r["taglobal"]) < target + 0.25
+        ]
+        series.append(
+            [target, len(g)]
+            + [
+                avg(float(r[k]) for r in g)
+                for k in ["IFP-BC", "IFP-WM", "LRD-BC", "FAD-BC"]
+            ]
+        )
+    scenario[region] = series
+print("winter maximum", maximum, "scenario", scenario)
+print(
+    "Sep means",
+    avg(list(sep.values())[:10]),
+    avg(list(sep.values())[-10:]),
+    "min",
+    min(sep, key=sep.get),
+)
+print(
+    "OLS per decade",
+    sum((y - 2002) * sep[y] for y in years) / sum((y - 2002) ** 2 for y in years) * 10,
+)
+for t in [20, 30, 40]:
+    print("threshold", t)
+    for start in [1989, 2016]:
+        vals = [icecount(y, t) for y in range(start, start + 10)]
+        print(start, vals, avg(vals))
+print("low ice by year", [(y, icecount(y, 30)) for y in years])
+
+
 # Encode ice pixels as row-major runs, preserving the original grid.
 def runs(im):
     import itertools
-    result=[];idx=0
-    for val,g in itertools.groupby(im.tobytes()):
-        count=len(list(g))
-        if val==1: result.extend([idx,count])
-        idx+=count
+
+    result = []
+    idx = 0
+    for val, g in itertools.groupby(im.tobytes()):
+        count = len(list(g))
+        if val == 1:
+            result.extend([idx, count])
+        idx += count
     return result
-ice=[]
+
+
+ice = []
 for y in years:
-    with Image.open(ROOT/f'{y}.tif') as im:
-        assert im.size==(304,448) and im.tag_v2[33922][3:5]==(-3850000.,5850000.)
-        assert set(im.tobytes())<={0,1,253,254}
+    with Image.open(ROOT / f"{y}.tif") as im:
+        assert im.size == (304, 448) and im.tag_v2[33922][3:5] == (
+            -3850000.0,
+            5850000.0,
+        )
+        assert set(im.tobytes()) <= {0, 1, 253, 254}
         ice.append(runs(im))
+
+
 # Natural Earth 1:50m land polygons in equirectangular coordinates for the globe.
 def land():
-    with zipfile.ZipFile(ROOT/'land.zip') as z:
-        shp=z.read('ne_50m_land.shp')
-    pos=100
-    im=Image.new('L',(4320,2160));draw=ImageDraw.Draw(im)
-    while pos<len(shp):
-        size=struct.unpack_from('>i',shp,pos+4)[0]*2
-        rec=shp[pos+8:pos+8+size];pos+=8+size
-        if struct.unpack_from('<i',rec)[0]!=5:continue
-        n,m=struct.unpack_from('<ii',rec,36)
-        parts=list(struct.unpack_from(f'<{n}i',rec,44))+[m]
-        pts=list(struct.iter_unpack('<dd',rec[44+4*n:44+4*n+16*m]))
-        for l,r in zip(parts,parts[1:]):
-            ring=pts[l:r]
-            if len(ring)<3:continue
-            area=sum(u*y-v*x for (u,v),(x,y) in zip(ring,ring[1:]))
-            draw.polygon([((x+180)*12,(90-y)*12) for x,y in ring],fill=255 if area<0 else 0)
-    out=io.BytesIO();im.save(out,format='PNG',optimize=True)
-    return 'data:image/png;base64,'+base64.b64encode(out.getvalue()).decode()
-import os
-surveys=json.loads(os.getenv("SURVEYS") or (ROOT/"surveys.json").read_text())
-assert all(len(surveys[k])==3 and all(0<lo<v<hi for _,v,lo,hi in surveys[k]) for k in ["42","41"])
-payload=dict(surveys=surveys,years=years,extent=[sep[y] for y in years],daily=daily,peak=maximum,ice=ice,land=land(),scenario=scenario)
-dest=ROOT.parent/'site/polar.js'
-dest.write_text('window.POLAR='+json.dumps(payload,separators=(',',':'))+';\n')
-print('bundle',dest.stat().st_size,hashlib.sha256(dest.read_bytes()).hexdigest())
-print('series hash',hashlib.sha256(json.dumps([payload[k] for k in ('extent','daily','ice','scenario')],separators=(',',':')).encode()).hexdigest())
+    with zipfile.ZipFile(ROOT / "land.zip") as z:
+        shp = z.read("ne_50m_land.shp")
+    pos = 100
+    im = Image.new("L", (4320, 2160))
+    draw = ImageDraw.Draw(im)
+    while pos < len(shp):
+        size = struct.unpack_from(">i", shp, pos + 4)[0] * 2
+        rec = shp[pos + 8 : pos + 8 + size]
+        pos += 8 + size
+        if struct.unpack_from("<i", rec)[0] != 5:
+            continue
+        n, m = struct.unpack_from("<ii", rec, 36)
+        parts = list(struct.unpack_from(f"<{n}i", rec, 44)) + [m]
+        pts = list(struct.iter_unpack("<dd", rec[44 + 4 * n : 44 + 4 * n + 16 * m]))
+        for left, right in zip(parts, parts[1:]):
+            ring = pts[left:right]
+            if len(ring) < 3:
+                continue
+            area = sum(u * y - v * x for (u, v), (x, y) in zip(ring, ring[1:]))
+            draw.polygon(
+                [((x + 180) * 12, (90 - y) * 12) for x, y in ring],
+                fill=255 if area < 0 else 0,
+            )
+    out = io.BytesIO()
+    im.save(out, format="PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
+
+
+surveys = json.loads(os.getenv("SURVEYS") or (ROOT / "surveys.json").read_text())
+assert all(
+    len(surveys[k]) == 3 and all(0 < lo < v < hi for _, v, lo, hi in surveys[k])
+    for k in ["42", "41"]
+)
+payload = dict(
+    surveys=surveys,
+    years=years,
+    extent=[sep[y] for y in years],
+    daily=daily,
+    peak=maximum,
+    ice=ice,
+    land=land(),
+    scenario=scenario,
+)
+dest = ROOT.parent / "site/polar.js"
+dest.write_text("window.POLAR=" + json.dumps(payload, separators=(",", ":")) + ";\n")
+print("bundle", dest.stat().st_size, hashlib.sha256(dest.read_bytes()).hexdigest())
+print(
+    "series hash",
+    hashlib.sha256(
+        json.dumps(
+            [payload[k] for k in ("extent", "daily", "ice", "scenario", "surveys")],
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest(),
+)

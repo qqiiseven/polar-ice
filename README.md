@@ -16,10 +16,11 @@
 python3 -m pip install -r requirements.txt
 python3 fetch.py
 python3 build.py
+python3 audit.py
 python3 -m http.server 8000 --directory site
 ```
 
-从 GitHub 单独克隆时，构建还需将附件中的 `data/surveys.json` 放在同一路径，或把对应 JSON 传给环境变量 `SURVEYS`。也可使用已发布页面控制台的 `JSON.stringify(window.POLAR.surveys)` 导出六条公开调查记录。键 42、41 分别是西部、南部。各行字段依次是调查年份、估计值、95% 区间下限和上限。GitHub Pages 在项目分支推送时从发布机构重新下载表格和栅格，读取同名仓库变量并仅部署 site。历史数据可能被机构订正，附件内保留了此次构建的输入。
+从 GitHub 单独克隆时，下载脚本会自动从已发布页面读取六条调查摘录。也可以提前把附件中的 `data/surveys.json` 放在同一路径，或把对应 JSON 传给环境变量 `SURVEYS`。也可使用已发布页面控制台的 `JSON.stringify(window.POLAR.surveys)` 导出六条公开调查记录。键 42、41 分别是西部、南部。各行字段依次是调查年份、估计值、95% 区间下限和上限。GitHub Pages 在项目分支推送时从发布机构重新下载表格和栅格，读取同名仓库变量并仅部署 site。历史数据可能被机构订正，附件内保留了此次构建的输入。
 
 安装 Node.js 和 Playwright 后，设置 CHROME 为 Chrome 可执行文件路径，创建 work 目录并执行 `node verify.cjs`。可用 TEST_URL 指向线上地址，默认检查离线页面。测试覆盖时间轴、动画、缺测、阈值、两个区域、情景联动和五种屏幕宽度。
 
