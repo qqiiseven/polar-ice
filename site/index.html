@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f2faff">
+<title>消失的冰原 · 北极熊要等多久，才能重回海冰？</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23055a9a'/%3E%3Cpath fill='white' d='M4 22l9-16 5 8 3-4 7 12z'/%3E%3C/svg%3E"></head>
+<body><header><div class="wrap top"><a class="brand" href="#home"><svg viewBox="0 0 42 36" width="37" aria-hidden="true"><path d="M1 29 16 3l9 15 6-10 10 21z" fill="#1666a5"/><path d="m1 29 15-26-4 19 13-4 6-10-2 15 12 6-21 5z" fill="#5cc8ec"/><path d="m1 29 11-7 8 12z" fill="#228ccc"/></svg>消失的冰原</a><nav><a href="#ice">北极海冰</a><a href="#calendar">少冰日历</a><a href="#bear">种群调查</a><a href="#future">升温实验</a></nav><a class="about" href="#sources">数据来源 ↗</a></div></header>
+<main id="home"><div class="hero"><div class="wrap"><div class="eyebrow">VANISHING ICE　 /　 1979 – 2025</div>
+<h1>北极熊要等多久，<br>才能重回海冰？</h1><p>从北冰洋的九月，到哈德逊湾漫长的夏天。<br>沿着 47 年的卫星记录，看一片冰如何改变一年的生活。</p>
+<a class="go" href="#ice">探索冰原　↓</a></div></div>
+<section class="wrap" id="ice"><div class="chapter">01　 /　卫星观测</div><h2>九月，海冰退到了哪里？</h2>
+<p class="intro">每年夏末，北极海冰接近全年最小范围。把时间固定在九月，逐年比较同一季节里的变化。</p>
+<div class="stage"><div class="world"><canvas width="850" height="850" id="globe" tabindex="0" aria-label="北极三维地球，拖动旋转，方向键旋转，加减键缩放"></canvas><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="reset" aria-label="恢复视角">↺</button></div>
+<div class="maphint">拖动旋转地球　·　双击聚焦哈德逊湾</div></div>
+<div class="side"><div class="row"><span class="stamp" id="stamp"></span><button id="locate">定位哈德逊湾 ↗</button></div>
+<div id="amount"></div><div id="delta"></div>
+<div class="keys"><i class="icekey"></i>海冰<i class="landkey"></i>陆地<i class="seakey"></i>海洋</div>
+<label class="check"><input id="compare" type="checkbox" checked> 对照 <select aria-label="参考年份" id="reference"></select> 年的海冰范围</label>
+<div id="diff"></div><div class="playline"><button id="play">▶ 播放</button><input type="range" min="1979" max="2025" step="1" value="2025" id="year" aria-label="观测年份"></div>
+<div class="buttons" id="snap"></div></div></div>
+<div class="chartHead"><h3>北极九月平均海冰范围</h3><span>单位　百万平方千米</span></div><div class="plot" id="history"></div>
+<p class="caption">点击折线图可切换年份。海冰范围按海冰密集度达到 15% 的网格统计。球面使用 NSIDC 月度栅格，数值使用官方月均序列。两者聚合方式不同，不按屏幕像素换算面积。</p>
+<div class="take" id="trend"></div></section>
+<div class="blue"><section class="wrap" id="calendar"><div class="chapter">02　 /　哈德逊湾</div><h2>把海冰的变化，换算成日子</h2>
+<p class="intro">哈德逊湾的北极熊依靠海冰捕猎海豹。夏天海冰消退，它们陆续上岸，等秋冬的海冰重新形成。用一年的日历，可以看清少冰的日子有多长。</p>
+<div class="row settings"><span>当全湾海冰范围低于冬季最大值的</span><div class="buttons" id="cuts"></div><span>时，记为一个少冰日。</span></div>
+<div id="days" class="take"></div><div class="row chartHead"><h3>一年中的海冰覆盖</h3><div class="scale">少冰 <i></i> 近全覆盖　<span>灰色为缺测</span></div></div>
+<div class="plot" id="heat"></div><div class="row yearline"><label for="hy">查看年份</label><input id="hy" type="range" min="1979" max="2025" value="2025"><output id="hyv"></output></div>
+<div id="season" class="plot"></div><p class="caption">每行代表一年，每列代表一天，点击任一行查看当年曲线。统一去掉 2 月 29 日。1987、1988 年存在缺测，保留在图中，不计算全年少冰日数。少冰日是区域指标，不能当作一只北极熊的禁食天数。</p>
+</section></div>
+<section class="wrap" id="bear"><div class="chapter">03　 /　种群调查</div><h2>同一片海湾，两群北极熊</h2>
+<p class="intro">点击地图上的西部或南部，查看当地的种群调查。每一个点都是一次调查的估计，中间的年份留白。</p>
+<div class="pair"><div id="baymap"></div><div><div id="groups" class="buttons"></div><h3 id="bearTitle"></h3><div id="bearChart" class="plot"></div><p id="bearNote"></p></div></div>
+<p class="caption">横线为 95% 置信区间。西部 2011 年采用与 2016 年分析方法一致的重估值。地区定位点只标示大致方位，不代表定位追踪或种群边界。调查口径、迁移和繁殖等因素都会影响估计。</p></section>
+<div class="blue"><section class="wrap" id="future"><div class="chapter">04　 /　CMIP6 模型情景</div><h2>如果全球再暖一些，等待会更久吗？</h2><p class="intro">把全球平均气温相对 1850–1900 年的升幅调高，看看当地海冰厚度低于 10 厘米的连续时段有多长。这里换成了冰厚指标，与上面的范围阈值分别计算。</p>
+<div class="row settings"><div class="buttons" id="fgroups"></div><label for="temp" id="degree"></label></div>
+<input id="temp" type="range" min="1" max="4" step=".5" value="2" aria-label="相对于工业化前的全球升温幅度"><div class="row ticks"><span>+1°C</span><span>+1.5°C</span><span>+2°C</span><span>+2.5°C</span><span>+3°C</span><span>+3.5°C</span><span>+4°C</span></div>
+<div class="take" id="projection"></div><div id="period" class="plot"></div><p class="caption" id="periodNote"></p><div class="chartHead"><h3>不同升温水平下的连续天数</h3></div><div id="model" class="plot"></div>
+<p id="modelNote" class="caption"></p><p class="caption">基于历史与 SSP5-8.5 模拟，把全球温度距平落入所选升温水平 ±0.25°C 的年份分组求均值。实线采用偏差校正（20 次模拟），虚线采用模型加权（49 次模拟），差距反映计算方法的影响，并非置信区间。没有据此推算北极熊的数量或消失年份。</p>
+</section></div>
+<section class="wrap" id="sources"><div class="chapter">05　 /　数据与方法</div><h2>从海冰到北极熊，证据在哪里？</h2>
+<details open><summary>卫星记录与三维地球</summary><p><a href="https://nsidc.org/data/g02135/versions/4">NSIDC Sea Ice Index v4</a> 的北半球九月月均范围、25 千米极地立体投影栅格和 Hudson-Extent 逐日表。经纬度底图来自 <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Natural Earth</a>。陆地为制图底图，地图不表示冰厚。封面为 AI 绘制的情境插画。</p></details>
+<details><summary>少冰日与种群调查</summary><p>全湾日海冰范围除以 1979–2025 年冬季峰值约 123.16 万平方千米。按所选阈值统计每年少冰日，比较缺测后首个完整十年和最近完整十年。调查来自 <a href="https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/cosewic-assessments-status-reports/polar-bear-2018.html">加拿大 COSEWIC 评估</a> 和 <a href="https://www.iucn-pbsg.org/population-status/">IUCN 北极熊专家组</a>。</p></details>
+<details><summary>升温情景和研究边界</summary><p><a href="https://www.nature.com/articles/s43247-024-01430-7">Stroeve 等（2024）</a> 讨论海冰平台的季节变化。依据 <a href="https://canwin-datahub.ad.umanitoba.ca/data/dataset/cmip6-hudson-bay-sea-ice-thickness-phenology">CanWIN 多模型资料</a>，取西部和南部区域的连续无冰期字段 IFP-BC、IFP-WM 重新分组。10 厘米为模型阈值，未模拟动物个体行为。</p></details>
+<footer><a href="https://github.com/qqiiseven/polar-ice">GitHub　源代码 ↗</a><a href="#home">返回冰原 ↑</a></footer></section>
+</main><script src="polar.js"></script><script src="globe.js"></script><script src="app.js"></script></body></html>

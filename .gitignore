@@ -1,0 +1,14 @@
+data/
+work/
+site/polar.js
+deliver/
+paper/
+talk/
+*.zip
+*.log
+*.env*
+*.pem
+.DS_Store
+__pycache__/
+node_modules/
+
