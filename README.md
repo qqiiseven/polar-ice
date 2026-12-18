@@ -1,12 +1,12 @@
 # 消失的冰原 · Vanishing Ice
 
-[正式站（上一版）](https://qqiiseven.github.io/polar-ice/) · [从 3D 地球开始](https://qqiiseven.github.io/polar-ice/#ice) · [海冰与动物](https://qqiiseven.github.io/polar-ice/#bear) · [升温实验](https://qqiiseven.github.io/polar-ice/#future)
+[从地球封面开始](https://qqiiseven.github.io/polar-ice/) · [进入 3D 极地生态世界](https://qqiiseven.github.io/polar-ice/#polar) · [动物图鉴](https://qqiiseven.github.io/polar-ice/#bear) · [升温实验](https://qqiiseven.github.io/polar-ice/#future)
 
 北极熊要等多久，才能重回海冰？本项目把北极九月海冰图、哈德逊湾逐日记录、三种动物的栖息场景、两地北极熊调查和升温情景分开展示。使用 Three.js、Canvas、SVG 和 JavaScript，无需运行后端，也不依赖在线地图或 CDN。
 
 ## 交互导览
 
-本分支 `feature/polar-3d` 保留大地球封面，增加独立的三维章节。解压三维版课程附件，打开 `site/index.html`，或直接打开单文件版 `极地生态世界-3D.html`。从封面点「进入 3D 世界」。所有交互都可以离线运行。上方的正式站链接仍指向旧版。
+在地球封面点击「进入 3D 世界」，即可探索北极熊、环斑海豹和白鲸的栖息地。离线演示时，可解压三维版课程附件，打开 `site/index.html`，或直接打开单文件版 `极地生态世界-3D.html`。
 
 ### 极地生态世界
 
