@@ -252,9 +252,7 @@ function selectYear(yr) {
   );
   $("diff").innerHTML = compare
     ? "<i></i>仅 " + years[ref] + " 年有冰<i></i>仅 " + yr + " 年有冰"
-    : '<i class="ice"></i>九月海冰<span class="sep"></span>' +
-      icon("move") +
-      "拖动旋转 · 轻点查冰况";
+    : "轻点海面查冰况";
   $("sameYear").querySelector("span").textContent =
     "哈德逊湾 · " +
     (count(yr) === null ? "当年有缺测" : count(yr) + " 个少冰日");
@@ -263,6 +261,7 @@ function selectYear(yr) {
   historyPlot();
   season();
   highlight();
+  window.dispatchEvent(new Event("atlas-year"));
 }
 function stop() {
   clearInterval(timer);
@@ -348,7 +347,7 @@ function count(y) {
 }
 const cal = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
 
-let dayIndex = 228,
+let dayIndex = 186,
   survey = 2;
 const monthMid = (i) => (cal[i] + cal[i + 1]) / 2;
 function heat() {
@@ -522,6 +521,7 @@ group(
   [20, 30, 40].map((n) => [n + "%", n]),
   (v) => {
     cut = v;
+    window.dispatchEvent(new Event("atlas-cut"));
     press("cuts", cut);
     heat();
     season();
@@ -534,10 +534,13 @@ group(
 );
 function chooseDay(y, d = dayIndex) {
   stop();
-  hy = clamp(y, 1979, 2025);
   dayIndex = d;
-  highlight();
-  season();
+  if (y !== years[ix]) selectYear(clamp(y, 1979, 2025));
+  else {
+    highlight();
+    season();
+    window.dispatchEvent(new Event("atlas-day"));
+  }
 }
 $("hy").oninput = (e) => chooseDay(+e.target.value);
 $("earlier").onclick = () => chooseDay(hy === 1979 ? 2025 : hy - 1);
@@ -562,6 +565,7 @@ const regions = [
 for (const id of ["baymap", "groups", "fgroups"])
   group(id, regions, (n) => {
     region = n;
+    window.dispatchEvent(new Event("atlas-region"));
     bear();
     future();
   });
@@ -620,6 +624,9 @@ function selectSurvey(e) {
   const el = e.target.closest("[data-sample]");
   if (!el) return;
   survey = +el.dataset.sample;
+  chooseYear(
+    survey === 0 ? (region === 42 ? 2011 : 2012) : survey === 1 ? 2016 : 2021,
+  );
   bear();
   if (e.type === "keydown")
     $("bearChart").querySelectorAll("g")[survey].focus();
@@ -1017,49 +1024,77 @@ $("save").onclick = async () => {
       c.fillText(v, x, y);
     }
     write("极地档案    /    POLAR ATLAS", 84, 84, 19, blue, 650);
-    write(years[ix] + " 年 9 月", 80, 215, 76, dark, 750);
-    write("北极海冰范围", 84, 276, 28, muted);
-    write(Math.round(extent[ix] * 100) + "", 78, 424, 135, "#0064d7", 700);
-    write("万 km²", 335, 418, 34);
-    let r = compare ? ref : 0,
-      delta = extent[ix] - extent[r];
-    write(
-      "较 " +
-        years[r] +
-        " 年同期" +
-        (delta === 0
-          ? "持平"
-          : (delta < 0 ? "减少 " : "增加 ") +
-            Math.abs((delta / extent[r]) * 100).toFixed(1) +
-            "%"),
-      86,
-      496,
-      31,
-      delta < 0 ? "#d95032" : "#03867e",
-      600,
-    );
+    const isFrequency = Globe.getMode() === "frequency";
+    if (isFrequency) {
+      write("九月海冰频率", 80, 200, 71, dark, 740);
+      write("1979 — 2025 年   /   共 47 年", 84, 263, 27, muted);
+      const sample = Globe.getInspection();
+      if (sample?.kind === "ocean") {
+        write($("pointCoords").textContent, 84, 339, 24, muted);
+        write(
+          sample.series.filter(Boolean).length + " / 47 年有冰",
+          84,
+          442,
+          65,
+          blue,
+          680,
+        );
+      } else write("同一网格中有海冰的年份数", 84, 368, 26, muted);
+      for (let i = 1; i <= 47; i++) {
+        c.fillStyle = Globe.frequencyColor(i);
+        c.fillRect(85 + (i - 1) * 10, 528, 10.1, 20);
+      }
+      write("1 年", 85, 586, 19, muted);
+      write("47 年", 555, 586, 19, muted, 500, "right");
+      write("零次覆盖保留原底色", 85, 628, 18, muted);
+    } else {
+      write(years[ix] + " 年 9 月", 80, 215, 76, dark, 750);
+      write("北极海冰范围", 84, 276, 28, muted);
+      write(Math.round(extent[ix] * 100) + "", 78, 424, 135, "#0064d7", 700);
+      write("万 km²", 335, 418, 34);
+      let r = compare ? ref : 0,
+        delta = extent[ix] - extent[r];
+      write(
+        "较 " +
+          years[r] +
+          " 年同期" +
+          (delta === 0
+            ? "持平"
+            : (delta < 0 ? "减少 " : "增加 ") +
+              Math.abs((delta / extent[r]) * 100).toFixed(1) +
+              "%"),
+        86,
+        496,
+        31,
+        delta < 0 ? "#d95032" : "#03867e",
+        600,
+      );
+    }
     c.drawImage(globe, 677, 2, 674, 674);
-    const keys = compare
-      ? [
-          ["white", "两年都有海冰"],
-          ["#ff845f", "仅 " + years[ref] + " 年有冰"],
-          ["#46e0ba", "仅 " + years[ix] + " 年有冰"],
-        ]
-      : [
-          ["white", "九月海冰"],
-          ["#bbd6e8", "陆地"],
-          ["#156dbd", "海洋"],
-        ];
-    keys.forEach(([color, t], i) => {
-      c.beginPath();
-      c.arc(96, 586 + 34 * i, 8, 0, Math.PI * 2);
-      c.fillStyle = color;
-      c.fill();
-      c.strokeStyle = "#7ea7cc";
-      c.lineWidth = 0.9;
-      c.stroke();
-      write(t, 118, 593 + 34 * i, 19, muted);
-    });
+    if (!isFrequency) {
+      const keys = compare
+        ? [
+            ["white", "两年都有海冰"],
+            ["#ff845f", "仅 " + years[ref] + " 年有冰"],
+            ["#46e0ba", "仅 " + years[ix] + " 年有冰"],
+          ]
+        : [
+            ["white", "九月海冰"],
+            ["#bbd6e8", "陆地"],
+            ["#156dbd", "海洋"],
+          ];
+      keys.forEach(([color, t], i) => {
+        c.beginPath();
+        c.arc(96, 586 + 34 * i, 8, 0, Math.PI * 2);
+        c.fillStyle = color;
+        c.fill();
+        c.strokeStyle = "#7ea7cc";
+        c.lineWidth = 0.9;
+        c.stroke();
+        write(t, 118, 593 + 34 * i, 19, muted);
+      });
+    }
+    write("全北极九月海冰范围趋势", 85, 682, 16, muted);
     const px = (i) => 88 + (i * 1265) / 46,
       py = (v) => 785 - (v - 3) * 18;
     c.lineWidth = 3;
@@ -1080,11 +1115,12 @@ $("save").onclick = async () => {
     const link = document.createElement("a"),
       blob = await new Promise((done) => image.toBlob(done, "image/png"));
     link.href = URL.createObjectURL(blob);
-    link.download =
-      "Polar-Atlas-" +
-      years[ix] +
-      (compare ? "-vs-" + years[ref] : "") +
-      ".png";
+    link.download = isFrequency
+      ? "Polar-Atlas-frequency-1979-2025.png"
+      : "Polar-Atlas-" +
+        years[ix] +
+        (compare ? "-vs-" + years[ref] : "") +
+        ".png";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     notice.textContent = "海冰图已生成";

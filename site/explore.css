@@ -1,0 +1,1585 @@
+/* The selection and pin controls sit outside the globe's drag surface. */
+nav {
+  gap: clamp(16px, 2.65vw, 50px);
+}
+#analysis,
+#bear {
+  scroll-margin-top: 0;
+}
+#diff,
+#freqKey,
+.mapTabs,
+.pointSamples,
+.pt-location,
+.wildText,
+#wildJump,
+.pointLabels span,
+.lensBottom,
+.lensBottom div,
+.lensBottom a,
+.bearHead,
+.dateMove,
+.presets,
+.sceneSelect,
+.seasonRow,
+.sceneCaption {
+  display: flex;
+  align-items: center;
+}
+#ice.probing .intro,
+.immersive .probeCard,
+.immersive #wildJump {
+  display: none;
+}
+body .maphint {
+  pointer-events: auto;
+  padding: 4px 13px 4px 4px;
+  gap: 13px;
+  min-height: 42px;
+  bottom: 6px;
+  border-radius: 30px;
+}
+.mapTabs {
+  gap: 2px;
+}
+.mapTabs button {
+  padding: 6px 13px;
+  font-weight: 550;
+  border-radius: 30px;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.mapTabs button[aria-pressed="true"] {
+  background: #076cdf;
+  color: white;
+  box-shadow: 0 2px 8px #0958bb36;
+}
+.mapTabs button[aria-pressed="false"]:hover {
+  background: #bce0ff75;
+  color: #005bcb;
+}
+#diff,
+#freqKey {
+  gap: 7px;
+  padding-left: 12px;
+  border-left: 1px solid #4a85bf4f;
+  font-size: 12px;
+}
+#freqKey i {
+  width: 97px;
+  height: 10px;
+  background: linear-gradient(
+    90deg,
+    #ff715a,
+    #ffbf61,
+    #43e3bf,
+    #50ccff,
+    #f3ffff
+  );
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px #4570911a;
+}
+#wildJump {
+  position: absolute;
+  top: 69%;
+  left: 26%;
+  font-size: 14px;
+  gap: 10px;
+  color: var(--ink);
+  padding: 8px 14px 8px 10px;
+  border: 1px solid #fff;
+  border-radius: 36px;
+  background: #f5fcffea;
+  box-shadow: 0 7px 21px #00407c1c;
+  backdrop-filter: blur(10px);
+  z-index: 3;
+}
+#wildJump:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 27px #0d63973d;
+  color: #045cbf;
+}
+.wildText {
+  flex-direction: column;
+  align-items: start;
+  line-height: 1.52;
+  font-weight: 570;
+}
+.wildText b {
+  letter-spacing: 0.025em;
+  font-weight: 670;
+}
+#wildStatus {
+  font-size: 11px;
+  color: #45657f;
+}
+.pawDot {
+  position: relative;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #167ce5;
+}
+#wildJump[data-state="shore"] .pawDot {
+  background: #e86841;
+}
+#wildJump[data-state="freeze"] .pawDot {
+  background: #6f72b5;
+}
+#wildJump[data-state="break"] .pawDot {
+  background: #118f9f;
+}
+#wildJump[data-state="missing"] .pawDot {
+  background: #6d869b;
+}
+.pawDot:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  animation: ping 3.4s infinite;
+}
+@keyframes ping {
+  0%,
+  30% {
+    transform: scale(0.82);
+    opacity: 0.8;
+  }
+  65%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+#wildJump .i-arrow {
+  width: 16px;
+  margin-left: 1px;
+}
+.probeCard {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--bar) + clamp(43px, 7svh, 90px));
+  left: 1.5%;
+  width: min(43%, 510px);
+  padding: clamp(22px, 2vw, 35px);
+  border-radius: 26px;
+  background: #ffffffd9;
+  box-shadow: 0 16px 68px #075b9c1c;
+  backdrop-filter: blur(18px);
+  border: 1px solid white;
+  animation: appear 0.32s ease-out;
+}
+#closePoint {
+  background: #e7f4ff;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  color: #185491;
+}
+#closePoint:hover {
+  background: #d2eaff;
+}
+.pt-location {
+  font-size: 15px;
+  font-weight: 600;
+  gap: 6px;
+  margin-top: 14px;
+  color: #476c8a;
+}
+.pt-location .icon {
+  height: 16px;
+  width: 16px;
+}
+.pointResult {
+  margin: 3px 0 16px;
+}
+#pointCount {
+  font-size: 18px;
+  font-weight: 600;
+}
+#pointCount strong {
+  font-size: clamp(37px, 3.6vw, 59px);
+  line-height: 1.1;
+  color: #0062cc;
+  letter-spacing: -0.05em;
+}
+#pointStatus {
+  font-size: 13px;
+  color: #234f77;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #e5f4ff;
+}
+#pointYears {
+  display: grid;
+  grid-template-columns: repeat(47, 1fr);
+  height: 43px;
+}
+#pointYears button {
+  background: #daeaf7;
+  border: 1px solid #ffffffd6;
+  min-width: 0;
+  border-radius: 3px;
+}
+#pointYears button.frozen {
+  background: #167eef;
+}
+#pointYears button:hover {
+  transform: scaleY(1.16);
+}
+#pointYears button[aria-pressed="true"] {
+  outline: 2px solid #ff8450;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.pointLabels {
+  font-size: 12px;
+  color: var(--text);
+  margin-top: 6px;
+}
+.pointLabels b,
+.pointLabels i {
+  display: block;
+  background: #167eef;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.pointLabels i {
+  background: #daeaf7;
+}
+#readPoint {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 17px 0;
+  color: #2c5172;
+}
+#readPoint b {
+  color: #0067d2;
+}
+.pointSamples {
+  gap: 7px;
+  font-size: 13px;
+  color: #37597c;
+  flex-wrap: wrap;
+}
+.pointSamples button,
+.presets button {
+  padding: 6px 12px;
+  border-radius: 22px;
+  background: #e5f3ff;
+  color: #175691;
+  font-size: 13px;
+  font-weight: 500;
+}
+.pointSamples button:hover,
+.presets button:hover,
+.presets button[aria-pressed="true"] {
+  background: #116ad6;
+  color: white;
+}
+
+/* Two coordinated projections of the same complete-year sample. */
+#analysis {
+  background: linear-gradient(150deg, #e9f6ff, #f8fcff 75%);
+  padding: clamp(60px, 6vw, 100px) 0;
+}
+#analysis h2,
+#bear h2 {
+  font-size: clamp(36px, 3.5vw, 60px);
+}
+#analysis h2 {
+  margin: 14px 0;
+}
+#analysis .chartbox {
+  margin-top: 32px;
+  padding: 30px 38px 20px;
+}
+.lensTop {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lensGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 3.7%;
+  align-items: center;
+  margin: 30px 0 21px;
+}
+.lensGraph {
+  min-width: 0;
+}
+.lensLabel {
+  font-size: 15px;
+}
+.lensLabel span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--text);
+}
+.lensLabel i {
+  width: 83px;
+  height: 8px;
+  background: linear-gradient(to right, hsl(191 77% 68%), hsl(216 77% 46%));
+  border-radius: 9px;
+}
+#scatter {
+  margin-top: 10px;
+}
+#scatter svg,
+#bothCurves svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+#scatter circle[data-year] {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s;
+}
+#scatter circle[data-year]:hover,
+#scatter circle:focus-visible {
+  transform: scale(1.33);
+  stroke: #124c95;
+  outline: 0;
+  stroke-width: 1;
+}
+#scatterAxis {
+  text-align: center;
+  font-size: 14px;
+  color: #335878;
+}
+.statline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #577993;
+  gap: 3px 15px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+#correlation b {
+  font-size: 16px;
+  color: #1166bd;
+}
+.dataPair {
+  padding-left: 10%;
+  border-left: 1px solid #d4e5f1;
+}
+.yearsRow label {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 4px;
+  font-weight: 550;
+}
+.yearsRow label:first-child {
+  color: #c4512d;
+}
+.yearsRow label:last-child {
+  color: #0058be;
+}
+.yearsRow select {
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 650;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #e3f2ff;
+}
+.yearsRow label:first-child select {
+  background: #fff0e9;
+}
+#swapYears {
+  background: #f1f7fc;
+  border-radius: 50%;
+  height: 34px;
+  width: 34px;
+  color: #2d608b;
+  align-self: flex-end;
+  margin-bottom: 3px;
+}
+#swapYears:hover {
+  background: #e0efff;
+  color: #097deb;
+  transform: rotate(180deg);
+}
+.valueSet {
+  margin-top: 19px;
+  border-bottom: 1px solid #dfebf4;
+  padding: 0 0 11px;
+}
+.valueSet > div:first-child {
+  color: #4c6d88;
+  font-size: 14px;
+}
+.valueSet > div:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+.valueSet span {
+  font-size: 29px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  width: 89px;
+  text-align: center;
+}
+.valueSet em {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 550;
+  background: #f1f7ff;
+  color: #285881;
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+#yearFinding {
+  margin: 15px 0 18px;
+  font-size: 15px;
+  line-height: 1.75;
+  min-height: 3.5em;
+  color: #21496d;
+}
+.presets {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.lensBottom {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0 0;
+  border-top: 1px solid #e1ecf6;
+  font-size: 13px;
+  color: var(--text);
+}
+.lensBottom div {
+  gap: 24px;
+}
+.lensBottom button,
+.lensBottom a {
+  gap: 7px;
+  color: #075fad;
+  font-size: 14px;
+  font-weight: 560;
+}
+.lensBottom button:hover,
+.lensBottom a:hover {
+  color: #168fff;
+}
+.lensBottom .icon {
+  width: 16px;
+  height: 16px;
+}
+#analysis .footnote {
+  max-width: none;
+  margin: 14px 0 0;
+}
+
+/* Compare the same calendar day. The four still illustrations form a 2x2 sheet. */
+#bear {
+  background: linear-gradient(172deg, #ecf8ff, #f8fcff 50%, white 74%);
+}
+.bearIntro {
+  padding-top: clamp(30px, 4vh, 64px);
+}
+.bearHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bearHead h2 {
+  margin: 10px 0 15px;
+}
+.bearHead .segments {
+  background: #daeafa;
+}
+.bearDesk {
+  margin-top: 19px;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: 0 18px 55px #17487511;
+  overflow: hidden;
+}
+.scenePair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.scene {
+  --scene: #0b77df;
+  min-width: 0;
+}
+#referenceBear {
+  --scene: #e4643e;
+}
+.sceneImage {
+  aspect-ratio: 1.8;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: #dcecf7;
+}
+.bearArt {
+  position: absolute;
+  inset: -1%;
+  background: url(seasons.jpg) no-repeat;
+  background-size: 200% auto;
+  z-index: -1;
+}
+[data-state="snow"] .bearArt {
+  background-position: 0 4%;
+}
+[data-state="break"] .bearArt {
+  background-position: 100% 4%;
+}
+[data-state="shore"] .bearArt {
+  background-position: 0 96%;
+}
+[data-state="freeze"] .bearArt {
+  background-position: 100% 96%;
+}
+[data-state="missing"] .bearArt {
+  background: repeating-linear-gradient(
+    135deg,
+    #dcebf7 0px 7px,
+    #d8e8f5 7px 14px
+  );
+}
+.noObs {
+  display: none;
+}
+[data-state="missing"] .noObs {
+  display: block;
+  position: absolute;
+  top: 49%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #4d7090;
+  font-weight: 600;
+}
+.sceneSelect {
+  position: absolute;
+  left: 4%;
+  top: 6%;
+  background: #fffffff2;
+  border-radius: 40px;
+  gap: 8px;
+  color: var(--scene);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 12px 6px 15px;
+  box-shadow: 0 3px 12px #17457422;
+  cursor: pointer;
+}
+.sceneSelect select {
+  background: transparent;
+  color: #15395a;
+  font-size: 18px;
+  font-weight: 680;
+  border: 0;
+}
+.sceneRead {
+  padding: 14px 6.6%;
+}
+.sceneRead strong {
+  font-size: 23px;
+  color: #143f66;
+  font-weight: 650;
+}
+.stateNumber {
+  font-size: 26px;
+  color: var(--scene);
+  font-weight: 650;
+}
+.gauge {
+  height: 6px;
+  margin: 6px 0 8px;
+  border-radius: 8px;
+  background: #e9f2fa;
+  overflow: hidden;
+}
+.gauge i {
+  display: block;
+  height: 100%;
+  background: var(--scene);
+  border-radius: inherit;
+  transition: width 0.17s;
+}
+.miniRow {
+  font-size: 14px;
+  color: #49708f;
+}
+.sceneControl {
+  margin: 3px 3.4% 0;
+  border-top: 1px solid #e0ecf6;
+  padding: 15px 0 18px;
+}
+.seasonRow {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dateMove {
+  gap: 6px;
+}
+.dateMove button {
+  color: #366389;
+  width: 28px;
+  height: 32px;
+  border-radius: 10px;
+}
+#bearPlay {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: linear-gradient(145deg, #118af9, #0755d7);
+  color: white;
+  box-shadow: 0 4px 14px #0568d22b;
+}
+#bearPlay:hover {
+  box-shadow: 0 4px 14px #0568d251;
+}
+#bearDate {
+  font-size: 23px;
+  font-weight: 620;
+  color: #104779;
+  min-width: 124px;
+  text-align: center;
+}
+#dates button {
+  padding: 7px 18px;
+}
+.seasonTrack {
+  margin: 12px 10px 0;
+}
+#bothCurves {
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+}
+#dayMarker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dotted #164676be;
+  pointer-events: none;
+}
+#bearDay {
+  margin: -10px 0 0 -8.5px;
+  position: relative;
+  width: calc(100% + 17px);
+}
+#months {
+  height: 28px;
+  position: relative;
+}
+#months button {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 13px;
+  height: 28px;
+  color: #446987;
+  white-space: nowrap;
+}
+#months button:hover {
+  color: #0179f4;
+}
+#sceneAnswer {
+  font-weight: 570;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 12px 0 0;
+  color: #165481;
+}
+.sceneCaption {
+  justify-content: space-between;
+  font-size: 13px;
+  color: #54738a;
+  gap: 5px 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.sceneCaption button {
+  color: #1667a9;
+  gap: 6px;
+  font-size: 13px;
+}
+.sceneCaption button svg {
+  width: 16px;
+}
+.census {
+  padding: clamp(72px, 8vw, 128px) 0;
+}
+.censusTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 33px;
+}
+.censusTitle .kicker {
+  font-size: 12px;
+}
+.censusTitle h2 {
+  margin: 14px 0 0;
+  max-width: 680px;
+}
+#bearSurvey {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  padding-left: 22px;
+  border-left: 2px solid #76bdf9;
+  font-size: 14px;
+  max-width: 346px;
+  color: #406887;
+}
+#bearSurvey b {
+  font-size: 19px;
+  color: var(--ink);
+}
+
+@media (min-width: 1200px) and (max-height: 770px) {
+  .probeCard {
+    top: calc(var(--bar) + 26px);
+    padding: 22px;
+  }
+  #wildJump {
+    top: 68%;
+    left: 27%;
+  }
+}
+@media (min-width: 1600px) {
+  #wildJump {
+    left: 25%;
+  }
+}
+@media (max-width: 1120px) {
+  nav {
+    gap: 17px;
+  }
+  nav .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .mapTabs button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  #freqKey i {
+    width: 66px;
+  }
+  #diff,
+  #freqKey {
+    padding-left: 8px;
+    gap: 5px;
+  }
+  body .maphint {
+    gap: 7px;
+  }
+  .probeCard {
+    top: calc(var(--bar) + 36px);
+    width: 44.6%;
+    left: 0;
+    padding: 20px;
+  }
+  .pointSamples {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .pointSamples button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  #wildJump {
+    top: 70%;
+    font-size: 13px;
+    gap: 7px;
+    padding: 6px 10px 6px 7px;
+  }
+  .pawDot {
+    width: 30px;
+    height: 30px;
+  }
+  .lensGrid {
+    gap: 3%;
+  }
+  .dataPair {
+    padding-left: 7%;
+  }
+  #analysis .chartbox {
+    padding: 25px;
+  }
+  .statline {
+    font-size: 11px;
+  }
+  .miniRow {
+    font-size: 13px;
+  }
+}
+@media (max-width: 999px) {
+  nav {
+    gap: 14px;
+  }
+  nav .icon {
+    display: none;
+  }
+  #wildJump {
+    left: 25%;
+    top: 69%;
+  }
+  .probeCard {
+    padding: 17px;
+    width: 45%;
+  }
+  #readPoint {
+    font-size: 13px;
+    margin: 11px 0;
+  }
+  #pointCount {
+    font-size: 15px;
+  }
+  #pointCount strong {
+    font-size: 32px;
+  }
+  .pointResult {
+    margin-bottom: 10px;
+  }
+  .pt-location {
+    font-size: 13px;
+    margin-top: 9px;
+  }
+  #pointStatus {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .pointSamples span {
+    display: none;
+  }
+  #pointYears {
+    height: 32px;
+  }
+  .lensGrid {
+    grid-template-columns: minmax(0, 1fr) 239px;
+  }
+  .valueSet {
+    margin-top: 13px;
+  }
+  .valueSet span {
+    font-size: 23px;
+    width: 70px;
+  }
+  .yearsRow select {
+    font-size: 17px;
+  }
+  .presets button {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  #yearFinding {
+    font-size: 14px;
+    margin: 10px 0;
+  }
+  .lensBottom > span {
+    font-size: 12px;
+  }
+  .lensBottom div {
+    gap: 12px;
+  }
+  .lensBottom a,
+  .lensBottom button {
+    font-size: 12px;
+  }
+  .censusTitle h2 {
+    font-size: 32px !important;
+  }
+  #bearSurvey {
+    max-width: 262px;
+    font-size: 13px;
+  }
+  #days {
+    min-width: 0;
+  }
+}
+@media (min-width: 760px) and (max-width: 999px) and (orientation: portrait) {
+  #wildJump {
+    top: auto;
+    bottom: calc(var(--panel) + var(--gutter) + 33px);
+    left: 1%;
+  }
+  .probeCard {
+    width: 65%;
+    top: calc(var(--bar) + 11px);
+    left: 17.5%;
+  }
+  #wildJump .i-arrow {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  nav {
+    gap: 5px;
+  }
+  nav a {
+    font-size: clamp(11px, 3.15vw, 14px);
+  }
+  #ice .intro .jump {
+    justify-content: center;
+    margin: 9px 0 0;
+    width: 67%;
+    font-size: 12px;
+  }
+  #wildJump {
+    top: 310px;
+    left: 65%;
+    font-size: 11px;
+    padding: 2px 7px;
+    gap: 4px;
+    transform: translateY(-30%);
+  }
+  #wildJump:hover {
+    transform: translateY(-30%);
+  }
+  .pawDot {
+    width: 18px;
+    height: 18px;
+  }
+  .pawDot .icon {
+    height: 12px;
+    width: 12px;
+  }
+  #wildStatus,
+  #wildJump .i-arrow {
+    display: none;
+  }
+  .probeCard {
+    left: 0;
+    top: calc(var(--bar) + 5px);
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 19px;
+  }
+  #closePoint {
+    width: 23px;
+    height: 23px;
+  }
+  #closePoint .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .probeCard .kicker {
+    font-size: 10px;
+    letter-spacing: 1.1px;
+  }
+  .pt-location {
+    position: absolute;
+    right: 47px;
+    top: 14px;
+    font-size: 11px;
+    margin: 0;
+    gap: 2px;
+  }
+  .pt-location .icon {
+    display: none;
+  }
+  .pointResult {
+    margin: 5px 0 8px;
+  }
+  #pointCount strong {
+    font-size: 28px;
+  }
+  #pointCount {
+    font-size: 14px;
+  }
+  .pointLabels {
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  #readPoint {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 6px 0 7px;
+  }
+  .pointSamples button {
+    font-size: 11px;
+    padding: 3px 9px;
+  }
+  #pointYears {
+    height: 27px;
+  }
+  body .maphint {
+    min-height: 28px;
+    bottom: 4px;
+    padding: 2px 8px 2px 2px;
+    gap: 6px;
+  }
+  .mapTabs button {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  #diff,
+  #freqKey {
+    font-size: 10px;
+  }
+  #diff i {
+    width: 8px;
+    height: 8px;
+  }
+  #freqKey i {
+    width: 63px;
+    height: 8px;
+  }
+  #analysis h2,
+  #bear h2 {
+    font-size: clamp(25px, 6.6vw, 38px);
+    margin: 13px 0;
+  }
+  #analysis {
+    padding: 52px 0 35px;
+  }
+  #analysis .chartbox {
+    margin-top: 19px;
+    padding: 18px 14px;
+  }
+  .lensGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+    margin: 20px 0;
+  }
+  .lensLabel {
+    font-size: 13px;
+  }
+  .lensLabel span {
+    font-size: 11px;
+  }
+  .lensLabel i {
+    width: 54px;
+  }
+  #scatter {
+    margin-top: 7px;
+  }
+  #scatterAxis {
+    font-size: 12px;
+  }
+  .statline {
+    font-size: 10px;
+  }
+  #correlation b {
+    font-size: 12px;
+  }
+  .dataPair {
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .lensBottom {
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 14px;
+  }
+  .lensBottom > span {
+    display: none;
+  }
+  .lensBottom div {
+    width: 100%;
+    justify-content: space-around;
+  }
+  .lensBottom a,
+  .lensBottom button {
+    font-size: 13px;
+  }
+  .yearsRow label {
+    flex-direction: row;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .yearsRow select {
+    font-size: 16px;
+    padding: 5px;
+  }
+  #swapYears {
+    align-self: center;
+    margin: 0;
+    width: 30px;
+    height: 30px;
+  }
+  .valueSet {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    padding-bottom: 7px;
+  }
+  .valueSet > div:first-child {
+    font-size: 12px;
+    max-width: 8em;
+  }
+  .valueSet small {
+    display: block;
+  }
+  .valueSet > div:last-child {
+    flex: 1;
+    justify-content: space-between;
+    max-width: 210px;
+  }
+  .valueSet span {
+    width: auto;
+    font-size: 19px;
+  }
+  .valueSet em {
+    font-size: 13px;
+    padding: 2px 5px;
+  }
+  #yearFinding {
+    min-height: 0;
+    font-size: 13px;
+  }
+  .presets button {
+    font-size: 12px;
+  }
+  .lensTop {
+    gap: 7px;
+  }
+  .lensTop .choose {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #analysis .segments button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .bearHead {
+    margin-bottom: 8px;
+    gap: 4px;
+  }
+  .bearHead h2 {
+    margin-bottom: 5px !important;
+  }
+  .bearDesk {
+    margin-top: 17px;
+  }
+  .scenePair {
+    gap: 1px;
+  }
+  .sceneImage {
+    aspect-ratio: 1.04;
+  }
+  .bearArt {
+    inset: 0;
+    background-size: auto 204%;
+  }
+  [data-state="snow"] .bearArt {
+    background-position: 14% 1%;
+  }
+  [data-state="break"] .bearArt {
+    background-position: 88% 1%;
+  }
+  [data-state="shore"] .bearArt {
+    background-position: 14% 99%;
+  }
+  [data-state="freeze"] .bearArt {
+    background-position: 88% 99%;
+  }
+  .sceneRead {
+    padding: 11px 9px;
+  }
+  .sceneRead strong {
+    font-size: 14px;
+  }
+  .stateNumber {
+    font-size: 16px;
+  }
+  .miniRow {
+    font-size: 11px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .sceneSelect {
+    padding: 3px 6px 3px 9px;
+    font-size: 10px;
+    gap: 3px;
+    left: 5%;
+    top: 5%;
+  }
+  .sceneSelect select {
+    font-size: 13px;
+  }
+  .noObs {
+    font-size: 13px;
+  }
+  .sceneControl {
+    padding: 13px 0 16px;
+  }
+  #bearPlay {
+    width: 35px;
+    height: 35px;
+  }
+  .dateMove {
+    gap: 1px;
+  }
+  #bearDate {
+    font-size: 17px;
+    min-width: 94px;
+  }
+  #dates button {
+    padding: 4px 10px;
+  }
+  .seasonTrack {
+    margin-top: 5px;
+  }
+  #months button {
+    font-size: 11px;
+  }
+  #months button:nth-child(even) {
+    display: none;
+  }
+  #sceneAnswer {
+    font-size: 13px;
+    font-weight: 550;
+    margin: 3px 0 0;
+  }
+  .sceneCaption,
+  .sceneCaption button {
+    font-size: 12px;
+  }
+  .censusTitle {
+    display: block;
+    margin-bottom: 19px;
+  }
+  #bear h2 {
+    font-size: 27px !important;
+  }
+  #bearSurvey {
+    max-width: 100%;
+    font-size: 13px;
+    padding-left: 12px;
+    gap: 1px;
+  }
+  #bearSurvey b {
+    font-size: 15px;
+  }
+  .census {
+    padding-top: 50px;
+  }
+}
+
+@media (max-width: 759px) and (max-height: 787px) {
+  #wildJump {
+    top: 256px;
+  }
+  .probeCard {
+    top: calc(var(--bar) + 3px);
+    padding: 7px 13px;
+  }
+  .pointResult {
+    margin: 2px 0 7px;
+  }
+  .pt-location {
+    top: 11px;
+  }
+  #pointYears {
+    height: 21px;
+  }
+  #readPoint {
+    margin: 4px 0;
+    font-size: 11px;
+  }
+  .pointSamples button {
+    font-size: 10px;
+    padding: 2px 9px;
+  }
+}
+@media (max-width: 374px) {
+  .probeCard .kicker b {
+    display: none;
+  }
+  .probeCard .kicker {
+    font-size: 9px;
+    gap: 4px;
+  }
+  .pt-location {
+    font-size: 10px;
+  }
+  #wildJump {
+    left: 63%;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .intro .jump .i-arrow {
+    display: none;
+  }
+  #ice .intro .jump {
+    font-size: 11px;
+    width: 64%;
+  }
+  .miniRow .stateContext {
+    display: none;
+  }
+  .sceneRead strong {
+    font-size: 12px;
+  }
+  .stateNumber {
+    font-size: 13px;
+  }
+  #diff {
+    font-size: 9px;
+    gap: 3px;
+  }
+  .mapTabs button {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  #bear h2 {
+    font-size: 24px !important;
+  }
+}
+@media (min-width: 500px) and (max-width: 759px) and (min-height: 788px) {
+  #wildJump {
+    top: 320px;
+    left: 59%;
+  }
+  .intro .jump {
+    margin-left: 5% !important;
+  }
+}
+@media (min-width: 760px) and (max-height: 590px),
+  (max-width: 759px) and (orientation: landscape) and (max-height: 490px) {
+  #wildJump {
+    top: auto;
+    bottom: calc(var(--gutter) + var(--panel) + 8px);
+    left: 26%;
+    padding: 4px 8px;
+    transform: none;
+    font-size: 11px;
+  }
+  #wildJump small,
+  #wildJump .i-arrow {
+    display: none;
+  }
+  .pawDot {
+    width: 22px;
+    height: 22px;
+  }
+  .pawDot .icon {
+    width: 13px;
+    height: 13px;
+  }
+  .probeCard {
+    top: calc(var(--bar) + 9px);
+    padding: 8px 13px;
+    width: 45%;
+    left: 0;
+  }
+  .probeCard .kicker {
+    font-size: 10px;
+    gap: 4px;
+    letter-spacing: 0;
+  }
+  .probeCard .kicker b {
+    display: none;
+  }
+  .pt-location {
+    position: absolute;
+    right: 42px;
+    top: 10px;
+    font-size: 10px;
+    margin: 0;
+  }
+  .pt-location .icon {
+    display: none;
+  }
+  #closePoint {
+    width: 21px;
+    height: 21px;
+  }
+  #pointYears {
+    height: 19px;
+  }
+  .pointResult {
+    margin: 4px 0 7px;
+  }
+  #pointCount {
+    font-size: 11px;
+  }
+  #pointCount strong {
+    font-size: 25px;
+  }
+  #readPoint {
+    font-size: 11px;
+    margin: 3px 0;
+  }
+  .pointSamples button {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+  #diff {
+    display: none;
+  }
+  body .maphint {
+    min-height: 26px;
+    padding: 2px;
+  }
+  body .mapTabs button {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .pointLabels {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .probeCard,
+  .pawDot:after {
+    animation: none;
+  }
+}
+
+#cycleYears {
+  color: #075fb0;
+  background: #e3f3ff;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: auto;
+  white-space: nowrap;
+}
+#cycleYears .icon {
+  width: 14px;
+  height: 14px;
+}
+#cycleYears:hover {
+  background: #cdeaff;
+}
+#cycleYears[aria-pressed="true"] {
+  background: #0a71d7;
+  color: white;
+}
+.seasonFoot,
+.curveKeys,
+.curveKeys span {
+  display: flex;
+  align-items: center;
+}
+.seasonFoot {
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.seasonFoot #sceneAnswer {
+  margin: 0;
+}
+.curveKeys {
+  gap: 15px;
+  color: #375e7e;
+  font-size: 14px;
+}
+.curveKeys span {
+  gap: 7px;
+}
+.curveKeys span:before {
+  content: "";
+  width: 24px;
+  border-top: 3px solid #ff7645;
+  border-radius: 2px;
+}
+#obsKey:before {
+  border-color: #077cff;
+}
+#cutKey:before {
+  border-top: 2px dashed #88a1ba;
+}
+@media (max-width: 1000px) {
+  .seasonFoot {
+    justify-content: center;
+  }
+  #dates button {
+    padding: 6px 11px;
+  }
+  .dateMove {
+    gap: 0;
+  }
+  #cycleYears {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 759px) {
+  #cycleYears {
+    font-size: 12px;
+    gap: 4px;
+    margin: 0;
+    padding: 7px 9px;
+  }
+  #cycleYears .icon {
+    width: 12px;
+    height: 12px;
+  }
+  #dates {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+  }
+  #dates button {
+    flex: 1;
+    padding: 4px 0;
+  }
+  .curveKeys {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .curveKeys span:before {
+    width: 18px;
+  }
+  .seasonFoot {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 374px) {
+  .seasonRow {
+    gap: 6px 1px;
+  }
+  #bearDate {
+    min-width: 74px;
+    font-size: 15px;
+  }
+  #bearPlay {
+    margin-right: 1px;
+    width: 30px;
+    height: 30px;
+  }
+  .dateMove button {
+    width: 22px;
+  }
+  #cycleYears {
+    font-size: 11px;
+    padding: 7px 6px;
+  }
+}
+@media (max-width: 759px) and (max-height: 787px) and (orientation: portrait) {
+  #ice.probing #wildJump {
+    top: 265px;
+  }
+}

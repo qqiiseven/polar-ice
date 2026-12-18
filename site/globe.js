@@ -22,6 +22,36 @@ const Globe = (() => {
       if (m[i] && !(m[i - 1] && m[i + 1] && m[i + 304] && m[i - 304])) m[i] = 2;
     return m;
   });
+  // An edge flag of 2 is also one occurrence. Count September masks, never
+  // the displayed area, so zoom and camera orientation cannot affect frequency.
+  const iceYears = new Uint8Array(304 * 448);
+  for (const m of masks) {
+    for (let cell = 0; cell < m.length; cell++) if (m[cell]) iceYears[cell]++;
+  }
+  const stops = [
+    [255, 113, 90],
+    [255, 191, 97],
+    [67, 227, 191],
+    [80, 204, 255],
+    [243, 255, 255],
+  ];
+  const ramp = Array.from({ length: masks.length + 1 }, (_, count) => {
+    if (!count) return null;
+    const t = ((count - 1) / (masks.length - 1)) * (stops.length - 1);
+    const j = Math.min(Math.floor(t), stops.length - 2);
+    return stops[j].map((v, i) =>
+      Math.round(v + (stops[j + 1][i] - v) * (t - j)),
+    );
+  });
+  function frequencyColor(count) {
+    const rgb = ramp[clamp(Math.round(count), 0, masks.length)];
+    return rgb
+      ? "#" + rgb.map((n) => n.toString(16).padStart(2, "0")).join("")
+      : "transparent";
+  }
+  let mode = "year",
+    inspected = null,
+    pending = null;
   let selection = [46, 0, true],
     atlas,
     cache,
@@ -44,6 +74,18 @@ const Globe = (() => {
     { length: 52001 },
     (_, i) => f * ts((38 + i / 1000) * D),
   );
+  // Use precisely the same lookup, cell edges and orientation for an
+  // externally selected position and for the image sampled by raster().
+  function gridAt(lon, lat) {
+    if (lat <= 38) return -1;
+    const rho = radius[Math.round((lat - 38) * 1000)],
+      angle = lon * D + Math.PI / 4;
+    const x = 154 + rho * Math.sin(angle),
+      y = 234 + rho * Math.cos(angle);
+    return x >= 0 && x < 304 && y >= 0 && y < 448
+      ? (y | 0) * 304 + (x | 0)
+      : -1;
+  }
   // A fixed multiscale texture is sampled in projected coordinates. Rotating
   // the globe does not scramble details or cause flicker during playback.
   function iceGrain() {
@@ -182,8 +224,17 @@ const Globe = (() => {
       old = masks[ref];
     a.set(base);
     for (let i = 0; i < n; i++) {
-      const ix = id[i],
-        v = m[ix],
+      const ix = id[i];
+      if (mode === "frequency") {
+        const rgb = ramp[iceYears[ix]];
+        if (!rgb) continue;
+        const k = pixels[i];
+        a[k] = rgb[0];
+        a[k + 1] = rgb[1];
+        a[k + 2] = rgb[2];
+        continue;
+      }
+      const v = m[ix],
         b = compare ? old[ix] : v;
       if (!v && !b) continue;
       const k = pixels[i],
@@ -309,7 +360,18 @@ const Globe = (() => {
     ctx.textBaseline = "middle";
     const font = '"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif';
     const [px, py, pz] = point(0, 90);
-    if (pz > 0.3 && Math.hypot(px - half, py - half) < css * R - 28) {
+    // The active cell is geographical: project it afresh every frame and
+    // hide it behind the limb, instead of pinning it to a screen pixel.
+    const [sx, sy, sz] = inspected
+      ? point(inspected.lon, inspected.lat)
+      : [0, 0, -1];
+    const visible = sz > 0 && Math.hypot(sx - half, sy - half) <= css * R;
+    const nearPin = (x, y) => visible && Math.hypot(sx - x, sy - y) < 28;
+    if (
+      pz > 0.3 &&
+      Math.hypot(px - half, py - half) < css * R - 28 &&
+      !nearPin(px, py)
+    ) {
       ctx.font = "650 " + size * 0.83 + "px " + font;
       ctx.fillStyle = "#154875";
       ctx.strokeStyle = "rgba(255,255,255,.75)";
@@ -344,6 +406,7 @@ const Globe = (() => {
       let [x, y, z] = point(lon, lat);
       if (
         z < 0.5 ||
+        nearPin(x, y) ||
         Math.hypot(x - half, y - half) > css * R - 34 ||
         Math.hypot(x - px, y - py) < 52 ||
         (hz > 0.3 &&
@@ -400,6 +463,7 @@ const Globe = (() => {
       ctx.lineJoin = "round";
       let tx = lx + width / 2 - 15,
         ty = ly;
+      ctx.save();
       if (focused()) {
         ctx.translate(tx, ty);
         ctx.rotate(Math.PI);
@@ -412,17 +476,33 @@ const Globe = (() => {
       ctx.lineTo(tx + 3, ty - 3);
       ctx.lineTo(tx + 3, ty + 3);
       ctx.stroke();
+      ctx.restore();
       hit = (x, y) =>
         Math.hypot(x - hx, y - hy) < 20 ||
         (Math.abs(x - lx) <= width / 2 + 5 &&
           Math.abs(y - ly) <= height / 2 + 5);
     }
+    if (visible) {
+      // A dark keyline and white rim retain contrast against both ice and sea.
+      ctx.beginPath();
+      ctx.arc(sx, sy, 10, 0, 2 * Math.PI);
+      ctx.fillStyle = "#06357335";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5.3, 0, 2 * Math.PI);
+      ctx.fillStyle = "#0a3a72";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
     ctx.restore();
-    if (probe) drawReading(css, font, lx, ly);
+    if (probe && visible) drawReading(css, font, lx, ly, sx, sy);
   }
-  // Click or tap for a short, unobtrusive reading. Use the same lookup
-  // index as the painted pixel, with no resampling of the scientific grid.
-  let probe, probeTimer;
+  // The location persists until explicitly cleared. The short label fades
+  // independently, including when a gesture begins on the globe.
+  let probe = false,
+    probeTimer;
   const instructions =
     (C.getAttribute("aria-label") || "") +
     (english
@@ -431,14 +511,31 @@ const Globe = (() => {
   C.setAttribute("aria-label", instructions);
   function clearProbe() {
     if (!probe) return;
-    probe = null;
+    probe = false;
     clearTimeout(probeTimer);
     C.setAttribute("aria-label", instructions);
     delete C.dataset.reading;
     paint();
   }
+  function clearInspection() {
+    pending = null;
+    if (!inspected) return;
+    inspected = null;
+    if (probe) clearProbe();
+    else paint();
+  }
+  function getInspection() {
+    if (!inspected) return null;
+    const { lon, lat, kind, series } = inspected;
+    return { lon, lat, kind, series: series.slice() };
+  }
   function sample(x, y) {
     if (!cache || Math.hypot(x - 0.5, y - 0.5) > R) return;
+    // Sample the exact centre of the clicked raster pixel so a repeat
+    // inspection by coordinates resolves to the same 25 km cell.
+    const w = C.width;
+    x = (Math.floor(x * w) + 0.5) / w;
+    y = (Math.floor(y * w) + 0.5) / w;
     const u = (x - 0.5) / (R * center.zoom),
       v = (0.5 - y) / (R * center.zoom);
     const z = Math.sqrt(Math.max(0, 1 - u * u - v * v)),
@@ -447,14 +544,33 @@ const Globe = (() => {
       cp = Math.cos(p);
     const lat = Math.asin(clamp(v * cp + z * sp, -1, 1)) / D,
       lon = wrap(center.lon + Math.atan2(u, z * cp - v * sp) / D);
+    inspect(lon, lat, false);
+  }
+  function inspect(lon, lat, bringIntoView = true) {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90)
+      return null;
+    lon = wrap(lon);
+    if (!atlas) {
+      pending = [lon, lat];
+      return null;
+    }
+    const id = gridAt(lon, lat);
     const land =
       atlas[
         Math.min(2159, Math.floor((90 - lat) * 12)) * 4320 +
-          Math.floor((lon + 180) * 12)
+          Math.min(4319, Math.floor((lon + 180) * 12))
       ] > 255;
-    const w = C.width,
-      k = 4 * (Math.floor(y * w) * w + Math.floor(x * w));
-    const i = cache.pixels.subarray(0, cache.n).indexOf(k);
+    // A measured cell in any September wins over coastline rounding.
+    // Blank/non-marine locations must never masquerade as 47 ice-free years.
+    const kind =
+      id >= 0 && iceYears[id] > 0
+        ? "ocean"
+        : land
+          ? "land"
+          : id < 0
+            ? "outside"
+            : "ocean";
+    const series = kind === "ocean" ? masks.map((m) => (m[id] ? 1 : 0)) : [];
     const coords =
       Math.abs(lat).toFixed(1) +
       "°" +
@@ -463,13 +579,27 @@ const Globe = (() => {
       Math.abs(lon).toFixed(1) +
       "°" +
       (lon >= 0 ? "E" : "W");
-    probe = { x, y, coords, land, id: i < 0 ? -1 : cache.id[i] };
+    const z =
+      Math.sin(lat * D) * Math.sin(center.lat * D) +
+      Math.cos(lat * D) *
+        Math.cos(center.lat * D) *
+        Math.cos((lon - center.lon) * D);
+    if (
+      bringIntoView &&
+      (flight || z <= 0 || (1 - z * z) * center.zoom ** 2 > 0.88)
+    )
+      view(lon, lat, center.zoom, 480);
+    inspected = { lon, lat, kind, series, coords, id };
+    probe = true;
     clearTimeout(probeTimer);
     probeTimer = setTimeout(clearProbe, 3200);
     paint();
+    const detail = getInspection();
+    window.dispatchEvent(new CustomEvent("polar-sample", { detail }));
+    return detail;
   }
-  function drawReading(css, font, ox, oy) {
-    const { x, y, coords, land, id } = probe;
+  function drawReading(css, font, ox, oy, px, py) {
+    const { coords, kind, id } = inspected;
     const [selected, ref, compare] = selection;
     const value = (j) =>
       POLAR.years[j] +
@@ -482,19 +612,24 @@ const Globe = (() => {
           ? "No mark"
           : "未标冰");
     let reading;
-    if (land && !masks[selected][id] && !(compare && masks[ref][id]))
-      reading = english ? "Land" : "陆地";
-    else if (id < 0) reading = english ? "Outside grid" : "观测网格外";
-    else
+    if (kind === "land") reading = english ? "Land" : "陆地";
+    else if (kind === "outside")
+      reading = english ? "Outside grid" : "观测网格外";
+    else if (mode === "frequency") {
+      reading =
+        (english ? "Sept. ice: " : "九月有冰 ") +
+        iceYears[id] +
+        " / " +
+        masks.length +
+        (english ? " years" : " 年");
+    } else
       reading =
         value(selected) +
         (compare && selected !== ref ? "  ·  " + value(ref) : "");
     const details = coords + "  " + reading;
     C.dataset.reading = details;
     C.setAttribute("aria-label", instructions + " " + details);
-    const pt = clamp(css * 0.021, 11, 15),
-      px = x * css,
-      py = y * css;
+    const pt = clamp(css * 0.021, 11, 15);
     ctx.save();
     ctx.scale(C.width / css, C.width / css);
     ctx.textAlign = "center";
@@ -796,6 +931,11 @@ const Globe = (() => {
     canvas.width = canvas.height = 1;
     raster(false);
     bay();
+    if (pending) {
+      const p = pending;
+      pending = null;
+      inspect(...p);
+    }
     new ResizeObserver(() => {
       if (!queued) paint();
     }).observe(C);
@@ -809,6 +949,19 @@ const Globe = (() => {
     view,
     home,
     locate,
+    getMode: () => mode,
+    setMode(next) {
+      if (next !== "frequency" && next !== "year")
+        throw new RangeError("Expected year or frequency");
+      if (mode !== next) {
+        mode = next;
+        paint();
+      }
+    },
+    frequencyColor,
+    inspect,
+    clearInspection,
+    getInspection,
     getView: () => ({ ...center }),
   };
 })();

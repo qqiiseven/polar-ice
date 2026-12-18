@@ -142,6 +142,8 @@ async function viewport(p, width, height, name) {
     "#bearChart",
     "#model",
     "#wheel",
+    "#scatter",
+    "#bothCurves",
   ]) {
     const box = await p.locator(id).boundingBox();
     assert(
@@ -229,7 +231,160 @@ async function navigation(p) {
   console.log("Globe zoom, location, reset, keyboard and drag passed.");
 }
 
+function expectedCell(row, col) {
+  const index = row * 304 + col;
+  return data.ice.map((runs) => {
+    for (let k = 0; k < runs.length; k += 2) {
+      if (runs[k] > index) break;
+      if (index < runs[k] + runs[k + 1]) return 1;
+    }
+    return 0;
+  });
+}
+
+async function selectCell(p, lon, lat) {
+  return p.evaluate(
+    ([lon, lat]) => {
+      let point = null;
+      window.addEventListener(
+        "polar-sample",
+        (e) => {
+          point = e.detail;
+        },
+        { once: true },
+      );
+      Globe.inspect(lon, lat);
+      if (!point) throw Error("Missing sample event from globe");
+      return point;
+    },
+    [lon, lat],
+  );
+}
+
+async function iceFrequency(p, touch = false) {
+  const panel = p.locator("#pointPanel"),
+    toggle = p.locator("#frequency"),
+    canvas = p.locator("#globe");
+  const act = touch ? "tap" : "click";
+  const current = await globe(p);
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  await toggle[act]();
+  assert.equal(await p.evaluate(() => Globe.getMode()), "frequency");
+  assert.notEqual(
+    await globe(p),
+    current,
+    "Changing to ice frequency did not affect the map",
+  );
+  // Start at the pole so an inert canvas cannot pass by leaving its preset open.
+  await panel.locator('[data-site="2"]')[act]();
+  assert.equal(await p.evaluate(() => Globe.getInspection().lat), 90);
+  const { width, height } = await canvas.boundingBox();
+  await canvas[act]({ position: { x: width * 0.397, y: height * 0.498 } });
+  await panel.waitFor();
+  const sample = await p.evaluate(() => Globe.getInspection());
+  assert.equal(sample.kind, "ocean");
+  assert(Math.abs(sample.lat - 74.7) < 1 && Math.abs(sample.lon + 145.6) < 1);
+  assert.equal(sample.series.length, data.years.length);
+  assert(sample.series.every((s) => s === 1 || s === 0));
+  assert(sample.series.includes(1) && sample.series.includes(0));
+  await expectNumbers(
+    p,
+    "#pointCount",
+    sample.series.reduce((a, b) => a + b, 0),
+  );
+  const cells = p.locator("#pointYears [data-point-year]");
+  assert.equal(await cells.count(), data.years.length);
+  await settle(p);
+  await snapshot(p, touch ? "phone-frequency" : "desktop-frequency");
+  if (!touch) {
+    // Static EPSG:3411 fixtures refer to the 25 km grid, counted from zero.
+    // Read the original RLE directly instead of relying on the rendered palette.
+    for (const [lon, lat, row, col] of [
+      [-145.6, 74.7, 221, 88],
+      [-90, 88, 240, 147],
+      [-83, 59, 342, 69],
+    ]) {
+      const value = await selectCell(p, lon, lat);
+      assert.equal(value.kind, "ocean");
+      const expected = expectedCell(row, col);
+      assert.deepEqual(
+        value.series,
+        expected,
+        "Source-cell series differs at " + lon + ", " + lat,
+      );
+      const flags = await cells.evaluateAll((els) =>
+        els.map((el) => Number(el.classList.contains("frozen"))),
+      );
+      assert.deepEqual(
+        flags,
+        expected,
+        "Point chart must follow all 47 source years",
+      );
+      await expectNumbers(
+        p,
+        "#pointCount",
+        expected.reduce((a, b) => a + b, 0),
+      );
+    }
+    await saveMap(p, "frequency-" + first + "-" + last);
+    for (const [lon, lat, kind] of [
+      [-42, 71, "land"],
+      [-30, 0, "outside"],
+    ]) {
+      const invalid = await selectCell(p, lon, lat);
+      assert.equal(invalid.kind, kind);
+      assert.equal(
+        await cells.count(),
+        0,
+        "Non-marine cells must clear previous samples",
+      );
+      assert.deepEqual(
+        invalid.series,
+        [],
+        "Land and areas outside the grid must not resemble zero-ice years",
+      );
+    }
+    await p.locator("#reset").click();
+    await settle(p);
+    await selectCell(p, -145.6, 74.7);
+  }
+  await p.locator('#pointYears [data-point-year="' + minimum + '"]')[act]();
+  await linkedYear(p, minimum);
+  await expectNumbers(p, "#pointStatus", minimum);
+  if (!touch) {
+    await p.locator('#pointYears [aria-pressed="true"]').press("ArrowRight");
+    await linkedYear(p, minimum + 1);
+  }
+  await p.locator("#closePoint")[act]();
+  await panel.waitFor({ state: "hidden" });
+  assert.equal(await p.evaluate(() => Globe.getInspection()), null);
+  if (await p.evaluate(() => Globe.getMode() !== "frequency"))
+    await toggle[act]();
+  await p.locator("#compare")[act]();
+  assert.equal(
+    await p.evaluate(() => Globe.getMode()),
+    "year",
+    "Two-year comparison must leave frequency mode",
+  );
+  await p.locator("#compare")[act]();
+  await p.locator("#reset")[act]();
+  await p.locator("#year").fill(String(last));
+  await linkedYear(p, last);
+  await p.locator("#wildJump")[act]();
+  await p.waitForFunction(() => location.hash === "#bear");
+  await linkedYear(p, last);
+  await p.locator('nav a[href="#ice"]')[act]();
+  await p.waitForFunction(() => location.hash === "#ice");
+  console.log("Point history and ice frequency passed.");
+}
+
 async function linkedYear(p, year) {
+  for (const id of ["#selectedYear", "#bearYear"])
+    assert.equal(
+      Number(await p.locator(id).inputValue()),
+      year,
+      id + " does not match the selected year",
+    );
   assert.equal(Number(await p.locator("#year").inputValue()), year);
   assert.equal(Number(await p.locator("#hy").inputValue()), year);
   await expectNumbers(
@@ -264,12 +419,15 @@ async function timeline(p) {
   await p.locator("#compare").click();
   const { width, height } = await canvas.boundingBox();
   await canvas.click({ position: { x: width * 0.397, y: height * 0.498 } });
+  assert(await p.locator("#compare").isChecked());
   assert.match(
     await canvas.getAttribute("data-reading"),
     /2025 未标冰.*1979 有冰/,
   );
   await canvas.press("Escape");
   assert.equal(await canvas.getAttribute("data-reading"), null);
+  if (await p.locator("#pointPanel").isVisible())
+    await p.locator("#closePoint").click();
   await p.locator("#compare").click();
   await p.locator(option("#snap", minimum)).click();
   await linkedYear(p, minimum);
@@ -287,6 +445,7 @@ async function timeline(p) {
   );
   await saveMap(p, minimum, first);
   await ref.selectOption(String(minimum));
+  await linkedReference(p, minimum);
   assert.match(await read(p, "#delta"), /相同|持平|一致|0(?:\.0)?\s*%/);
   await ref.selectOption(String(first));
   await p.locator("#compare").click();
@@ -327,7 +486,8 @@ async function calendar(p) {
   const hy = p.locator("#hy");
   for (const yr of data.years.filter((y) => data.daily[y].includes(null))) {
     await hy.fill(String(yr));
-    assert.match(await read(p, "#season"), /缺测|缺失|不完整|不计|无数据/);
+    await linkedYear(p, yr);
+    await expectNoCount(p);
   }
   await hy.fill(String(last));
   await p.locator("#heat").click();
@@ -361,6 +521,240 @@ async function calendar(p) {
   console.log("Missing observations, heatmap and threshold checks passed.");
 }
 
+// Check fitted summaries independently via sums of squares and cross-products.
+async function relation(p, axis, q) {
+  const sample = data.years.flatMap((year, i) =>
+    data.daily[year].includes(null)
+      ? []
+      : [{ year, x: axis === "time" ? year : data.extent[i], y: low(year, q) }],
+  );
+  const sum = (fn) => sample.reduce((n, point) => n + fn(point), 0);
+  const n = sample.length,
+    sx = sum((v) => v.x),
+    sy = sum((v) => v.y);
+  const numerator = n * sum((v) => v.x * v.y) - sx * sy;
+  const denominator = Math.sqrt(
+    (n * sum((v) => v.x * v.x) - sx * sx) *
+      (n * sum((v) => v.y * v.y) - sy * sy),
+  );
+  assert.equal(
+    (await read(p, "#correlation b")).trim(),
+    "r = " + (numerator / denominator).toFixed(2),
+  );
+  const points = await p
+    .locator("#scatter [data-year]")
+    .evaluateAll((els) =>
+      els
+        .map((el) => [
+          Number(el.dataset.year),
+          el.getAttribute("aria-label").match(/\d+/g).map(Number),
+        ])
+        .sort((a, b) => a[0] - b[0]),
+    );
+  assert.deepEqual(
+    points,
+    sample.map(({ year, y }) => [
+      year,
+      [year, Math.round(data.extent[year - first] * 100), y],
+    ]),
+    "Scatter plot must include complete years and recompute all values after changing cutoffs.",
+  );
+}
+async function inspectAnalysis(p, touch = false) {
+  const act = touch ? "tap" : "click";
+  await p.locator('#analysis [data-axis="extent"]')[act]();
+  await relation(p, "extent", 30);
+  const sample = p.locator('#scatter [data-year="' + minimum + '"]');
+  await sample[act]();
+  await linkedYear(p, minimum);
+  await expectNumbers(p, "#season", low(minimum, 30));
+  await p.locator("#baseYear").selectOption("1990");
+  await linkedReference(p, 1990);
+  await p.locator("#baseYear").selectOption(String(first));
+  await linkedReference(p, first);
+  await p.locator(option("#analysisCuts", 40))[act]();
+  await relation(p, "extent", 40);
+  assert.equal(
+    await p.locator(option("#cuts", 40)).getAttribute("aria-pressed"),
+    "true",
+  );
+  await expectNumbers(p, "#season", low(minimum, 40));
+  await expectNumbers(
+    p,
+    "#days",
+    +(decade(2016, 40) - decade(1989, 40)).toFixed(1),
+  );
+  await p.locator("#analysis h2").evaluate((el) => {
+    const header = document.querySelector("header").getBoundingClientRect();
+    scrollBy({
+      top: el.getBoundingClientRect().top - header.bottom - 12,
+      behavior: "instant",
+    });
+  });
+  await snapshot(p, touch ? "phone-scatter" : "desktop-scatter");
+  await p.locator('#analysis [data-axis="time"]')[act]();
+  await relation(p, "time", 40);
+  if (!touch)
+    await p.locator('#scatter [data-year="' + last + '"]').press("Enter");
+  else await p.locator("#selectedYear").selectOption(String(last));
+  await linkedYear(p, last);
+  if (!touch) {
+    await p.locator("#paradox").click();
+    await linkedReference(p, minimum);
+    await expectNumbers(
+      p,
+      "#values",
+      low(minimum, 40),
+      low(last, 40),
+      low(last, 40) - low(minimum, 40),
+    );
+    await p.locator("#swapYears").click();
+    await linkedReference(p, last);
+    await linkedYear(p, minimum);
+    await p
+      .locator('#scatter [data-year="2000"]')
+      .click({ modifiers: ["Shift"] });
+    await linkedReference(p, 2000);
+    await linkedYear(p, minimum);
+    await p.locator("#toMap").click();
+    assert(await p.locator("#compare").isChecked());
+    await p.locator("#compare").click();
+    await p.locator("#extremes").click();
+    await linkedReference(p, first);
+    await linkedYear(p, last);
+  }
+  await p.locator("#selectedYear").selectOption("1987");
+  await linkedYear(p, 1987);
+  await expectNoCount(p);
+  assert.match(await read(p, "#values"), /缺测/);
+  await p.locator("#selectedYear").selectOption(String(last));
+  await p.locator(option("#cuts", 30))[act]();
+  assert.equal(
+    await p.locator(option("#analysisCuts", 30)).getAttribute("aria-pressed"),
+    "true",
+  );
+  await p.locator('#analysis [data-axis="extent"]')[act]();
+  console.log("Scatter plot, changing axes and shared cutoff passed.");
+}
+async function expectNoCount(p) {
+  assert.match(await read(p, "#season"), /缺测|缺失|不完整|不计|无数据/);
+}
+async function linkedReference(p, year) {
+  for (const id of ["#bearRef", "#reference", "#baseYear"]) {
+    assert.equal(
+      Number(await p.locator(id).inputValue()),
+      year,
+      id + " does not match the reference year",
+    );
+  }
+}
+async function habitat(p, touch = false) {
+  const day = p.locator("#bearDay"),
+    current = p.locator("#bearYear"),
+    base = p.locator("#bearRef");
+  await current.selectOption(String(last));
+  await base.selectOption(String(first));
+  await day.fill("186");
+  async function states(a, b) {
+    assert.equal(await p.locator("#wildJump").getAttribute("data-state"), a);
+    for (const [id, expected, selector] of [
+      ["#currentBear", a, current],
+      ["#referenceBear", b, base],
+    ]) {
+      const value =
+        data.daily[await selector.inputValue()][+(await day.inputValue())];
+      assert.equal(
+        (await read(p, id + " .stateNumber")).trim(),
+        value === null ? "—" : value.toFixed(1) + "%",
+      );
+      assert.equal(
+        await p.locator(id).getAttribute("data-state"),
+        expected,
+        id + " mismatch on index " + (await day.inputValue()),
+      );
+    }
+  }
+  await linkedYear(p, last);
+  await linkedReference(p, first);
+  await states("shore", "break");
+  assert.match(await read(p, "#bearSurvey"), /没有该年记录/);
+  await p
+    .locator(".bearDesk")
+    .evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+  await snapshot(p, touch ? "phone-bear-day" : "desktop-bear-day");
+  await p.locator(option("#bearCuts", 20))[touch ? "tap" : "click"]();
+  await states("break", "break");
+  await relation(p, "extent", 20);
+  await p.locator(option("#bearCuts", 30))[touch ? "tap" : "click"]();
+  await states("shore", "break");
+  await current.selectOption("1987");
+  await day.fill("356");
+  await states("missing", "snow");
+  await linkedYear(p, 1987);
+  await expectNoCount(p);
+  await current.selectOption(String(last));
+  if (!touch) {
+    await day.fill("15");
+    await states("snow", "snow");
+    await day.fill("260");
+    await states("shore", "shore");
+    await p.locator('#dates [data-day="333"]').click();
+    await states("shore", "freeze");
+    await current.selectOption("2021");
+    await linkedYear(p, 2021);
+    await expectNumbers(p, "#bearSurvey", data.surveys[42].at(-1)[1]);
+    await base.selectOption(String(minimum));
+    await linkedReference(p, minimum);
+    await day.fill("186");
+    await states("break", "break");
+    await p.locator("#bearPlay").click();
+    await p.waitForFunction(
+      () => document.querySelector("#bearDay").value !== "186",
+    );
+    await p.locator("#bearPlay").click();
+    const pause = await day.inputValue();
+    await p.waitForTimeout(550);
+    assert.equal(await day.inputValue(), pause);
+    await p.locator("#hy").fill(String(first));
+    await linkedYear(p, first);
+    assert.equal(
+      await day.inputValue(),
+      pause,
+      "Changing the year should preserve the date",
+    );
+    // Cycle through years while the day and reference remain fixed.
+    await current.selectOption(String(last));
+    const cycle = p.locator("#cycleYears");
+    await cycle.click();
+    assert.equal(await cycle.getAttribute("aria-pressed"), "true");
+    await p.waitForFunction(
+      (y) => Number(document.querySelector("#bearYear").value) === y,
+      first,
+    );
+    await linkedYear(p, first);
+    assert.equal(await day.inputValue(), pause);
+    await linkedReference(p, minimum);
+    await p.waitForFunction(
+      (y) => Number(document.querySelector("#bearYear").value) === y,
+      first + 1,
+    );
+    await cycle.click();
+    assert.equal(await cycle.getAttribute("aria-pressed"), "false");
+    await p.waitForTimeout(1050);
+    await linkedYear(p, first + 1);
+    await linkedReference(p, minimum);
+    assert.equal(await day.inputValue(), pause);
+  }
+  await base.selectOption(String(first));
+  await current.selectOption(String(last));
+  await day.fill("186");
+  console.log(
+    "Bear calendar states, survey gaps, animation and date links passed.",
+  );
+}
+
 async function populations(p) {
   const temperature = p.locator("#temp");
   assert.equal(Number(await temperature.inputValue()), 2);
@@ -382,6 +776,7 @@ async function populations(p) {
       assert((await read(p, "#bearTitle")).includes(year));
       await expectNumbers(p, "#bearCount", v);
       await expectNumbers(p, "#bounds", lo, hi);
+      await linkedYear(p, year === "2011–12" ? 2012 : Number(year));
     }
     const survey = await read(p, "#bearChart");
     for (const [t, n, bc, wm] of data.scenario[region]) {
@@ -410,7 +805,7 @@ async function populations(p) {
 
 // Check the real anchors, including the fixed header and active section state.
 async function anchors(p, touch) {
-  for (const id of ["calendar", "bear", "future", "ice"]) {
+  for (const id of ["analysis", "calendar", "bear", "future", "ice"]) {
     const link = p.locator('nav a[href="#' + id + '"]');
     if (touch) await link.tap();
     else await link.click();
@@ -440,6 +835,7 @@ async function mobile(browser) {
   const p = await open(browser, true);
   await viewport(p, 390, 844, "phone");
   await anchors(p, true);
+  await iceFrequency(p, true);
   const initial = await globe(p);
   await p.locator("#plus").tap();
   assert(initial !== (await globe(p)), "Touch zoom did not change the globe");
@@ -450,6 +846,9 @@ async function mobile(browser) {
   await p.waitForFunction(() => location.hash === "#calendar");
   await p.locator(option("#cuts", 40)).tap();
   await expectNumbers(p, "#season", low(minimum, 40));
+  await p.locator(option("#cuts", 30)).tap();
+  await inspectAnalysis(p, true);
+  await habitat(p, true);
   await p.locator(option("#groups", 41)).tap();
   await expectNumbers(p, "#bearChart", data.surveys[41][2][1]);
   await p.locator("#temp").fill("4");
@@ -480,8 +879,11 @@ async function mobile(browser) {
     await anchors(p, false);
     await controls(p);
     await navigation(p);
+    await iceFrequency(p);
     await timeline(p);
     await calendar(p);
+    await inspectAnalysis(p);
+    await habitat(p);
     await populations(p);
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await viewport(p, 1024, 768);

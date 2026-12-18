@@ -1,0 +1,657 @@
+"use strict";
+// Shared selection. The globe, comparison plot, calendar and illustrated field
+// guide all refer to the same observation year. The model has its own axis.
+(() => {
+  const places = [
+    [-145.6, 74.7],
+    [89, 80],
+    [0, 90],
+  ];
+  let currentPoint = null,
+    axis = "extent",
+    seasonTimer = null,
+    counts = [];
+  function jumpTo(id) {
+    if (location.hash === "#" + id) $(id).scrollIntoView();
+    else location.hash = id;
+  }
+  function showMapMode(freq) {
+    stop();
+    if (freq && compare) {
+      compare = false;
+      $("compare").checked = false;
+      document.querySelector(".base").hidden = true;
+      selectYear(years[ix]);
+    }
+    Globe.setMode(freq ? "frequency" : "year");
+    $("frequency").setAttribute("aria-pressed", freq);
+    $("annualMap").setAttribute("aria-pressed", !freq);
+    $("freqKey").hidden = !freq;
+    $("diff").hidden = freq;
+    if (freq && !currentPoint && $("globe").dataset.ready)
+      Globe.inspect(...places[0]);
+    if (!freq && currentPoint) closePoint();
+  }
+  $("frequency").onclick = () => showMapMode(Globe.getMode() !== "frequency");
+  $("annualMap").onclick = () => showMapMode(false);
+  $("compare").addEventListener("change", () => {
+    if (compare && Globe.getMode() === "frequency") showMapMode(false);
+  });
+  function closePoint() {
+    currentPoint = null;
+    Globe.clearInspection();
+    $("pointPanel").hidden = true;
+    $("ice").classList.remove("probing");
+  }
+  $("closePoint").onclick = closePoint;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("sources").open && currentPoint) closePoint();
+  });
+  for (const b of $("pointPanel").querySelectorAll("[data-site]"))
+    b.onclick = () => Globe.inspect(...places[+b.dataset.site]);
+  function samplePoint(p) {
+    currentPoint = p;
+    $("ice").classList.add("probing");
+    $("pointPanel").hidden = false;
+    $("pointCoords").textContent =
+      Math.abs(p.lat).toFixed(1) +
+      "°" +
+      (p.lat < 0 ? "S" : "N") +
+      "　" +
+      Math.abs(p.lon).toFixed(1) +
+      "°" +
+      (p.lon < 0 ? "W" : "E");
+    const isOcean = p.kind === "ocean",
+      hits = p.series.filter(Boolean).length;
+    $("pointCount").innerHTML = isOcean
+      ? "<strong>" + hits + "</strong> / 47 年有冰"
+      : p.kind === "land"
+        ? "陆地"
+        : "网格范围外";
+    $("timelineSpot").hidden = !isOcean;
+    $("pointYears").replaceChildren();
+    if (isOcean) {
+      const frag = document.createDocumentFragment();
+      years.forEach((y, j) => {
+        const b = document.createElement("button");
+        b.dataset.pointYear = y;
+        b.className = p.series[j] ? "frozen" : "clear";
+        b.setAttribute(
+          "aria-label",
+          y + " 年 9 月" + (p.series[j] ? "有冰" : "未标冰"),
+        );
+        b.addEventListener("click", () => chooseYear(y));
+        b.addEventListener("pointermove", (e) =>
+          inspectAt(e, b.getAttribute("aria-label")),
+        );
+        b.addEventListener("pointerleave", clearTip);
+        b.addEventListener("keydown", (e) => {
+          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+            e.preventDefault();
+            const idx = clamp(j + (e.key === "ArrowLeft" ? -1 : 1), 0, 46);
+            chooseYear(years[idx]);
+            $("pointYears").children[idx].focus();
+          }
+        });
+        frag.append(b);
+      });
+      $("pointYears").append(frag);
+      const total = (a) => a.reduce((a, b) => a + b, 0);
+      $("readPoint").innerHTML =
+        "前 10 年中有 <b>" +
+        total(p.series.slice(0, 10)) +
+        "</b> 个九月有冰，最近 10 年中有 <b>" +
+        total(p.series.slice(-10)) +
+        "</b> 个。";
+    } else
+      $("readPoint").textContent = isOcean
+        ? ""
+        : "这个位置没有可用于统计的海冰网格，请点选北极海域。";
+    pointSelection();
+  }
+  window.addEventListener("polar-sample", (e) => samplePoint(e.detail));
+  function pointSelection() {
+    if (!currentPoint) return;
+    const st = $("pointStatus");
+    st.hidden = currentPoint.kind !== "ocean";
+    if (st.hidden) return;
+    st.textContent =
+      years[ix] + " 年 · " + (currentPoint.series[ix] ? "有冰" : "未标冰");
+    for (const b of $("pointYears").children) {
+      const active = Number(b.dataset.pointYear) === years[ix];
+      b.setAttribute("aria-pressed", active);
+      b.tabIndex = active ? 0 : -1;
+    }
+  }
+  function setBase(y) {
+    ref = +y - 1979;
+    $("reference").value = y;
+    chooseYear(years[ix]);
+  }
+  function setPair(base, selected) {
+    ref = base - 1979;
+    $("reference").value = base;
+    chooseYear(selected);
+  }
+  for (const id of ["baseYear", "selectedYear", "bearRef", "bearYear"]) {
+    for (const year of years) $(id).add(new Option(year, year));
+    $(id).onchange = (e) => {
+      if (id === "bearRef" || id === "baseYear") setBase(+e.target.value);
+      else chooseYear(+e.target.value);
+    };
+  }
+  $("swapYears").onclick = () => setPair(years[ix], years[ref]);
+  $("paradox").onclick = () => setPair(2012, 2025);
+  $("extremes").onclick = () => setPair(1979, 2025);
+  $("toMap").onclick = () => {
+    closePoint();
+    showMapMode(false);
+    Globe.home();
+    $("compare").checked = true;
+    $("compare").dispatchEvent(new Event("change"));
+    jumpTo("ice");
+  };
+  for (const id of ["analysisCuts", "bearCuts"])
+    group(
+      id,
+      [20, 30, 40].map((n) => [n + "%", n]),
+      (v) =>
+        $("cuts")
+          .querySelector('[data-val="' + v + '"]')
+          .click(),
+    );
+  function getCounts() {
+    counts = years.map(count);
+    for (const id of ["analysisCuts", "bearCuts"]) press(id, cut);
+  }
+  const metric = (j) => Math.round(extent[j] * 100);
+  const sign = (n) => (n > 0 ? "+" : "") + n;
+  function compareText() {
+    const y = years[ix],
+      base = years[ref],
+      change = metric(ix) - metric(ref);
+    const d =
+      counts[ix] === null || counts[ref] === null
+        ? null
+        : counts[ix] - counts[ref];
+    const row = (name, a, b, delta, unit) =>
+      '<div class="valueSet"><div>' +
+      name +
+      " <small>（" +
+      unit +
+      "）</small></div><div><span>" +
+      a +
+      "</span><em>" +
+      (delta === null ? "缺测" : sign(delta)) +
+      "</em><span>" +
+      b +
+      "</span></div></div>";
+    $("values").innerHTML =
+      row("北极九月海冰范围", metric(ref), metric(ix), change, "万 km²") +
+      row("哈德逊湾少冰日", counts[ref] ?? "—", counts[ix] ?? "—", d, "天");
+    const by = (n, u) =>
+      n === 0 ? "相同" : (n > 0 ? "多" : "少") + " " + Math.abs(n) + " " + u;
+    $("yearFinding").textContent =
+      ix === ref
+        ? "选两个不同年份，查看海冰范围和少冰日的变化。"
+        : d === null
+          ? "所选年份包含缺测，无法比较全年少冰日数。"
+          : y +
+            " 年比 " +
+            base +
+            " 年的北极九月海冰" +
+            by(change, "万 km²") +
+            "，哈德逊湾的少冰日" +
+            (change * d > 0 ? "却" : "") +
+            by(d, "天") +
+            "。";
+  }
+
+  // Pearson's r and the least-squares line use the same complete-year subset.
+  function scatter() {
+    const time = axis === "time",
+      mini = $("scatter").clientWidth < 510,
+      w = mini ? 430 : 755,
+      h = mini ? 326 : 378;
+    const l = mini ? 41 : 48,
+      r = w - 20,
+      top = 24,
+      bot = h - 42,
+      sz = mini ? 14 : 15;
+    const low = time ? 1979 : 330,
+      high = time ? 2025 : 800;
+    const x = (v) => l + ((v - low) * (r - l)) / (high - low),
+      y = (d) => bot - ((d - 60) * (bot - top)) / 120;
+    const samples = years.flatMap((yr, i) =>
+      counts[i] === null
+        ? []
+        : [{ yr, i, v: time ? yr : metric(i), d: counts[i] }],
+    );
+    const xbar = mean(samples.map((p) => p.v)),
+      ybar = mean(samples.map((p) => p.d));
+    let xx = 0,
+      yy = 0,
+      xy = 0;
+    for (const { v, d } of samples) {
+      xx += (v - xbar) ** 2;
+      yy += (d - ybar) ** 2;
+      xy += (v - xbar) * (d - ybar);
+    }
+    const estimate = (v) => ybar + (xy / xx) * (v - xbar);
+    const rho = xy / Math.sqrt(xx * yy);
+    $("correlation").innerHTML =
+      "<b>r = " +
+      rho.toFixed(2) +
+      "</b>　" +
+      samples.length +
+      " 年 · 虚线为线性拟合";
+    $("scatterAxis").textContent = time ? "年份" : "北极九月海冰范围（万 km²）";
+    document.querySelector(".analysisQuestion").textContent = time
+      ? "沿时间看哈德逊湾的少冰日数变化。点选某一年，其他视图会跟着更新。"
+      : "每个点代表一年。横轴看全北极的九月海冰范围，纵轴看哈德逊湾全年的少冰日数。";
+    let s = "";
+    for (let day = 60; day <= 180; day += 30)
+      s +=
+        line(l, y(day), r, y(day), "#dbe9f5", 1.25) +
+        txt(l - 11, y(day) + 5, day, muted, sz, "end");
+    const labels = time
+      ? [1979, 1990, 2000, 2012, 2025]
+      : [350, 450, 550, 650, 750];
+    for (let tick of labels)
+      s += txt(x(tick), h - 12, tick, muted, sz, "middle");
+    const minX = Math.min(...samples.map((p) => p.v)),
+      maxX = Math.max(...samples.map((p) => p.v));
+    s += line(
+      x(minX),
+      y(estimate(minX)),
+      x(maxX),
+      y(estimate(maxX)),
+      "#708ab0",
+      2,
+      "6 6",
+    );
+    // Render current and reference observations above neighbouring marks.
+    const role = (p) => (p.i === ix ? 2 : p.i === ref ? 1 : 0);
+    for (const p of samples.sort((a, b) => role(a) - role(b))) {
+      const a = x(p.v),
+        b = y(p.d),
+        marked = role(p) > 0;
+      const col =
+        p.i === ix
+          ? "#0666db"
+          : p.i === ref
+            ? "#eb6840"
+            : "hsl(" +
+              (191 + (25 * p.i) / 46) +
+              " 77% " +
+              (68 - (22 * p.i) / 46) +
+              "%)";
+      if (marked)
+        s +=
+          line(a, b, a, bot, col, 1.4, "3 5") +
+          '<circle cx="' +
+          a +
+          '" cy="' +
+          b +
+          '" r="14" fill="' +
+          col +
+          '" opacity=".17" pointer-events="none"/>';
+      const aria =
+        p.yr +
+        " 年，海冰 " +
+        metric(p.i) +
+        " 万平方千米，少冰日 " +
+        p.d +
+        " 天";
+      s +=
+        '<circle data-year="' +
+        p.yr +
+        '" role="button" aria-label="' +
+        aria +
+        '" aria-pressed="' +
+        (ix === p.i) +
+        '" tabindex="0" cx="' +
+        a +
+        '" cy="' +
+        b +
+        '" r="' +
+        (marked ? 8 : mini ? 5.6 : 6.8) +
+        '" fill="' +
+        col +
+        '" fill-opacity="' +
+        (marked ? 1 : 0.81) +
+        '" stroke="white" stroke-width="1.5"/>';
+      if (marked) {
+        const second = samples.find((q) => q.i !== p.i && role(q) > 0);
+        const nearby =
+          second &&
+          Math.abs(x(second.v) - a) < 64 &&
+          Math.abs(y(second.d) - b) < 40;
+        const ty = nearby && p.i === ref ? b + 30 : b - 15;
+        s +=
+          '<g pointer-events="none" style="paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round">' +
+          txt(clamp(a, l + 14, r - 14), ty, p.yr, col, sz + 1, "middle", 680) +
+          "</g>";
+      }
+    }
+    show(
+      "scatter",
+      h,
+      s,
+      "哈德逊湾年少冰日与" + (time ? "年份" : "北极九月海冰范围"),
+      w,
+    );
+    $("scatter").firstElementChild.setAttribute("role", "group");
+  }
+  const dots = $("scatter");
+  function selectDot(e) {
+    const target = e.target.closest("[data-year]");
+    if (!target) return;
+    const yr = +target.dataset.year;
+    clearTip();
+    if (e.shiftKey) setBase(yr);
+    else chooseYear(yr);
+    if (e.type === "keydown")
+      dots
+        .querySelector('[data-year="' + yr + '"]')
+        .focus({ preventScroll: true });
+  }
+  dots.onclick = selectDot;
+  dots.onkeydown = (e) => {
+    if (["Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      selectDot(e);
+    }
+  };
+  dots.onpointermove = (e) => {
+    const el = e.target.closest("[data-year]");
+    if (!el) {
+      clearTip();
+      return;
+    }
+    const yr = +el.dataset.year,
+      j = yr - 1979;
+    inspectAt(
+      e,
+      yr + " 年　" + metric(j) + " 万 km²  ·  " + counts[j] + " 个少冰日",
+    );
+  };
+  dots.onpointerleave = clearTip;
+  for (const b of $("axes").children)
+    b.onclick = () => {
+      axis = b.dataset.axis;
+      for (const other of $("axes").children)
+        other.setAttribute("aria-pressed", b === other);
+      scatter();
+    };
+  new ResizeObserver(scatter).observe(dots);
+
+  // These are illustrated ice conditions, never estimates of individual behaviour.
+  const names = {
+    snow: "冰面行走",
+    break: "穿过浮冰",
+    shore: "岸边休息",
+    freeze: "岸边望冰",
+    missing: "当日缺测",
+  };
+  const conditions = {
+    snow: "广泛结冰",
+    break: "退冰阶段",
+    shore: "少冰日",
+    freeze: "结冰阶段",
+    missing: "无记录",
+  };
+  function classify(a, d) {
+    const v = a[d];
+    if (v == null) return "missing";
+    if (v >= 80) return "snow";
+    if (v < cut) return "shore";
+    const prior = a.slice(Math.max(0, d - 7), d).filter((n) => n != null),
+      later = a.slice(d + 1, d + 8).filter((n) => n != null);
+    const falling =
+      prior.length && later.length ? mean(later) < mean(prior) : d < 228;
+    return falling ? "break" : "freeze";
+  }
+  function describe(id, j) {
+    const a = daily[years[j]],
+      v = a[dayIndex],
+      state = classify(a, dayIndex),
+      root = $(id);
+    if (root.dataset.state !== state) {
+      root.dataset.state = state;
+      root
+        .querySelector(".bearArt")
+        .setAttribute(
+          "aria-label",
+          state === "missing"
+            ? "当日海冰缺测"
+            : conditions[state] + " · 北极熊" + names[state] + "示意",
+        );
+      root.querySelector(".stateLabel").textContent = names[state];
+      root.querySelector(".stateContext").textContent = conditions[state];
+    }
+    root.querySelector(".stateNumber").textContent =
+      v === null ? "—" : v.toFixed(1) + "%";
+    root.querySelector(".gauge i").style.width = (v || 0) + "%";
+    root.querySelector(".dayTotal").textContent =
+      counts[j] === null ? "全年不计" : "全年 " + counts[j] + " 个少冰日";
+    return { state, v };
+  }
+  const shortDate = (d) => {
+    const m = cal.findIndex((t) => t > d);
+    return m + " 月 " + (d + 1 - cal[m - 1]) + " 日";
+  };
+  function scene() {
+    const base = describe("referenceBear", ref),
+      now = describe("currentBear", ix);
+    const date = shortDate(dayIndex);
+    $("bearDay").value = dayIndex;
+    rangePaint("bearDay");
+    $("bearDate").textContent = date;
+    $("bearDay").setAttribute("aria-valuetext", date);
+    $("wildStatus").textContent =
+      years[ix] +
+      "." +
+      date.replace(" 月 ", ".").replace(" 日", "") +
+      " · " +
+      conditions[now.state];
+    $("wildJump").dataset.state = now.state;
+    const t = now.v - base.v;
+    $("sceneAnswer").textContent =
+      base.v == null || now.v == null
+        ? "这一天有缺测，无法比较两年的冰况。"
+        : ix === ref
+          ? "两幅图都显示 " + years[ix] + " 年 " + date + "的海冰状况。"
+          : date +
+            "，" +
+            years[ix] +
+            " 年的海冰范围占比" +
+            (Math.abs(t) < 0.05
+              ? "与 " + years[ref] + " 年相同。"
+              : "比 " +
+                years[ref] +
+                " 年" +
+                (t > 0 ? "高 " : "低 ") +
+                Math.abs(t).toFixed(1) +
+                " 个百分点。");
+    for (const b of $("dates").children)
+      b.setAttribute("aria-pressed", +b.dataset.day === dayIndex);
+    const marker = $("dayMarker");
+    if (marker) marker.style.left = (100 * dayIndex) / 364 + "%";
+  }
+  function pairedCurves() {
+    $("refKey").textContent = years[ref];
+    $("obsKey").textContent = years[ix];
+    $("cutKey").textContent = cut + "% 阈值";
+    const c = $("bothCurves"),
+      w = Math.max(280, c.clientWidth),
+      h = 58;
+    let s = "",
+      x = (i) => (w * i) / 364,
+      y = (v) => 53 - v * 0.48;
+    for (const i of cal.slice(1, -1))
+      s += line(x(i), 0, x(i), h, "#bed5eb", 1, "3 5");
+    s += line(0, y(cut), w, y(cut), "#88a1ba", 1.5, "5 4");
+    for (const j of [ref, ix]) {
+      const data = daily[years[j]],
+        clr = j === ix ? blue : alt;
+      let run = [];
+      for (let d = 0; d <= 365; d++) {
+        if (data[d] == null) {
+          if (run.length) s += path(run, clr, 2.65);
+          run = [];
+        } else run.push([x(d), y(data[d])]);
+      }
+    }
+    show("bothCurves", h, s, "蓝线为观测年，橙线为对照年，虚线为阈值", w);
+    c.insertAdjacentHTML("beforeend", '<b id="dayMarker"></b>');
+    $("dayMarker").style.left = (100 * dayIndex) / 364 + "%";
+  }
+  let cycleTimer = null,
+    advancing = false;
+  function cycleLabel(playing) {
+    $("cycleYears").setAttribute("aria-pressed", playing);
+    $("cycleYears").innerHTML = playing
+      ? icon("pause") + "暂停逐年播放"
+      : icon("play") + "逐年看这天";
+  }
+  function pauseSeason() {
+    if (cycleTimer !== null) {
+      clearInterval(cycleTimer);
+      cycleTimer = null;
+      cycleLabel(false);
+    }
+    if (seasonTimer !== null) {
+      clearInterval(seasonTimer);
+      seasonTimer = null;
+    }
+    $("bearPlay").innerHTML = icon("play");
+    $("bearPlay").setAttribute("aria-label", "播放一年");
+  }
+  function moveDay(d) {
+    pauseSeason();
+    chooseDay(years[ix], clamp(d, 0, 364));
+  }
+  $("bearPlay").onclick = () => {
+    if (seasonTimer !== null) {
+      pauseSeason();
+      return;
+    }
+    pauseSeason();
+    stop();
+    if (dayIndex === 364) chooseDay(years[ix], 0);
+    $("bearPlay").innerHTML = icon("pause");
+    $("bearPlay").setAttribute("aria-label", "暂停日期播放");
+    seasonTimer = setInterval(() => {
+      chooseDay(years[ix], Math.min(364, dayIndex + 3));
+      if (dayIndex === 364) pauseSeason();
+    }, 140);
+  };
+  $("cycleYears").onclick = () => {
+    const playing = cycleTimer !== null;
+    pauseSeason();
+    stop();
+    if (playing) return;
+    if (ix === years.length - 1) chooseYear(years[0]);
+    cycleLabel(true);
+    cycleTimer = setInterval(() => {
+      advancing = true;
+      try {
+        if (ix < years.length - 1) chooseYear(years[ix + 1]);
+      } finally {
+        advancing = false;
+      }
+      if (ix === years.length - 1) pauseSeason();
+    }, 900);
+  };
+  $("dayBefore").onclick = () => moveDay((dayIndex + 364) % 365);
+  $("dayAfter").onclick = () => moveDay((dayIndex + 1) % 365);
+  $("bearDay").oninput = (e) => moveDay(+e.target.value);
+  for (let b of $("dates").children) b.onclick = () => moveDay(+b.dataset.day);
+  for (let m = 0; m < 12; m++) {
+    const b = document.createElement("button");
+    b.textContent = m + 1 + "月";
+    b.style.left = (100 * monthMid(m)) / 365 + "%";
+    b.onclick = () => moveDay(Math.floor(monthMid(m)));
+    $("months").append(b);
+  }
+  const dayFromChart = (p) =>
+    clamp(
+      Math.round((364 * p.x) / Math.max(280, $("bothCurves").clientWidth)),
+      0,
+      364,
+    );
+  scrub(
+    "bothCurves",
+    (p) => {
+      const d = dayFromChart(p);
+      const display = (j) => {
+        const v = daily[years[j]][d];
+        return years[j] + " 年 " + (v == null ? "缺测" : v.toFixed(1) + "%");
+      };
+      return shortDate(d) + "　" + display(ref) + " · " + display(ix);
+    },
+    (p) => moveDay(dayFromChart(p)),
+  );
+  new ResizeObserver(pairedCurves).observe($("bothCurves"));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseSeason();
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && (seasonTimer !== null || cycleTimer !== null))
+      pauseSeason();
+  }).observe($("bearPlay"));
+  function surveyForYear() {
+    const yr = years[ix],
+      first = region === 42 ? 2011 : 2012,
+      index = [first, 2016, 2021].indexOf(yr);
+    const match = POLAR.surveys[region][index];
+    const status = $("bearSurvey");
+    if (match) {
+      status.innerHTML =
+        "<b>" +
+        regionName() +
+        " · " +
+        match[0] +
+        " 年调查</b><span>估计 " +
+        match[1] +
+        " 只，95% 置信区间 " +
+        match[2] +
+        "–" +
+        match[3] +
+        " 只</span>";
+      if (survey !== index) {
+        survey = index;
+        bear();
+      }
+    } else {
+      status.innerHTML =
+        "<b>" +
+        yr +
+        " 年 · " +
+        regionName() +
+        "</b><span>收录的调查中没有该年记录。点选下方调查行可切换年份。</span>";
+    }
+  }
+  function sync() {
+    if (!advancing) pauseSeason();
+    $("selectedYear").value = $("bearYear").value = years[ix];
+    $("baseYear").value = $("bearRef").value = years[ref];
+    $("annualMap").textContent = compare ? "年份对比" : "单年海冰";
+    compareText();
+    scatter();
+    pointSelection();
+    pairedCurves();
+    scene();
+    surveyForYear();
+  }
+  window.addEventListener("atlas-day", scene);
+  window.addEventListener("atlas-year", sync);
+  window.addEventListener("atlas-region", surveyForYear);
+  window.addEventListener("atlas-cut", () => {
+    getCounts();
+    sync();
+  });
+  getCounts();
+  sync();
+})();
