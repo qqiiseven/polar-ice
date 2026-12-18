@@ -1,0 +1,14 @@
+{
+  "name": "polar-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild world/main.js --bundle --format=iife --target=es2020 --minify --legal-comments=inline --outfile=site/ecosystem.js"
+  },
+  "dependencies": {
+    "three": "0.179.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

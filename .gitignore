@@ -12,3 +12,6 @@ talk/
 __pycache__/
 node_modules/
 .ruff_cache/
+
+# Reproducible browser bundle (npm run build)
+site/ecosystem.js

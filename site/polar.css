@@ -1,0 +1,932 @@
+/* The 3D stage and its observation controls fill one screen. */
+nav {
+  gap: clamp(14px, 2vw, 37px);
+}
+#polar {
+  --inset: max(4.3%, (100% - 1410px)/2);
+  --bottom: clamp(16px, 3vh, 34px);
+  --floater: #f7fcfff0;
+  --ui-shadow: 0 6px 18px #164e7920, 0 1px 2px #4282bb12;
+  position: relative;
+  height: calc(100svh - var(--bar));
+  min-height: 660px;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(#bde9ff, #018fcf 72%, #007bc2);
+  color: #0e3963;
+}
+.polarStage,
+#polarView,
+#animalPins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#polarView {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -5px;
+}
+#polarView:active {
+  cursor: grabbing;
+}
+#polar[data-pointing="true"] #polarView {
+  cursor: crosshair;
+}
+#polarLoader {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  color: white;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+#polar[data-ready="true"] #polarLoader {
+  display: none;
+}
+#polarLoader a {
+  text-decoration: underline;
+}
+#polarLoader span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid #ffffff70;
+  border-right-color: white;
+  animation: iceLoad 1s linear infinite;
+}
+@keyframes iceLoad {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.polarStage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    #eefaffc7,
+    transparent 27%,
+    transparent 76%,
+    #003e8533
+  );
+}
+.polarHead,
+.polarTools,
+.polarZoom,
+.podTop,
+#pod,
+#pod button,
+.podActs,
+.iceRow,
+.floeTicks,
+.polarNote,
+.polarNote button {
+  display: flex;
+  align-items: center;
+}
+.polarHead {
+  pointer-events: none;
+  position: absolute;
+  top: clamp(24px, 4.5vh, 62px);
+  left: var(--inset);
+  right: var(--inset);
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 3;
+}
+.polarTitle {
+  text-shadow: 0 1px 15px #f4fdff;
+}
+.polarTitle .kicker {
+  font-size: 12px;
+  gap: 12px;
+  color: #0a60b0;
+}
+.polarTitle h2 {
+  font-size: clamp(32px, 3.2vw, 56px);
+  margin: 6px 0 7px;
+  letter-spacing: -0.035em;
+}
+#polarHint {
+  font-size: 14px;
+  color: #20496c;
+  font-weight: 550;
+}
+.polarTools {
+  align-items: center;
+  gap: 9px;
+  pointer-events: auto;
+}
+.polarTools button,
+.polarZoom,
+#animalPins button,
+#polarDeck {
+  background: var(--floater);
+  border: 1px solid #fff;
+  box-shadow: var(--ui-shadow);
+  backdrop-filter: blur(18px);
+}
+.polarTools button,
+.podActs button {
+  gap: 7px;
+  padding: 0 16px;
+  border-radius: 30px;
+  height: 42px;
+  font-size: 14px;
+  font-weight: 590;
+}
+.polarTools button:hover,
+.polarZoom button:hover {
+  color: #0076ed;
+  background: white;
+}
+#polarPause,
+#polarExpand {
+  padding: 0;
+  width: 42px;
+}
+#polarPause svg {
+  height: 15px;
+}
+.polarZoom {
+  flex-direction: column;
+  position: absolute;
+  z-index: 3;
+  right: var(--inset);
+  top: 42%;
+  transform: translateY(-50%);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.polarZoom button {
+  width: 42px;
+  height: 44px;
+}
+#polarPlus {
+  border-bottom: 1px solid #498cc438;
+}
+#animalPins {
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+#animalPins button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  padding: 6px 13px;
+  gap: 7px;
+  white-space: nowrap;
+  font-weight: 610;
+  font-size: 14px;
+  border-radius: 20px;
+  transition:
+    background 0.18s,
+    color 0.18s;
+  will-change: transform;
+  visibility: hidden;
+}
+#animalPins i {
+  height: 8px;
+  width: 8px;
+  background: #0e88ff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #1595fd1a;
+}
+#animalPins button:after {
+  content: "";
+  width: 2px;
+  height: 13px;
+  background: #fff;
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+}
+#animalPins button:hover,
+#animalPins button[data-pick="true"],
+#pod button[aria-pressed="true"],
+#lead[aria-pressed="true"],
+#dive[aria-pressed="true"] {
+  background: #076bdd;
+  color: white;
+  box-shadow: 0 4px 14px #0068c639;
+}
+#animalPins button[data-pick="true"] i {
+  background: #fff;
+}
+#animalPins button[data-pick="true"]:after {
+  background: #0876e0;
+}
+#polarToast {
+  position: absolute;
+  bottom: var(--deckClear, 225px);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 36px;
+  padding: 8px 18px;
+  background: #093d6cdd;
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 14px;
+  font-weight: 540;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+#polarDeck {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--bottom);
+  width: min(1200px, 91.4%);
+  padding: 17px 26px 11px;
+  border-radius: 25px;
+  z-index: 4;
+  background: linear-gradient(130deg, #fffffff7, #eefaffed);
+  box-shadow: 0 20px 60px #07366933;
+}
+.podTop,
+.iceRow,
+.polarNote,
+.floeTicks {
+  justify-content: space-between;
+}
+.podTop {
+  gap: 22px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #cde2ef;
+}
+#pod {
+  gap: 4px;
+  border-radius: 32px;
+  background: #e0f0fc;
+  padding: 4px;
+}
+#pod button {
+  padding: 5px 15px 5px 6px;
+  color: #235581;
+  border-radius: 30px;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#pod button:hover {
+  background: #f7fcff;
+}
+#pod .wildShot {
+  position: relative;
+  width: 33px;
+  height: 33px;
+  outline: 1px solid white;
+  outline-offset: -1px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.ecoStory {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 12px;
+}
+.ecoStory b {
+  font-size: 17px;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.ecoStory span {
+  color: #355a7e;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.podActs {
+  gap: 9px;
+}
+.podActs button {
+  white-space: nowrap;
+  min-width: 82px;
+  padding: 0 15px;
+  background: #e1f0fc;
+  color: #055faa;
+}
+.podActs button:hover {
+  background: #c8e8ff;
+}
+#perform {
+  background: #056fe2;
+  color: white;
+  min-width: 110px;
+}
+#perform:hover,
+#meltPlay:hover {
+  background: #005fc5;
+}
+.iceRow {
+  gap: 20px;
+  padding: 13px 0 6px;
+}
+#meltPlay {
+  background: linear-gradient(120deg, #168fff, #005ace);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: white;
+  box-shadow: 0 4px 13px #1170dd42;
+}
+#meltPlay .icon {
+  width: 18px;
+  height: 18px;
+}
+#polarAmount {
+  min-width: 90px;
+  line-height: 1.12;
+}
+#polarAmount label {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  color: #3c6386;
+}
+#polarValue {
+  display: block;
+  font-size: 29px;
+  letter-spacing: -0.04em;
+  font-weight: 690;
+  color: #0865c3;
+}
+.floeBar {
+  flex: 1;
+  margin: 0 18px 0 0;
+  min-width: 0;
+}
+#floes {
+  height: 26px;
+  width: calc(100% + 12px);
+  margin-left: -6px;
+  touch-action: pan-y;
+}
+#floes::-webkit-slider-runnable-track {
+  height: 9px;
+  background: linear-gradient(
+    90deg,
+    #018cef,
+    #26b8ed var(--ratio),
+    #b7deef var(--ratio),
+    #a2d3ee
+  );
+  border-radius: 8px;
+}
+#floes::-webkit-slider-thumb {
+  width: 23px;
+  height: 23px;
+  border: 4px solid white;
+  box-shadow:
+    0 2px 8px #0055ab55,
+    0 0 0 1px #4aa2e8;
+  margin-top: -7px;
+}
+.floeTicks button {
+  position: relative;
+  font-size: 12px;
+  color: #34628d;
+  font-weight: 560;
+  padding: 1px 0;
+}
+.floeTicks button:hover {
+  color: var(--blue);
+}
+#polarObserve {
+  background: #e2f1fd;
+  color: #0c589f;
+  padding: 6px 17px;
+  gap: 10px;
+  border-radius: 16px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.42;
+}
+#polarObserve[aria-pressed="true"] {
+  background: #ccefed;
+  color: #036c70;
+}
+#polarObserve small {
+  display: block;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 530;
+}
+.polarNote {
+  color: #547390;
+  font-size: 12px;
+  line-height: 1.55;
+  gap: 10px;
+}
+.polarNote button {
+  gap: 5px;
+  font-weight: 550;
+  color: #2166a6;
+  white-space: nowrap;
+}
+.polarNote .icon {
+  width: 14px;
+  height: 14px;
+}
+body.polarCinema {
+  overflow: hidden;
+}
+.polarCinema #polar {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  z-index: 1001;
+}
+.polarCinema header {
+  visibility: hidden;
+}
+#polar[data-submerged="true"] .polarStage:after {
+  background: linear-gradient(#00527b50, transparent 55%);
+}
+#polar[data-submerged="true"] .polarTitle,
+#polar[data-submerged="true"] #polarHint,
+#polar[data-submerged="true"] .kicker {
+  color: white;
+  text-shadow: 0 1px 7px #00507d88;
+}
+@media (max-width: 1180px) {
+  nav {
+    gap: 15px;
+  }
+  nav a {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .ecoStory {
+    display: block;
+  }
+  .ecoStory span {
+    display: block;
+    font-size: 13px;
+  }
+  #polarDeck {
+    padding: 15px 21px 11px;
+  }
+  .podTop {
+    gap: 14px;
+  }
+  #pod button {
+    font-size: 14px;
+    padding-right: 10px;
+  }
+  .podActs button {
+    min-width: 65px;
+    padding: 0 11px;
+  }
+  #perform {
+    min-width: 95px;
+  }
+}
+@media (max-width: 1050px) {
+  nav .icon {
+    display: none;
+  }
+  #pod .wildShot {
+    display: none;
+  }
+  #pod button {
+    padding: 7px 11px;
+  }
+  #polarDeck {
+    width: 94%;
+  }
+}
+@media (max-width: 920px) {
+  nav {
+    gap: 12px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  .podActs .icon {
+    display: none;
+  }
+  .ecoStory span {
+    font-size: 12px;
+  }
+  #perform {
+    min-width: 78px;
+  }
+  .iceRow {
+    gap: 12px;
+  }
+  .floeBar {
+    margin-right: 3px;
+  }
+  #polarDeck {
+    padding: 12px 16px;
+  }
+  .podTop {
+    padding-bottom: 9px;
+  }
+}
+@media (max-width: 759px) {
+  nav {
+    gap: 3px;
+  }
+  nav a {
+    font-size: clamp(10px, 2.83vw, 14px);
+    letter-spacing: 0;
+  }
+  #polar {
+    --inset: 4.5%;
+    --bottom: 12px;
+    min-height: 600px;
+  }
+  .polarHead {
+    top: 17px;
+  }
+  .polarTitle h2 {
+    font-size: 25px;
+    margin: 5px 0 6px;
+  }
+  .polarTitle .kicker {
+    font-size: 9px;
+    letter-spacing: 0.09em;
+    gap: 6px;
+  }
+  #polarHint {
+    font-size: 11px;
+  }
+  .polarTools {
+    gap: 5px;
+  }
+  .polarTools button,
+  #polarPause,
+  #polarExpand,
+  .polarZoom button {
+    height: 34px;
+    width: 34px;
+    padding: 0;
+  }
+  .polarTools .icon,
+  .polarZoom .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .polarTools button span {
+    display: none;
+  }
+  .polarZoom {
+    top: 24%;
+    right: 3%;
+  }
+  #animalPins button {
+    font-size: 11px;
+    padding: 4px 9px;
+    gap: 5px;
+  }
+  #animalPins i {
+    width: 6px;
+    height: 6px;
+  }
+  #polarDeck {
+    padding: 11px 13px 9px;
+    border-radius: 21px;
+    width: min(95%, 540px);
+  }
+  .podTop {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  #pod {
+    grid-column: 1/-1;
+    justify-content: space-between;
+    padding: 3px;
+  }
+  #pod button {
+    padding: 4px;
+    gap: 6px;
+    flex: 1;
+    font-size: 13px;
+  }
+  #pod .wildShot {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+  .ecoStory b {
+    font-size: 14px;
+  }
+  .ecoStory span {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  .podActs {
+    gap: 4px;
+  }
+  .podActs button,
+  #perform {
+    min-width: 0;
+    padding: 0 10px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .iceRow {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 1px 10px;
+    padding-top: 8px;
+  }
+  #meltPlay {
+    width: 35px;
+    height: 35px;
+  }
+  #meltPlay .icon {
+    width: 14px;
+  }
+  #polarAmount {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  #polarValue {
+    font-size: 23px;
+  }
+  #polarAmount label {
+    font-size: 12px;
+  }
+  #polarObserve {
+    font-size: 12px;
+    padding: 4px 10px;
+    gap: 7px;
+    border-radius: 11px;
+  }
+  #polarObserve .icon {
+    width: 16px;
+  }
+  #polarObserve small {
+    font-size: 10px;
+  }
+  .floeBar {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 0 4px;
+  }
+  .floeTicks button {
+    font-size: 11px;
+  }
+  .polarNote {
+    font-size: 10px;
+  }
+  #polarToast {
+    font-size: 12px;
+    max-width: 95%;
+    white-space: normal;
+    width: max-content;
+  }
+  #polarLoader {
+    width: max-content;
+    max-width: 90%;
+  }
+}
+@media (max-width: 375px) {
+  .polarTitle h2 {
+    font-size: 21px;
+  }
+  .polarTitle .kicker {
+    font-size: 8px;
+  }
+  .polarTools button,
+  #polarExpand,
+  #polarPause {
+    width: 29px;
+    height: 29px;
+  }
+  #polarDeck {
+    padding: 9px 11px;
+  }
+  .ecoStory span {
+    font-size: 11px;
+  }
+  #pod .wildShot {
+    display: none;
+  }
+  .podActs button,
+  #perform {
+    padding: 0 8px;
+  }
+  #polarObserve svg {
+    display: none;
+  }
+  #polarHint {
+    font-size: 10px;
+  }
+}
+@media (max-height: 630px) and (orientation: landscape) {
+  #polar {
+    min-height: 407px;
+    --bottom: 9px;
+  }
+  .polarHead {
+    top: 12px;
+  }
+  .polarTitle .kicker,
+  #polarHint,
+  .ecoStory span,
+  #pod .wildShot,
+  .polarNote,
+  #polarObserve small,
+  .podActs svg,
+  .floeTicks {
+    display: none;
+  }
+  .polarTitle h2 {
+    font-size: 23px;
+  }
+  .polarTools button,
+  #polarPause,
+  #polarExpand,
+  .polarZoom button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .polarTools span {
+    display: none;
+  }
+  #polarDeck {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 94%;
+    padding: 7px 15px;
+    max-width: 960px;
+    border-radius: 16px;
+  }
+  .podTop,
+  .iceRow {
+    display: flex;
+    gap: 11px;
+    padding: 3px 0;
+    border: 0;
+  }
+  #pod {
+    padding: 2px;
+    gap: 1px;
+  }
+  #pod button {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  #meltPlay {
+    width: 29px;
+    height: 29px;
+  }
+  #meltPlay .icon {
+    width: 12px;
+  }
+  #animalPins button {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .floeBar {
+    flex: 1;
+    margin: 0 8px;
+  }
+  .ecoStory b {
+    font-size: 14px;
+  }
+  .podActs button,
+  #perform,
+  #polarObserve {
+    font-size: 12px;
+    height: 29px;
+    padding: 4px 12px;
+  }
+  #polarAmount {
+    display: flex;
+    gap: 5px;
+    min-width: 0;
+    align-items: center;
+  }
+  #polarAmount label {
+    font-size: 11px;
+  }
+  #polarValue {
+    font-size: 19px;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  #polar {
+    min-height: 325px;
+  }
+  .ecoStory {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #polar * {
+    transition: none;
+  }
+}
+
+#pod button[aria-pressed="true"]:hover {
+  color: #fff;
+  background: #076bdd;
+}
+#floes:focus-visible {
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+@media (max-width: 375px) {
+  #polarSource {
+    max-width: 60%;
+  }
+}
+
+#polarDates {
+  display: flex;
+  position: absolute;
+  top: clamp(25px, 4.5vh, 62px);
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  padding: 4px 7px;
+  border: 1px solid white;
+  background: #fffffff4;
+  box-shadow: var(--ui-shadow);
+  gap: 3px;
+  border-radius: 26px;
+  z-index: 4;
+}
+#polarDates select {
+  font-size: 14px;
+  color: #125895;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+  border-radius: 5px;
+  padding: 4px 0;
+}
+#polarDates button {
+  width: 28px;
+  height: 30px;
+}
+#polarDates button:disabled {
+  opacity: 0.4;
+}
+#polarDates svg {
+  width: 16px;
+}
+#polarLoader {
+  z-index: 3;
+}
+#polar[data-ready="unavailable"] #polarView {
+  touch-action: auto;
+}
+@media (max-width: 960px) {
+  #polarDates {
+    top: auto;
+    bottom: calc(var(--deckClear) - 4px);
+  }
+}
+@media (max-width: 759px) {
+  #polarDates select {
+    font-size: 13px;
+  }
+  #polarDates {
+    gap: 1px;
+    padding: 2px 5px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  #polarDates {
+    bottom: auto;
+    top: 9px;
+    left: 48%;
+    padding: 1px 3px;
+  }
+  #polarDates select {
+    font-size: 11px;
+  }
+}
+@media (max-height: 530px) and (max-width: 714px) and (orientation: landscape) {
+  #polar[data-source="observed"] .polarTitle {
+    visibility: hidden;
+  }
+  #polarDates {
+    left: 4%;
+    transform: none;
+  }
+}

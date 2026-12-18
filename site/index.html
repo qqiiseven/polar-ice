@@ -14,18 +14,44 @@
     <meta name="theme-color" content="#e3f4ff" />
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
-    <link rel="stylesheet" href="style.css?v=5" />
-    <script defer fetchpriority="high" src="polar.js?v=5"></script>
-    <script defer src="globe.js?v=5"></script>
-    <script defer src="app.js?v=5"></script>
-    <link rel="stylesheet" href="explore.css?v=5" />
-    <link rel="stylesheet" href="wildlife.css?v=5" />
-    <script defer src="explore.js?v=5"></script>
-    <script defer src="wildlife.js?v=5"></script>
+    <link rel="stylesheet" href="style.css?v=6" />
+    <script defer fetchpriority="high" src="polar.js?v=6"></script>
+    <script defer src="globe.js?v=6"></script>
+    <script defer src="app.js?v=6"></script>
+    <link rel="stylesheet" href="explore.css?v=6" />
+    <link rel="stylesheet" href="wildlife.css?v=6" />
+    <script defer src="explore.js?v=6"></script>
+    <script defer src="wildlife.js?v=6"></script>
+    <link rel="stylesheet" href="polar.css?v=6" />
+    <script defer src="ecosystem.js?v=6"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
       <defs>
+        <symbol id="i-cube" viewBox="0 0 24 24">
+          <path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5" />
+        </symbol>
+        <symbol id="i-dive" viewBox="0 0 24 24">
+          <path
+            d="M2 7q2.5 2.5 5 0t5 0t5 0t5 0M2 12q2.5 2.5 5 0t5 0t5 0t5 0M2 17q2.5 2.5 5 0t5 0t5 0t5 0"
+          />
+        </symbol>
+        <symbol id="i-hand" viewBox="0 0 24 24">
+          <path
+            d="M7 10V5a1.5 1.5 0 0 1 3 0v5M10 10V3.5a1.5 1.5 0 0 1 3 0V10M13 10V5a1.5 1.5 0 0 1 3 0v6M16 11V8a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-12 5l-5-7q1-3 4 0l1 1v-4"
+          />
+        </symbol>
+        <symbol id="i-way" viewBox="0 0 24 24">
+          <path d="M3 3l18 7-8 3-3 8z" />
+        </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24">
+          <path
+            d="M2 12Q12-4 22 12 12 28 2 12zM15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0"
+          />
+        </symbol>
+        <symbol id="i-panorama" viewBox="0 0 24 24">
+          <path d="M2 18l7-12 6 12H2zm10-6 4-6 6 12h-7M6 11h6" />
+        </symbol>
         <symbol id="i-swap" viewBox="0 0 24 24">
           <path d="M3 8h17l-4-4M21 16H4l4 4" />
         </symbol>
@@ -149,6 +175,10 @@
             ><svg aria-hidden="true" class="icon i-globe">
               <use href="#i-globe" /></svg
             >海冰观测</a
+          ><a href="#polar"
+            ><svg class="icon i-cube" aria-hidden="true">
+              <use href="#i-cube" /></svg
+            >3D 生态</a
           ><a href="#analysis"
             ><svg aria-hidden="true" class="icon i-dots">
               <use href="#i-dots" /></svg
@@ -160,7 +190,7 @@
           ><a href="#bear"
             ><svg aria-hidden="true" class="icon i-paw">
               <use href="#i-paw" /></svg
-            >海冰与动物</a
+            >动物图鉴</a
           ><a href="#future"
             ><svg aria-hidden="true" class="icon i-temp">
               <use href="#i-temp" /></svg
@@ -257,7 +287,7 @@
             </div>
           </aside>
           <a
-            href="#bear"
+            href="#polar"
             id="wildJump"
             title="拖动海冰滑块，观察北极熊、环斑海豹和白鲸"
             ><span id="homeShot" class="wildShot" aria-hidden="true"></span
@@ -265,7 +295,7 @@
               ><svg aria-hidden="true" class="icon i-paw">
                 <use href="#i-paw" /></svg></span
             ><span class="wildText"
-              ><b>看动物变化</b><small id="wildStatus"></small></span
+              ><b>进入 3D 世界</b><small id="wildStatus"></small></span
             ><svg aria-hidden="true" class="icon i-arrow">
               <use href="#i-arrow" /></svg
           ></a>
@@ -388,9 +418,214 @@
           </div>
         </div>
       </section>
+      <section
+        id="polar"
+        aria-label="极地生态世界"
+        data-source="manual"
+        data-selected="bear"
+        data-follow="false"
+        data-submerged="false"
+        data-ready="false"
+      >
+        <div class="polarStage">
+          <canvas
+            id="polarView"
+            tabindex="0"
+            aria-label="极地动物三维场景，拖动旋转，单击场景后用滚轮或双指缩放。方向键旋转，数字 1、2、3 切换动物。"
+          ></canvas>
+          <div id="polarLoader"><span></span>正在搭建冰原…</div>
+          <div class="polarHead">
+            <div class="polarTitle">
+              <div class="kicker">02 <b></b> HUDSON BAY &nbsp; / &nbsp; 3D</div>
+              <h2>极地生态世界</h2>
+              <div id="polarHint">拖动旋转 · 缩放观察 · 轻点动物跟随</div>
+            </div>
+            <div class="polarTools">
+              <button
+                type="button"
+                id="overview"
+                title="回到全景"
+                aria-label="回到全景"
+              >
+                <svg class="icon i-panorama" aria-hidden="true">
+                  <use href="#i-panorama" /></svg
+                ><span>全景</span>
+              </button>
+              <button
+                type="button"
+                id="dive"
+                title="切换水上和水下视角"
+                aria-label="切换水上和水下视角"
+                aria-pressed="false"
+              >
+                <svg class="icon i-dive" aria-hidden="true">
+                  <use href="#i-dive" /></svg
+                ><span>水下</span>
+              </button>
+              <button
+                type="button"
+                id="polarPause"
+                title="暂停场景"
+                aria-label="暂停场景"
+                aria-pressed="false"
+              >
+                <svg class="icon i-pause" aria-hidden="true">
+                  <use href="#i-pause" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="polarExpand"
+                title="影院视图"
+                aria-label="影院视图"
+                aria-pressed="false"
+              >
+                <svg class="icon i-expand" aria-hidden="true">
+                  <use href="#i-expand" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="polarZoom">
+            <button
+              type="button"
+              id="polarPlus"
+              title="拉近镜头"
+              aria-label="拉近镜头"
+            >
+              <svg class="icon i-plus" aria-hidden="true">
+                <use href="#i-plus" />
+              </svg></button
+            ><button
+              type="button"
+              id="polarMinus"
+              title="拉远镜头"
+              aria-label="拉远镜头"
+            >
+              <svg class="icon i-minus" aria-hidden="true">
+                <use href="#i-minus" />
+              </svg>
+            </button>
+          </div>
+          <div
+            id="polarDates"
+            aria-label="设置三维场景对应的观测日"
+            role="group"
+            hidden
+          >
+            <button id="lastMonth" aria-label="上个月">
+              <svg class="icon i-prev" aria-hidden="true">
+                <use href="#i-prev" />
+              </svg>
+            </button>
+            <select id="ecoYear" aria-label="观测年份"></select
+            ><select id="ecoMonth" aria-label="观测月份"></select
+            ><select id="ecoDay" aria-label="观测日"></select>
+            <button id="nextMonth" aria-label="下个月">
+              <svg class="icon i-next" aria-hidden="true">
+                <use href="#i-next" />
+              </svg>
+            </button>
+          </div>
+          <div id="animalPins">
+            <button data-pin="bear" aria-label="跟随北极熊">
+              <i></i>北极熊</button
+            ><button data-pin="seal" aria-label="跟随环斑海豹">
+              <i></i>环斑海豹</button
+            ><button data-pin="beluga" aria-label="跟随白鲸">
+              <i></i>白鲸
+            </button>
+          </div>
+          <div class="polarToast" id="polarToast" role="status" hidden></div>
+        </div>
+        <div id="polarDeck">
+          <div class="podTop">
+            <div id="pod" role="group" aria-label="选择跟随动物">
+              <button data-who="bear" aria-pressed="true">
+                <span class="wildShot" data-animal="bear" data-pose="1"></span
+                >北极熊</button
+              ><button data-who="seal" aria-pressed="false">
+                <span class="wildShot" data-animal="seal" data-pose="1"></span
+                >环斑海豹</button
+              ><button data-who="beluga" aria-pressed="false">
+                <span class="wildShot" data-animal="beluga" data-pose="0"></span
+                >白鲸
+              </button>
+            </div>
+            <div class="ecoStory">
+              <b id="zoneState"></b><span id="zoneText"></span>
+            </div>
+            <div class="podActs">
+              <button id="perform">
+                <svg class="icon i-hand" aria-hidden="true">
+                  <use href="#i-hand" /></svg
+                ><span>打招呼</span></button
+              ><button
+                type="button"
+                id="lead"
+                title="点击后在场景中选择目的地"
+                aria-label="点击后在场景中选择目的地"
+                aria-pressed="false"
+              >
+                <svg class="icon i-way" aria-hidden="true">
+                  <use href="#i-way" /></svg
+                ><span>引路</span>
+              </button>
+            </div>
+          </div>
+          <div class="iceRow">
+            <button
+              type="button"
+              id="meltPlay"
+              title="播放退冰"
+              aria-label="播放退冰"
+              aria-pressed="false"
+            >
+              <svg class="icon i-play" aria-hidden="true">
+                <use href="#i-play" />
+              </svg>
+            </button>
+            <div id="polarAmount">
+              <label for="floes">海冰比例</label
+              ><output id="polarValue" for="floes">68%</output>
+            </div>
+            <div class="floeBar">
+              <input
+                aria-label="海冰范围相对冬季峰值"
+                id="floes"
+                type="range"
+                min="0"
+                max="100"
+                step="0.1"
+                value="68"
+              />
+              <div class="floeTicks">
+                <button data-pct="0">0% 开阔水面</button
+                ><button data-pct="33">零散浮冰</button
+                ><button data-pct="65">大块浮冰</button
+                ><button data-pct="100">100% 连片海冰</button>
+              </div>
+            </div>
+            <button id="polarObserve" aria-pressed="false">
+              <svg class="icon i-calendar" aria-hidden="true">
+                <use href="#i-calendar" /></svg
+              ><span>同步观测<small id="ecoDate"></small></span>
+            </button>
+          </div>
+          <div class="polarNote">
+            <span id="polarSource"></span
+            ><button data-info>
+              生态示意 · 查看说明
+              <svg class="icon i-info" aria-hidden="true">
+                <use href="#i-info" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
       <section id="analysis" class="section">
         <div class="wrap">
-          <div class="kicker">02 <b></b> YEAR BY YEAR</div>
+          <div class="kicker">03 <b></b> YEAR BY YEAR</div>
           <h2>北极海冰越少，<span>少冰日越多</span>吗？</h2>
           <p class="analysisQuestion">
             用同一年的两个指标对照。横轴看整个北极的九月海冰范围，纵轴看哈德逊湾一年的少冰日数。
@@ -472,7 +707,7 @@
         <div class="wrap">
           <div class="story">
             <div>
-              <div class="kicker">03 <b></b> HUDSON BAY</div>
+              <div class="kicker">04 <b></b> HUDSON BAY</div>
               <h2>海冰退去之后，<br />要等<span>多少天</span>？</h2>
               <p>
                 九月的哈德逊湾常常已是一片蓝。把每一天排进日历，才能看到春夏退冰与秋冬结冰之间的间隔。
@@ -538,7 +773,7 @@
       </section>
       <section id="bear">
         <div id="habitat" class="wrap" data-animal="bear" data-mode="observed">
-          <div class="kicker">04 <b></b> WILDLIFE · HUDSON BAY</div>
+          <div class="kicker">05 <b></b> WILDLIFE · HUDSON BAY</div>
           <div class="wildHead">
             <h2>海冰退去，<span>它们怎么办？</span></h2>
             <div
@@ -811,7 +1046,7 @@
         <div class="wrap">
           <div class="row warmtitle">
             <div>
-              <div class="kicker">05 <b></b> WARMING LAB</div>
+              <div class="kicker">06 <b></b> WARMING LAB</div>
               <h2>如果再<span>暖一些</span>呢？</h2>
             </div>
             <div class="segments" id="fgroups"></div>
@@ -925,17 +1160,32 @@
           “47 年冰频”以 47 个九月为分母，统计每个 25 千米网格里有冰的年份数。0
           年保留原底色。点选位置以网格为单位，不能据此判断当地某一天的实际冰况。
         </p>
-        <h4>02　跨年分析</h4>
+        <h4>02　极地生态世界</h4>
+        <p>
+          拖动旋转，滚轮或双指缩放。点动物跟随，再点它会互动。选「引路」后点一处冰面或水面，橙色光圈标出目标。移动距离按模型水平路径累计，单位仅为场景内的比例尺。「全景」可返回。按
+          Esc 退出影院视图。
+        </p>
+        <p>
+          起始海冰比例为
+          68%，便于同时观察三种动物。「同步观测」读取日历所选日期的哈德逊湾海冰范围，除以记录中的冬季峰值。同步后可选择年月日，日期口径与少冰日历一致，去除
+          2 月 29
+          日。手动拖动或播放会退出同步，不改写观测值。缺测日不推算。这里的比例和前一节的九月北极海冰总量是两种不同指标。
+        </p>
+        <p>
+          三维模型、运动路线和地形是生态示意。场景在 15%、36%、56% 和 80%
+          附近切换动作，分界只用于演示。冰块的形状、位置、分裂速度和动物活动都不是卫星实测或行为预测。生境说明的来源见「动物图鉴」。
+        </p>
+        <h4>03　跨年分析</h4>
         <p>
           用有完整逐日记录的 45
           年计算皮尔逊相关系数。“看关联”比较全北极九月海冰范围与全湾全年少冰日数，“看趋势”比较年份和全年少冰日数。
         </p>
-        <h4>03　哈德逊湾少冰日</h4>
+        <h4>04　哈德逊湾少冰日</h4>
         <p>
           每天的全湾海冰范围除以记录中的冬季最大值（约 123.16
           万平方千米）。严格低于选定比例记为一天。比较缺测后首个完整十年和最近完整十年。
         </p>
-        <h4>04　海冰与动物</h4>
+        <h4>05　动物图鉴</h4>
         <p>
           动物场景以哈德逊湾海冰范围占历史冬季峰值的比例为索引。拖动海冰滑块进入假设模式，可手动恢复当天数据。选择另一天或另一年也会回到观测模式。缺测时不推算冰况。
         </p>
@@ -975,7 +1225,7 @@
             >IUCN 北极熊专家组</a
           >。保留调查年份和区间，调查之间不插值。
         </p>
-        <h4>05　升温实验</h4>
+        <h4>06　升温实验</h4>
         <p>
           基于
           <a href="https://www.nature.com/articles/s43247-024-01430-7"

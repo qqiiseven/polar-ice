@@ -373,7 +373,8 @@ async function iceFrequency(p, touch = false) {
   await p.locator("#year").fill(String(last));
   await linkedYear(p, last);
   await p.locator("#wildJump")[act]();
-  await p.waitForFunction(() => location.hash === "#bear");
+  await p.waitForFunction(() => location.hash === "#polar");
+  await polarWorld(p, touch);
   await linkedYear(p, last);
   await p.locator('nav a[href="#ice"]')[act]();
   await p.waitForFunction(() => location.hash === "#ice");
@@ -676,9 +677,9 @@ async function observedHabitat(p, year, day) {
 
 // Compare the rendered scene itself. Changing just a caption or a badge should
 // not be enough to pass. Sample the interior to leave out controls near edges.
-async function animalFrame(p, name) {
+async function animalFrame(p, name, selector = "#wildFrame") {
   await p.waitForTimeout(340); // Scene transitions take up to 300 ms.
-  const png = await p.locator("#wildFrame").screenshot({
+  const png = await p.locator(selector).screenshot({
     path: path.join(output, name + ".png"),
     scale: "css",
     animations: "disabled",
@@ -1007,9 +1008,196 @@ async function populations(p) {
   );
 }
 
+// Exercise the real controls. The scene is lazy-loaded and a first WebGL
+// shader compilation may take longer than a subsequent button interaction.
+async function polarReady(p) {
+  await p.locator('#polar[data-ready="true"]').waitFor({ timeout: 30000 });
+  const view = p.locator("#polarView");
+  await view.waitFor();
+  await settle(p);
+  assert(
+    await view.evaluate((el) => el.width > 100 && el.height > 80),
+    "The 3D canvas has no drawing buffer",
+  );
+}
+async function polarLayout(p, name) {
+  await polarReady(p);
+  const { width } = p.viewportSize();
+  for (const id of [
+    "#polarView",
+    "#floes",
+    "#pod [data-who=bear]",
+    "#pod [data-who=seal]",
+    "#pod [data-who=beluga]",
+  ]) {
+    const box = await p.locator(id).boundingBox();
+    assert(
+      box &&
+        box.width > 0 &&
+        box.height > 0 &&
+        box.x >= -1 &&
+        box.x + box.width <= width + 1,
+      id + " clipped on " + width + "px screen: " + JSON.stringify(box),
+    );
+  }
+  if (name) await snapshot(p, name);
+}
+async function polarWorld(p, touch) {
+  const act = touch ? "tap" : "click";
+  const prefix = touch ? "phone-polar-" : "desktop-polar-";
+  const root = p.locator("#polar"),
+    view = p.locator("#polarView");
+  const slider = p.locator("#floes"),
+    pause = p.locator("#polarPause"),
+    melt = p.locator("#meltPlay");
+  const state = (key) => root.getAttribute("data-" + key);
+  const toggle = (id) => p.locator(id)[act]();
+  const pauseAs = async (expected) => {
+    if ((await pause.getAttribute("aria-pressed")) !== String(expected))
+      await pause[act]();
+    assert.equal(await pause.getAttribute("aria-pressed"), String(expected));
+  };
+  const iceAt = async (amount) => {
+    await slider.fill(String(amount));
+    await settle(p);
+    await expectNumbers(p, "#polarValue", amount);
+    assert.equal(await state("source"), "manual");
+  };
+  await polarReady(p);
+  assert.equal(await slider.getAttribute("min"), "0");
+  assert.equal(await slider.getAttribute("max"), "100");
+  await linkedYear(p, last);
+  assert.equal(await p.locator("#bearDay").inputValue(), "186");
+
+  // Ensure usable pointer hit areas on both mouse and touch devices.
+  await slider.scrollIntoViewIfNeeded();
+  const box = await slider.boundingBox();
+  const ratio = Number(await slider.inputValue()) > 50 ? 0.31 : 0.7;
+  if (touch)
+    await slider.tap({ position: { x: box.width * ratio, y: box.height / 2 } });
+  else {
+    await p.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(box.x + box.width * ratio, box.y + box.height / 2, {
+      steps: 5,
+    });
+    await p.mouse.up();
+  }
+  assert(
+    Math.abs(Number(await slider.inputValue()) - 100 * ratio) < 7,
+    "3D ice slider ignored pointer input",
+  );
+  assert.equal(await state("source"), "manual");
+  await pauseAs(false);
+  await pauseAs(true);
+  await pauseAs(false);
+
+  const reports = new Set();
+  for (const species of ["bear", "seal", "beluga"]) {
+    await toggle('#pod [data-who="' + species + '"]');
+    assert.equal(await state("selected"), species);
+    assert.equal(await state("follow"), "true");
+    const states = [];
+    for (const amount of [0, 42, 68, 100]) {
+      await iceAt(amount);
+      states.push((await p.locator("#zoneState").innerText()).trim());
+    }
+    assert(
+      !states.includes("") && new Set(states).size > 1,
+      species + " does not respond to changing ice",
+    );
+    reports.add(states.join("|"));
+    await toggle("#perform");
+    await p.waitForFunction(
+      () => !!document.querySelector("#polar").dataset.action,
+    );
+    await p.waitForTimeout(230);
+    await snapshot(p, prefix + species);
+    await toggle("#overview");
+    assert.notEqual(await state("follow"), "true");
+  }
+  assert.equal(reports.size, 3, "Animal states must be species-specific");
+
+  // Read actual frames instead of drawing the WebGL canvas into a 2D context
+  // after the browser has discarded its backbuffer.
+  await iceAt(0);
+  const openSea = await animalFrame(p, prefix + "open", "#polarView");
+  await iceAt(100);
+  const frozen = await animalFrame(p, prefix + "ice", "#polarView");
+  const changes = frozen.filter((v, i) => Math.abs(v - openSea[i]) > 15).length;
+  assert(
+    changes > frozen.length * 0.02,
+    "Ice change did not affect the 3D scene",
+  );
+  await toggle("#dive");
+  await p.locator('#polar[data-submerged="true"]').waitFor();
+  await snapshot(p, prefix + "underwater");
+  await toggle("#dive");
+  await p.waitForFunction(
+    () => document.querySelector("#polar").dataset.submerged !== "true",
+  );
+
+  if (!touch) {
+    const normal = await view.boundingBox();
+    await toggle("#polarExpand");
+    await settle(p);
+    const large = await view.boundingBox();
+    assert(
+      large.width > normal.width + 1 || large.height > normal.height + 1,
+      "Theatre mode must enlarge the view",
+    );
+    await snapshot(p, prefix + "theatre");
+    await toggle("#polarExpand");
+    await settle(p);
+    assert(Math.abs((await view.boundingBox()).width - normal.width) < 2);
+  }
+  await iceAt(100);
+  await melt[act]();
+  assert.equal(await melt.getAttribute("aria-pressed"), "true");
+  await p.waitForFunction(() => +document.querySelector("#floes").value <= 98);
+  await melt[act]();
+  assert.equal(await melt.getAttribute("aria-pressed"), "false");
+  const stopped = await slider.inputValue();
+  await p.waitForTimeout(300);
+  assert.equal(await slider.inputValue(), stopped, "Melt playback should stop");
+  await linkedYear(p, last);
+  assert.equal(await p.locator("#bearDay").inputValue(), "186");
+
+  // A manual ice experiment must not replace the observed year or date.
+  // Compare two actual dates so a hard-coded initial value cannot pass.
+  async function restoreObservation(year, day) {
+    const actual = data.daily[year][day];
+    await iceAt(0);
+    await toggle("#polarObserve");
+    await settle(p);
+    assert.equal(await state("source"), "observed");
+    const shown = Number(
+      (await read(p, "#polarValue")).match(/\d+(?:\.\d+)?/)?.[0],
+    );
+    assert(
+      Math.abs(shown - actual) <= 0.51 &&
+        Math.abs(Number(await slider.inputValue()) - actual) <= 0.051,
+      "3D view did not use the daily ice observation for " +
+        year +
+        " day " +
+        day,
+    );
+  }
+  if (!touch) {
+    await p.locator("#bearYear").selectOption(String(first));
+    await p.locator("#bearDay").fill("15");
+    await restoreObservation(first, 15);
+    await p.locator("#bearYear").selectOption(String(last));
+    await p.locator("#bearDay").fill("186");
+  }
+  await restoreObservation(last, 186);
+  await linkedYear(p, last);
+  console.log("3D animals, ice, playback, viewpoints and observations passed.");
+}
+
 // Check the real anchors, including the fixed header and active section state.
 async function anchors(p, touch) {
-  for (const id of ["analysis", "calendar", "bear", "future", "ice"]) {
+  for (const id of ["polar", "analysis", "calendar", "bear", "future", "ice"]) {
     const link = p.locator('nav a[href="#' + id + '"]');
     if (touch) await link.tap();
     else await link.click();
@@ -1020,6 +1208,7 @@ async function anchors(p, touch) {
           "#" + id,
       id,
     );
+    if (id === "polar") await polarLayout(p);
     const top = await p
       .locator("#" + id)
       .evaluate((el) => el.getBoundingClientRect().top);
@@ -1062,7 +1251,13 @@ async function mobile(browser) {
     Math.round(data.scenario[41].at(-1)[2]),
   );
   await viewport(p, 320, 700);
+  await p.locator('nav a[href="#polar"]').tap();
+  await polarLayout(p, "phone-polar-compact");
   await viewport(p, 844, 390);
+  await p
+    .locator("#polar")
+    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await polarLayout(p, "phone-polar-landscape");
   console.log("Touch controls passed.");
   await p.close();
 }
@@ -1091,6 +1286,9 @@ async function mobile(browser) {
     await populations(p);
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await viewport(p, 1024, 768);
+    await p.locator('nav a[href="#polar"]').click();
+    await polarLayout(p, "desktop-polar-compact");
+    await p.locator('nav a[href="#ice"]').click();
     await viewport(p, 768, 1024, "tablet");
     await expandedView(p);
     await p.close();
