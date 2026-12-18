@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { coatBlender } from "./coat.js";
+import { refine } from "./profile.js";
 
 // Sculpted in the bind pose, in metres, with the muzzle pointing along +X.
 // Keep the rig outside the scene graph: all the fur, claws and face details
@@ -42,7 +44,7 @@ export function makeBear() {
   const blend = (a, b, t) => ({ a, b, t });
   const fur = 0xfef4e9,
     ivory = 0xfef6f0,
-    shade = 0xd9dbe0,
+    shade = 0xd3d9e0,
     cool = 0xbcbfc8,
     ink = 0x1e2530;
   const rgb = (color) => new THREE.Color(color);
@@ -54,6 +56,27 @@ export function makeBear() {
     return slot;
   }
 
+  // Express the attachment as a continuous distance along a joint chain.
+  // Interpolate it with the outline once at build time, then skin every
+  // sample between its two neighbouring bones during animation.
+  function skinProfile(rows, column, joints = [rows[0][column]]) {
+    const keys = rows.map((row) => {
+      const copy = row.slice();
+      const link = row[column];
+      copy[column] = link.node
+        ? joints.indexOf(link)
+        : mix(joints.indexOf(link.a), joints.indexOf(link.b), link.t);
+      return copy;
+    });
+    return refine(keys).map((row) => {
+      const u = row[column],
+        i = Math.floor(u);
+      row[column] =
+        u === i ? joints[i] : blend(joints[i], joints[i + 1], u - i);
+      return row;
+    });
+  }
+
   // Join closed cross-sections. Radius changes along the profile give each
   // silhouette its landmarks: haunches, shoulder blades, brow and nasal bridge.
   function loft(rows, n, point) {
@@ -62,24 +85,35 @@ export function makeBear() {
       const ring = [];
       for (let i = 0; i < n; i++)
         ring.push(vertex(...point(row, (i * tau) / n, j)));
+      // Give each end a centred cap. A fan based on a rim vertex would
+      // pull its normal along the main axis and leave a visible crease.
+      const cap = j === 0 || j === rows.length - 1;
+      let center;
+      if (cap) {
+        const p = [0, 0, 0];
+        for (const v of ring)
+          for (let k = 0; k < 3; k++) p[k] += positions[v * 3 + k] / n;
+        const v = ring[0];
+        center = vertex(p, skin[v], new THREE.Color().fromArray(colors, 3 * v));
+      }
       for (let i = 0; i < n; i++) {
         const a = ring[i],
           b = ring[(i + 1) % n];
-        if (j === 0) {
-          if (i > 0 && i < n - 1) faces.push(ring[0], b, a);
-        } else {
+        if (previous) {
           const c = previous[i],
             d = previous[(i + 1) % n];
-          if ((i + j) % 2) faces.push(c, d, a, d, b, a);
-          else faces.push(c, d, b, c, b, a);
-          if (j === rows.length - 1 && i > 0 && i < n - 1)
-            faces.push(ring[0], a, b);
+          faces.push(c, d, a, d, b, a);
+        }
+        if (cap) {
+          if (j === 0) faces.push(center, b, a);
+          else faces.push(center, a, b);
         }
       }
       previous = ring;
     });
   }
-  function axial(rows, n = 12, color = fur, tint = shade) {
+  function axial(rows, n = 12, color = fur, tint = shade, joints) {
+    if (rows.length > 3) rows = skinProfile(rows, 4, joints);
     loft(rows, n, ([x, y, height, width, bone, z = 0], a) => {
       const h = cos(a);
       return [
@@ -104,9 +138,11 @@ export function makeBear() {
     angles = [0, 0, 0],
   ) {
     const rot = new THREE.Euler(...angles);
+    n *= 2;
+    rings *= 2;
     const rows = Array.from(
       { length: rings },
-      (_, i) => -PI / 2 + 0.15 + (i * (PI - 0.3)) / (rings - 1),
+      (_, i) => -PI / 2 + 0.055 + (i * (PI - 0.11)) / (rings - 1),
     );
     loft(rows, n, (t, a) => {
       const p = new THREE.Vector3(
@@ -119,6 +155,7 @@ export function makeBear() {
   }
   axial(
     [
+      [-1.196, 1.038, 0.041, 0.045, torso],
       [-1.183, 1.038, 0.126, 0.15, torso],
       [-1.135, 1.022, 0.286, 0.286, torso],
       [-0.994, 1.024, 0.415, 0.404, torso],
@@ -141,10 +178,12 @@ export function makeBear() {
       [1.693, 1.239, 0.147, 0.15, skull],
       [1.761, 1.253, 0.095, 0.11, skull],
     ],
-    16,
+    48,
     ivory,
-    0xd3d9e0,
+    shade,
+    [torso, neck, skull],
   );
+  const back = [0, positions.length];
   axial(
     [
       [-1.304, 1.001, 0.026, 0.036, tail],
@@ -152,7 +191,7 @@ export function makeBear() {
       [-1.167, 1.086, 0.112, 0.126, tail],
       [-1.062, 1.11, 0.069, 0.084, tail],
     ],
-    9,
+    20,
   );
   axial(
     [
@@ -161,7 +200,7 @@ export function makeBear() {
       [1.796, 1.292, 0.063, 0.103, skull],
       [1.82, 1.289, 0.031, 0.069, skull],
     ],
-    10,
+    24,
     0x3c3940,
     0x141923,
   );
@@ -223,7 +262,7 @@ export function makeBear() {
       4,
     );
     // The last segment wraps around the flat end of the muzzle.
-    const lip = [
+    const lip = refine([
       [1.476, 1.194, 0.189, 0.003],
       [1.541, 1.161, 0.163, 0.01],
       [1.626, 1.15, 0.135, 0.01],
@@ -233,8 +272,8 @@ export function makeBear() {
       [1.762, 1.181, 0.068, 0.0075],
       [1.762, 1.194, 0.031, 0.006],
       [1.762, 1.19, 0, 0.005],
-    ];
-    loft(lip, 6, ([x, y, z, r], a, i) => {
+    ]);
+    loft(lip, 10, ([x, y, z, r], a, i) => {
       const prev = lip[Math.max(0, i - 1)],
         next = lip[Math.min(i + 1, lip.length - 1)];
       const t = Math.atan2(side * (next[2] - prev[2]), next[0] - prev[0]);
@@ -260,34 +299,47 @@ export function makeBear() {
         lower = joint(x, 0.57, z),
         foot = joint(x, 0.15, z);
       const hip = new THREE.Vector3(x, 1.02, z);
-      legs.push({ upper, lower, foot, hip, front, side });
+      const legStart = positions.length;
       const width = front ? 1.07 : 1.13;
       // Bellies of the muscles flow into the leg immediately below the shoulder.
       // Assign the middle rings across both joints so knees can bend without seams.
       loft(
-        [
-          [1.266, 0.109, 0.043, blend(upper, torso, 0.85)],
-          [1.195, 0.194, 0.109, blend(upper, torso, 0.52)],
-          [1.021, 0.238, 0.177, blend(upper, torso, 0.07)],
-          [0.846, 0.249, 0.185, upper],
-          [0.719, 0.218, 0.173, blend(upper, lower, 0.075)],
-          [0.583, 0.183, 0.155, blend(upper, lower, 0.48)],
-          [0.472, 0.152, 0.149, blend(upper, lower, 0.89)],
-          [0.314, 0.137, 0.132, lower],
-          [0.202, 0.12, 0.128, blend(lower, foot, 0.16)],
-          [0.134, 0.103, 0.118, blend(lower, foot, 0.72)],
-          [0.102, 0.085, 0.101, foot],
-        ],
-        10,
+        skinProfile(
+          [
+            [1.266, 0.109, 0.043, blend(upper, torso, 0.85)],
+            [1.195, 0.194, 0.109, blend(upper, torso, 0.52)],
+            [1.021, 0.238, 0.177, blend(upper, torso, 0.07)],
+            [0.846, 0.249, 0.185, upper],
+            [0.719, 0.218, 0.173, blend(upper, lower, 0.075)],
+            [0.583, 0.183, 0.155, blend(upper, lower, 0.48)],
+            [0.472, 0.152, 0.149, blend(upper, lower, 0.89)],
+            [0.314, 0.137, 0.132, lower],
+            [0.202, 0.12, 0.128, blend(lower, foot, 0.16)],
+            [0.134, 0.103, 0.118, blend(lower, foot, 0.72)],
+            [0.102, 0.085, 0.101, foot],
+          ],
+          3,
+          [torso, upper, lower, foot],
+        ),
+        24,
         ([y, w, d, bone], a) => {
-          const tint = clamp((y - 0.1) * 0.43 + 0.54 + 0.26 * sin(a) * side);
+          // Match the cool underside of the trunk where the limbs emerge.
+          const flank = smooth(
+            0.82 + (0.58 * (y - (front ? 1.055 : 1.025))) / 0.48,
+          );
+          const tint = mix(
+            clamp(0.9 - 0.54 * y + 0.14 * sin(a) * side),
+            flank,
+            0.94 * smooth((y - 0.38) / 0.33),
+          );
           return [
             [x + w * cos(a) * width, y, z + d * sin(a)],
             bone,
-            rgb(shade).lerp(rgb(fur), tint),
+            rgb(shade).lerp(rgb(ivory), tint),
           ];
         },
       );
+      const leg = [legStart, positions.length];
       axial(
         [
           [x - 0.122, 0.139, 0.072, 0.079, foot, z],
@@ -298,10 +350,12 @@ export function makeBear() {
           [x + 0.267, 0.074, 0.061, 0.094, foot, z],
           [x + 0.274, 0.065, 0.036, 0.048, foot, z],
         ],
-        10,
+        22,
         fur,
         cool,
       );
+      const paw = [leg[1], positions.length];
+      legs.push({ upper, lower, foot, hip, front, side, leg, paw });
       // The pads and claw tips are most visible as the animal lifts a paw.
       oval(foot, x + 0.084, 0.027, z, 0.113, 0.025, 0.105, 0x615b57, 7, 4);
       for (let toe = -2; toe <= 2; toe++) {
@@ -313,13 +367,14 @@ export function makeBear() {
             [tip + 0.012, 0.055, 0.017, 0.015, foot, tz],
             [tip + 0.037, 0.028, 0.004, 0.004, foot, tz],
           ],
-          5,
+          9,
           0x6d665e,
           ink,
         );
         oval(foot, tip - 0.055, 0.025, tz, 0.037, 0.018, 0.024, 0x635e5c, 5, 3);
       }
     }
+  const blendCoat = coatBlender();
   const geo = new THREE.BufferGeometry();
   const attr = new THREE.Float32BufferAttribute(positions, 3).setUsage(
     THREE.DynamicDrawUsage,
@@ -333,7 +388,7 @@ export function makeBear() {
     geo,
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      flatShading: true,
+      flatShading: false,
       roughness: 0.91,
     }),
   );
@@ -358,6 +413,10 @@ export function makeBear() {
     }
     attr.needsUpdate = true;
     geo.computeVertexNormals();
+    for (const { leg, paw, upper, foot } of legs) {
+      blendCoat(geo.attributes, upper.node.position, back, leg, 0.134);
+      blendCoat(geo.attributes, foot.node.position, leg, paw, 0.055);
+    }
   }
 
   const states = ["walk", "rest", "hunt", "swim", "jump", "stand"];

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { refine } from "./profile.js";
 
 // The swim axis is +X. Each station is [x, centre y, half breadth,
 // height above centre, depth below centre]. The two outlines deliberately
@@ -76,35 +77,52 @@ class Parts {
     this.verts.push(p.x, p.y, p.z);
     this.colors.push(c.r, c.g, c.b);
   }
-  rings(length, sides, point) {
-    const offset = this.verts.length / 3;
-    for (let i = 0; i < length; i++)
-      for (let j = 0; j <= sides; j++) {
+  // Share the closing edge and both poles, except where texture UVs wrap.
+  rings(length, sides, point, { seam = false, poles = false } = {}) {
+    let previous;
+    for (let i = 0; i < length; i++) {
+      const pole = poles && (i === 0 || i === length - 1);
+      const first = this.verts.length / 3;
+      for (let j = 0; j < (pole ? 1 : sides + Number(seam)); j++) {
         point(i, (tau * j) / sides);
-        if (i && j) {
-          const d = offset + i * (sides + 1) + j,
-            a = d - sides - 2;
-          this.faces.push(a, a + 1, d - 1, a + 1, d, d - 1);
+      }
+      if (previous) {
+        for (let j = 0; j < sides; j++) {
+          const next = seam ? j + 1 : (j + 1) % sides;
+          const a = previous.first + (previous.pole ? 0 : j);
+          const b = previous.first + (previous.pole ? 0 : next);
+          const c = first + (pole ? 0 : j);
+          if (!previous.pole) this.faces.push(a, b, c);
+          if (!pole) this.faces.push(b, first + next, c);
         }
       }
+      previous = { first, pole };
+    }
   }
   oval(p, r, color, n = 8, m = 5) {
+    n *= 2;
+    m *= 2;
     const c = tone(color);
-    this.rings(m + 1, n, (i, t) => {
-      const a = (i * PI) / m;
-      this.vertex(
-        V(
-          p.x - r[0] * cos(a),
-          p.y + r[1] * sin(a) * cos(t),
-          p.z + r[2] * sin(a) * sin(t),
-        ),
-        c,
-      );
-    });
+    this.rings(
+      m + 1,
+      n,
+      (i, t) => {
+        const a = (i * PI) / m;
+        this.vertex(
+          V(
+            p.x - r[0] * cos(a),
+            p.y + r[1] * sin(a) * cos(t),
+            p.z + r[2] * sin(a) * sin(t),
+          ),
+          c,
+        );
+      },
+      { poles: true },
+    );
   }
   tube(path, radius, color, n = 5) {
     const c = tone(color);
-    this.rings(path.length, n, (i, t) => {
+    this.rings(path.length, Math.max(n, 8), (i, t) => {
       const tangent = path[Math.min(path.length - 1, i + 1)]
         .clone()
         .sub(path[Math.max(0, i - 1)])
@@ -131,7 +149,7 @@ class Parts {
       g,
       new THREE.MeshStandardMaterial({
         vertexColors: true,
-        flatShading: true,
+        flatShading: false,
         roughness: 0.78,
         ...options,
       }),
@@ -219,7 +237,8 @@ function ringsTexture() {
 // The negative-Z counterpart is a reflection of the same control net.
 function blade(parent, rows, upper, lower, aft = false) {
   const parts = new Parts();
-  parts.rings(rows.length, 8, (i, a) => {
+  rows = refine(rows);
+  parts.rings(rows.length, 20, (i, a) => {
     const [x, y, z, w, h] = rows[i];
     const p = V(
       x - (aft ? 0 : w * sin(a)),
@@ -244,7 +263,7 @@ function eyes(head, whale) {
   parts.oval(V(0.06, 0.02, 0.18), [1, 0.94, 0.66], 0x06192a, 10, 6);
   parts.oval(V(0.23, 0.35, 0.79), [0.21, 0.21, 0.124], 0xf7ffff, 6, 4);
   parts.oval(V(-0.36, -0.22, 0.8), [0.09, 0.09, 0.07], 0x9ddcff, 5, 4);
-  const first = parts.mesh(head, { roughness: 0.22, flatShading: false });
+  const first = parts.mesh(head, { roughness: 0.22 });
   const second = first.clone();
   head.add(second);
   const size = whale ? 0.047 : 0.052;
@@ -373,36 +392,62 @@ function sealFace(head) {
   parts.mesh(head);
 }
 
-// Blend two articulated end frames into a flexible central trunk. Only the
-// body's few hundred station vertices are updated. The head, eyes, flukes
-// and blowhole inherit the same transforms from the rigid end stations.
+// Blend the articulated head and tail into a flexible trunk. Keep the
+// mouth and blowhole attached to the same refined sections as the skin.
 function bodyRig(parent, whale) {
-  const rows = whale ? whaleSections : sealSections;
-  const n = whale ? 20 : 18;
+  const rows = refine(whale ? whaleSections : sealSections);
+  const n = 48;
   const parts = new Parts(),
     uv = [];
-  parts.rings(rows.length, n, (i, a) => {
-    const row = rows[i],
-      x = row[0],
-      p = stationPoint(row, a);
-    let color;
-    if (whale) {
-      color = tint(0xacc9e0, 0xfffdf6, smoothstep(cos(a), -0.94, 0.55));
-      color.lerp(tone(0xdaedf2), smoothstep(x, 1.7, 2.08) * 0.27);
-    } else {
-      const cheeks = smoothstep(x, 0.74, 1.01);
-      color = tint(0xf8fffa, 0x8aa5bb, smoothstep(cos(a), -0.61, 0.84));
-      color.lerp(tone(0xc3d4d7), 0.55 * cheeks);
-    }
-    parts.vertex(p, color);
-    uv.push((x + 0.85) / 1.9, a / tau);
-  });
-  const skin = parts.mesh(parent, whale ? {} : { map: ringsTexture() });
+  parts.rings(
+    rows.length,
+    n,
+    (i, a) => {
+      const row = rows[i],
+        x = row[0],
+        p = stationPoint(row, a);
+      let color;
+      if (whale) {
+        color = tint(0xacc9e0, 0xfffdf6, smoothstep(cos(a), -0.94, 0.55));
+        color.lerp(tone(0xdaedf2), smoothstep(x, 1.7, 2.08) * 0.27);
+      } else {
+        const cheeks = smoothstep(x, 0.74, 1.01);
+        color = tint(0xf8fffa, 0x8aa5bb, smoothstep(cos(a), -0.61, 0.84));
+        color.lerp(tone(0xc3d4d7), 0.55 * cheeks);
+      }
+      parts.vertex(p, color);
+      uv.push((x + 0.85) / 1.9, a / tau);
+    },
+    { seam: true },
+  );
+  const skin = parts.mesh(
+    parent,
+    whale ? { roughness: 0.5 } : { map: ringsTexture(), roughness: 0.69 },
+  );
   const g = skin.geometry;
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.boundingSphere = new THREE.Sphere(V(0, 0.2, 0), whale ? 2.4 : 1.45);
   const points = g.getAttribute("position");
   const source = points.array.slice();
+  const normals = g.getAttribute("normal").setUsage(THREE.DynamicDrawUsage);
+  const seamNormal = V(),
+    other = V();
+  function smoothSkin() {
+    g.computeVertexNormals();
+    // Both copies of the dorsal seam need identical normals even as the
+    // backbone flexes and the two sides receive different lighting.
+    for (let i = 0; i < rows.length; i++) {
+      const first = i * (n + 1),
+        last = first + n;
+      seamNormal
+        .fromBufferAttribute(normals, first)
+        .add(other.fromBufferAttribute(normals, last))
+        .normalize();
+      normals.setXYZ(first, seamNormal.x, seamNormal.y, seamNormal.z);
+      normals.setXYZ(last, seamNormal.x, seamNormal.y, seamNormal.z);
+    }
+  }
+  smoothSkin();
   points.setUsage(THREE.DynamicDrawUsage);
   const head = new THREE.Group(),
     tail = new THREE.Group();
@@ -452,7 +497,7 @@ function bodyRig(parent, whale) {
       }
     }
     points.needsUpdate = true;
-    g.computeVertexNormals();
+    smoothSkin();
   }
   return { pose, tail, blowhole: face };
 }
