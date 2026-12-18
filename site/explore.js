@@ -387,13 +387,6 @@
   new ResizeObserver(scatter).observe(dots);
 
   // These are illustrated ice conditions, never estimates of individual behaviour.
-  const names = {
-    snow: "冰面行走",
-    break: "穿过浮冰",
-    shore: "岸边休息",
-    freeze: "岸边望冰",
-    missing: "当日缺测",
-  };
   const conditions = {
     snow: "广泛结冰",
     break: "退冰阶段",
@@ -419,15 +412,6 @@
       root = $(id);
     if (root.dataset.state !== state) {
       root.dataset.state = state;
-      root
-        .querySelector(".bearArt")
-        .setAttribute(
-          "aria-label",
-          state === "missing"
-            ? "当日海冰缺测"
-            : conditions[state] + " · 北极熊" + names[state] + "示意",
-        );
-      root.querySelector(".stateLabel").textContent = names[state];
       root.querySelector(".stateContext").textContent = conditions[state];
     }
     root.querySelector(".stateNumber").textContent =
@@ -456,6 +440,7 @@
       " · " +
       conditions[now.state];
     $("wildJump").dataset.state = now.state;
+    window.dispatchEvent(new Event("atlas-scene"));
     const t = now.v - base.v;
     $("sceneAnswer").textContent =
       base.v == null || now.v == null
@@ -468,7 +453,7 @@
             " 年的海冰范围占比" +
             (Math.abs(t) < 0.05
               ? "与 " + years[ref] + " 年相同。"
-              : "比 " +
+              : "较 " +
                 years[ref] +
                 " 年" +
                 (t > 0 ? "高 " : "低 ") +

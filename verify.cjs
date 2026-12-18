@@ -143,6 +143,8 @@ async function viewport(p, width, height, name) {
     "#model",
     "#wheel",
     "#scatter",
+    "#habitat",
+    "#wildFrame",
     "#bothCurves",
   ]) {
     const box = await p.locator(id).boundingBox();
@@ -648,6 +650,197 @@ async function linkedReference(p, year) {
     );
   }
 }
+
+// The wildlife slider is a hypothetical ice condition. It must never edit the
+// daily observation, the year pair or the shared low-ice cutoff.
+async function observedHabitat(p, year, day) {
+  const value = data.daily[year][day];
+  const mode = await p.locator("#habitat").getAttribute("data-mode");
+  const label = (await read(p, "#habitatValue")).trim();
+  if (value === null) {
+    assert.equal(mode, "missing");
+    assert.equal(label, "—");
+    return;
+  }
+  assert.equal(mode, "observed");
+  const input = Number(await p.locator("#iceShare").inputValue());
+  const display = Number(label.match(/\d+(?:\.\d+)?/)?.[0]);
+  // The slider can use whole percentage points but the readout keeps tenths.
+  assert(Math.abs(input - value) <= 0.5, "Slider differs from daily ice");
+  assert.equal(
+    display,
+    +value.toFixed(1),
+    "Ice readout differs from daily ice",
+  );
+}
+
+// Compare the rendered scene itself. Changing just a caption or a badge should
+// not be enough to pass. Sample the interior to leave out controls near edges.
+async function animalFrame(p, name) {
+  await p.waitForTimeout(340); // Scene transitions take up to 300 ms.
+  const png = await p.locator("#wildFrame").screenshot({
+    path: path.join(output, name + ".png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  return p.evaluate(
+    async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const sample = document.createElement("canvas");
+      sample.width = 48;
+      sample.height = 24;
+      const ctx = sample.getContext("2d");
+      ctx.drawImage(
+        img,
+        img.width * 0.12,
+        img.height * 0.15,
+        img.width * 0.76,
+        img.height * 0.7,
+        0,
+        0,
+        48,
+        24,
+      );
+      return Array.from(ctx.getImageData(0, 0, 48, 24).data);
+    },
+    "data:image/png;base64," + png.toString("base64"),
+  );
+}
+
+async function wildlife(p, touch) {
+  const root = p.locator("#habitat");
+  const slider = p.locator("#iceShare");
+  const melt = p.locator("#playMelt");
+  const act = touch ? "tap" : "click";
+  const tab = (species) =>
+    p.locator('#animalTabs [data-animal="' + species + '"]');
+  await observedHabitat(p, last, 186);
+  assert.equal(await slider.getAttribute("min"), "0");
+  assert.equal(await slider.getAttribute("max"), "100");
+
+  // Reduced-motion pages still allow deliberate playback. Observe at least
+  // two melt steps and verify that pausing really stops the 100 ms clock.
+  await melt[act]();
+  assert.equal(await melt.getAttribute("aria-pressed"), "true");
+  const start = Number(await slider.inputValue());
+  assert(start > 90 && start <= 100, "Melt must start at full ice");
+  await p.waitForFunction(
+    (start) => Number(document.querySelector("#iceShare").value) <= start - 2,
+    start,
+  );
+  await melt[act]();
+  assert.equal(await melt.getAttribute("aria-pressed"), "false");
+  const paused = Number(await slider.inputValue());
+  assert(paused > 0 && paused < start);
+  await p.waitForTimeout(270);
+  assert.equal(Number(await slider.inputValue()), paused);
+  await expectNumbers(p, "#habitatValue", paused);
+
+  await slider.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  const { x, y, width, height } = await slider.boundingBox();
+  if (touch) {
+    await slider.tap({ position: { x: width * 0.4, y: height / 2 } });
+  } else {
+    await p.mouse.move(x + width * (paused / 100), y + height / 2);
+    await p.mouse.down();
+    await p.mouse.move(x + width * 0.4, y + height / 2, { steps: 6 });
+    await p.mouse.up();
+  }
+  const dragged = Number(await slider.inputValue());
+  assert(Math.abs(dragged - 40) < 5, "Ice slider ignored direct input");
+  await expectNumbers(p, "#habitatValue", dragged);
+  assert.equal(await melt.getAttribute("aria-pressed"), "false");
+  assert.equal(await root.getAttribute("data-mode"), "manual");
+  await linkedYear(p, last);
+  assert.equal(await p.locator("#bearDay").inputValue(), "186");
+
+  const scenes = [];
+  const labels = new Set();
+  const shares = [0, 40, 65, 100];
+  for (const species of ["bear", "seal", "beluga"]) {
+    await tab(species)[act]();
+    assert.equal(await root.getAttribute("data-animal"), species);
+    labels.add(
+      (await p.locator("#currentBear .stateLabel").innerText()).trim(),
+    );
+    const states = new Set(),
+      impacts = new Set();
+    for (const share of shares) {
+      await slider.fill(String(share));
+      await settle(p);
+      assert.equal(await root.getAttribute("data-mode"), "manual");
+      await expectNumbers(p, "#habitatValue", share);
+      states.add((await p.locator("#animalState").innerText()).trim());
+      impacts.add((await p.locator("#animalImpact").innerText()).trim());
+      const name = (touch ? "phone-" : "desktop-") + species + "-" + share;
+      const pixels = await animalFrame(p, name);
+      for (const previous of scenes) {
+        const changed = pixels.filter(
+          (v, i) => Math.abs(v - previous.pixels[i]) > 12,
+        );
+        assert(
+          changed.length > pixels.length * 0.01,
+          name + " looks unchanged from " + previous.name,
+        );
+      }
+      scenes.push({ name, pixels });
+    }
+    assert(
+      !states.has("") && states.size === shares.length,
+      species + " needs four distinct states",
+    );
+    assert(
+      !impacts.has("") && impacts.size === shares.length,
+      species + " needs ice-specific impacts",
+    );
+  }
+  assert(
+    !labels.has("") && labels.size === 3,
+    "Changing species must update the daily comparison label",
+  );
+  await linkedYear(p, last);
+  await linkedReference(p, first);
+  assert.equal(await p.locator("#bearDay").inputValue(), "186");
+  for (const id of ["#bearCuts", "#analysisCuts", "#cuts"])
+    assert.equal(
+      await p.locator(option(id, 30)).getAttribute("aria-pressed"),
+      "true",
+    );
+  await expectNumbers(
+    p,
+    "#currentBear .stateNumber",
+    +data.daily[last][186].toFixed(1),
+  );
+  await p.locator("#resetHabitat")[act]();
+  await observedHabitat(p, last, 186);
+  await tab("bear")[act]();
+  await p.locator("#pairAnimal").selectOption("seal");
+  assert.equal(await root.getAttribute("data-animal"), "seal");
+  await p.locator("#pairAnimal").selectOption("bear");
+  await p.locator("#poseOptions button").nth(3)[act]();
+  assert.equal(await slider.inputValue(), "100");
+  const observedThumb = await p.locator("#homeShot").getAttribute("data-pose");
+  assert.equal(observedThumb, "0");
+  // A day or year selection must also release a manual override.
+  await slider.fill("0");
+  await p.locator("#bearDay").fill("15");
+  await observedHabitat(p, last, 15);
+  assert.equal(await p.locator("#homeShot").getAttribute("data-pose"), "3");
+  await slider.fill("50");
+  await p.locator("#bearYear").selectOption(String(first));
+  await observedHabitat(p, first, 15);
+  await p.locator("#bearYear").selectOption(String(last));
+  await p.locator("#bearDay").fill("186");
+  await observedHabitat(p, last, 186);
+  console.log(
+    "Ice melt playback, twelve wildlife scenes and observation reset passed.",
+  );
+}
+
 async function habitat(p, touch = false) {
   const day = p.locator("#bearDay"),
     current = p.locator("#bearYear"),
@@ -677,6 +870,7 @@ async function habitat(p, touch = false) {
   await linkedYear(p, last);
   await linkedReference(p, first);
   await states("shore", "break");
+  await wildlife(p, touch);
   assert.match(await read(p, "#bearSurvey"), /没有该年记录/);
   await p
     .locator(".bearDesk")
@@ -692,9 +886,11 @@ async function habitat(p, touch = false) {
   await current.selectOption("1987");
   await day.fill("356");
   await states("missing", "snow");
+  await observedHabitat(p, 1987, 356);
   await linkedYear(p, 1987);
   await expectNoCount(p);
   await current.selectOption(String(last));
+  await observedHabitat(p, last, 356);
   if (!touch) {
     await day.fill("15");
     await states("snow", "snow");
@@ -779,13 +975,21 @@ async function populations(p) {
       await linkedYear(p, year === "2011–12" ? 2012 : Number(year));
     }
     const survey = await read(p, "#bearChart");
-    for (const [t, n, bc, wm] of data.scenario[region]) {
+    for (const [t, n, bc, wm, , freeze] of data.scenario[region]) {
       await temperature.fill(String(t));
       await expectNumbers(p, "#degree", t);
       await expectNumbers(p, "#projection", Math.round(bc), Math.round(wm));
       await expectNumbers(p, "#modelNote", n);
       await expectNumbers(p, "#period", Math.round(bc));
       await expectNumbers(p, "#wheel", Math.round(bc));
+      // December 10 is day 344 on the non-leap calendar.
+      const diff = freeze - 344;
+      assert.equal(
+        await p.locator("#warmPhoto").getAttribute("data-pose"),
+        diff > 0 ? "0" : "3",
+      );
+      if (Math.round(Math.abs(diff)))
+        await expectNumbers(p, "#warmReading", Math.round(Math.abs(diff)));
       assert.equal(
         await read(p, "#bearChart"),
         survey,

@@ -1,0 +1,799 @@
+/* Every sheet has four independent photographs. Cover each viewport with
+   one cell while preserving the proportions of the animals. */
+[data-animal="bear"] {
+  --sheet: url(wild-bear.jpg);
+}
+[data-animal="seal"] {
+  --sheet: url(wild-seal.jpg);
+}
+[data-animal="beluga"] {
+  --sheet: url(wild-beluga.jpg);
+}
+.wildShot {
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  background: #cce7fb;
+}
+.wildShot::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max(101cqw, 172cqh);
+  height: max(101cqh, 59.5cqw);
+  background: var(--sheet) no-repeat;
+  background-size: 200% 200%;
+}
+.wildShot[data-pose="1"]::before {
+  background-position: 100% 0;
+}
+.wildShot[data-pose="2"]::before {
+  background-position: 0 100%;
+}
+.wildShot[data-pose="3"]::before {
+  background-position: 100% 100%;
+}
+.wildShot[data-pose="-1"]::before {
+  display: none;
+}
+#habitat {
+  padding: clamp(30px, 5vh, 72px) 0 42px;
+}
+.wildHead,
+.wildChoices,
+.wildPanel,
+.shareTop,
+.shareRow,
+.dragCaption,
+.wildSource,
+.wildCaption,
+.photoInfo,
+.wildCaption span,
+.wildCaption a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wildHead {
+  gap: 15px 18px;
+  flex-wrap: wrap;
+  margin: 11px 0 26px;
+}
+.wildHead h2 {
+  margin: 0;
+}
+.wildChoices {
+  background: #dbeefc;
+  padding: 5px;
+  gap: 2px;
+  border-radius: 120px;
+}
+.wildChoices button {
+  font-weight: 600;
+  font-size: 16px;
+  color: #254f76;
+  gap: 9px;
+  border-radius: 50px;
+  padding: 6px 18px 6px 7px;
+  white-space: nowrap;
+}
+.wildChoices button:hover {
+  color: #005ccf;
+  background: #f0f9ff;
+}
+.wildChoices button[aria-pressed="true"],
+#playMelt {
+  color: #fff;
+  background: linear-gradient(120deg, #0f8af9, #0561da);
+  box-shadow: 0 3px 10px #0654bf29;
+}
+.wildChoices .wildShot {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  outline: 1.5px solid white;
+  outline-offset: -1px;
+  position: relative;
+}
+.wildChoices [data-animal="beluga"] .wildShot:before {
+  left: 61%;
+}
+.wildDesk {
+  display: grid;
+  grid-template-columns: 59% 41%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 17px 60px #124e8012;
+  background: white;
+}
+#wildFrame {
+  position: relative;
+  min-height: 100%;
+  aspect-ratio: 1.69;
+  max-width: 100%;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  align-self: center;
+  background: linear-gradient(143deg, #c5e2fa, #82b8ea);
+}
+#activeShot {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+#wildFrame:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #002c53bf, transparent 34%);
+}
+.artTag {
+  position: absolute;
+  top: 5%;
+  left: 4.1%;
+  color: #123f64;
+  background: #f4fbffed;
+  font-size: 12px;
+  letter-spacing: 0.025em;
+  border-radius: 22px;
+  padding: 4px 12px;
+  font-weight: 600;
+}
+.photoInfo {
+  position: absolute;
+  bottom: 6%;
+  left: 4.5%;
+  right: 4.5%;
+  color: white;
+  align-items: end;
+  text-shadow: 0 2px 10px #00376b77;
+  line-height: 1.2;
+}
+#photoIndex {
+  letter-spacing: 0.12em;
+  font-size: 16px;
+  font-weight: 580;
+}
+#wildName {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+#animalState {
+  display: block;
+  font-size: clamp(27px, 2.6vw, 42px);
+  margin-top: 6px;
+  letter-spacing: 0.005em;
+}
+.wildPanel {
+  min-width: 0;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0;
+  padding: 24px clamp(25px, 2.5vw, 40px) 20px;
+  align-self: stretch;
+}
+.shareTop {
+  font-size: 16px;
+  font-weight: 620;
+  gap: 4px;
+}
+#habitatMode {
+  background: #e2f4fc;
+  color: #067486;
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 2px 9px;
+}
+[data-mode="manual"] #habitatMode {
+  background: #fff0e6;
+  color: #ae441a;
+}
+.shareRow {
+  margin: 3px 0 7px;
+}
+#habitatValue {
+  font-size: clamp(40px, 3.35vw, 52px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-weight: 720;
+  color: #046acc;
+}
+#playMelt {
+  border-radius: 25px;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  padding: 8px 16px;
+}
+#playMelt:hover {
+  box-shadow: 0 5px 14px #015abe4d;
+}
+#playMelt .icon {
+  width: 14px;
+  height: 14px;
+}
+.iceTrack {
+  position: relative;
+}
+#iceStrip {
+  display: block;
+  width: 100%;
+  height: 52px;
+  border-radius: 10px 10px 2px 2px;
+}
+#iceShare {
+  position: absolute;
+  left: -12px;
+  bottom: -17px;
+  height: calc(100% + 17px);
+  width: calc(100% + 24px);
+  padding: 0 0 0;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#iceShare::-webkit-slider-runnable-track {
+  height: 7px;
+  margin-top: 35px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #006be3 var(--ratio),
+    #abdcf5 var(--ratio)
+  );
+}
+#iceShare::-webkit-slider-thumb {
+  width: 25px;
+  height: 25px;
+  border: 3px solid white;
+  background: #076be8;
+  box-shadow: 0 2px 9px #0068e48a;
+  margin-top: -9px;
+}
+#iceShare::-moz-range-track {
+  height: 7px;
+  background: #c2e3fa;
+}
+#iceShare::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+}
+.dragCaption {
+  font-weight: 520;
+  font-size: 13px;
+  color: #527392;
+  padding-top: 13px;
+}
+.dragCaption b {
+  font-weight: 580;
+  color: #096bc5;
+  letter-spacing: 0.015em;
+}
+#poseOptions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 17px 0 10px;
+}
+#poseOptions button {
+  display: block;
+  font-size: 13px;
+  color: #315375;
+  font-weight: 520;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+#poseOptions .wildShot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.68;
+  border-radius: 9px;
+  margin-bottom: 6px;
+  box-shadow: 0 1px 3px #02467920;
+}
+#poseOptions button[aria-pressed="true"] .wildShot {
+  outline: 2.5px solid #0874e8;
+  outline-offset: 2px;
+}
+#poseOptions button[aria-pressed="true"] {
+  font-weight: 680;
+  color: #0056c2;
+}
+#poseOptions button:hover {
+  color: #0066c9;
+  transform: translateY(-2px);
+}
+#animalImpact {
+  font-size: 15px;
+  line-height: 1.72;
+  color: #254963;
+  min-height: 5.16em;
+}
+.wildSource {
+  gap: 7px;
+  font-size: 13px;
+  color: #416988;
+  border-top: 1px solid #e0ecf6;
+  padding-top: 10px;
+  margin-top: auto;
+}
+#resetHabitat,
+.wildCaption button,
+.wildCaption a {
+  color: #056bc5;
+  gap: 5px;
+  font-size: inherit;
+  font-weight: 580;
+}
+#resetHabitat:disabled {
+  color: #66839e;
+  cursor: default;
+}
+#resetHabitat:disabled:active {
+  transform: none;
+}
+#resetHabitat svg,
+.wildCaption svg {
+  width: 15px;
+  height: 15px;
+}
+.wildCaption {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #476b8a;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wildCaption span {
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 4px 10px;
+}
+#dayPair h2 {
+  font-size: clamp(28px, 2.65vw, 42px);
+}
+#pairAnimal {
+  color: #055ea8;
+  background: #dcedfc;
+  border-radius: 11px;
+  padding: 2px 6px;
+  font-weight: 650;
+  border: 0;
+  margin-right: 0.22em;
+  font-size: 0.88em;
+}
+#dayPair .bearHead {
+  margin-bottom: 3px;
+}
+#dayPair .sceneImage {
+  aspect-ratio: 1.7;
+}
+#dayPair .sceneSelect {
+  box-shadow: 0 2px 9px #0030633a;
+}
+#ice #wildJump {
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .wildDesk {
+    grid-template-columns: 56% 44%;
+  }
+  .wildChoices button {
+    font-size: 14px;
+    padding-right: 12px;
+    gap: 7px;
+  }
+  .wildChoices .wildShot {
+    width: 31px;
+    height: 31px;
+  }
+  .wildPanel {
+    padding: 20px 24px 17px;
+  }
+  #animalImpact {
+    font-size: 14px;
+  }
+  #poseOptions {
+    gap: 9px;
+    margin: 15px 0 10px;
+  }
+  #poseOptions button {
+    font-size: 12px;
+  }
+  .shareTop {
+    font-size: 14px;
+  }
+  #photoIndex {
+    font-size: 14px;
+  }
+}
+@media (max-width: 950px) {
+  .wildChoices button {
+    padding: 4px 9px 4px 4px;
+    font-size: 13px;
+  }
+  .wildChoices .wildShot {
+    width: 29px;
+    height: 29px;
+  }
+  #habitat h2 {
+    font-size: 32px;
+  }
+  .wildDesk {
+    grid-template-columns: 53% 47%;
+  }
+  .wildPanel {
+    padding: 16px 20px;
+  }
+  #habitatValue {
+    font-size: 35px;
+  }
+  #playMelt {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  #animalImpact {
+    font-size: 13px;
+  }
+  .wildSource {
+    font-size: 12px;
+  }
+  #iceStrip {
+    height: 44px;
+  }
+  #iceShare::-webkit-slider-runnable-track {
+    margin-top: 27px;
+  }
+}
+@media (max-width: 759px) {
+  #habitat {
+    padding: 24px 0 32px;
+    max-width: 565px;
+  }
+  .wildHead {
+    display: block;
+    margin: 7px 0 14px;
+  }
+  #habitat h2 {
+    font-size: clamp(24px, 6.75vw, 32px) !important;
+    margin: 0 0 13px;
+  }
+  .wildChoices {
+    display: grid;
+    grid-template-columns: 1fr 1.18fr 1fr;
+    padding: 3px;
+  }
+  .wildChoices button {
+    padding: 5px 2px;
+    gap: 6px;
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+  .wildChoices .wildShot {
+    width: 27px;
+    height: 27px;
+  }
+  .wildDesk {
+    display: block;
+    border-radius: 20px;
+  }
+  #wildFrame {
+    min-height: 0;
+    aspect-ratio: 1.69;
+  }
+  .wildPanel {
+    padding: 16px 20px 13px;
+  }
+  #animalState {
+    font-size: 24px;
+    margin-top: 3px;
+  }
+  #wildName,
+  #photoIndex {
+    font-size: 12px;
+  }
+  .artTag {
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+  .photoInfo {
+    bottom: 7%;
+  }
+  #wildFrame:after {
+    background: linear-gradient(0deg, #00284bbf, transparent 43%);
+  }
+  .shareTop {
+    font-size: 14px;
+  }
+  #habitatMode {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+  #habitatValue {
+    font-size: 34px;
+  }
+  .shareRow {
+    margin: 0 0 4px;
+  }
+  #playMelt {
+    padding: 7px 12px;
+  }
+  .dragCaption {
+    font-size: 12px;
+  }
+  #poseOptions {
+    gap: 9px;
+    margin: 13px 0 8px;
+  }
+  #animalImpact {
+    font-size: 14px;
+    min-height: 0;
+    margin-bottom: 9px;
+  }
+  .wildSource {
+    padding-top: 8px;
+  }
+  .wildCaption,
+  .wildCaption span {
+    font-size: 12px;
+  }
+  #dayPair .sceneImage {
+    aspect-ratio: 1.29;
+  }
+  #dayPair .sceneRead strong {
+    font-size: 13px;
+  }
+  #dayPair .sceneSelect {
+    top: 5%;
+    left: 4%;
+    font-size: 10px;
+  }
+  #dayPair .sceneSelect select {
+    font-size: 11px;
+  }
+  #dayPair .bearArt[data-pose="0"]::before {
+    left: 43%;
+  }
+  #dayPair .bearArt[data-pose="2"]::before {
+    left: 44%;
+  }
+  #dayPair .bearArt[data-pose="3"]::before {
+    left: 52%;
+  }
+}
+@media (max-width: 374px) {
+  .wildChoices .wildShot {
+    width: 23px;
+    height: 23px;
+  }
+  .wildPanel {
+    padding: 12px 15px;
+  }
+  #animalImpact {
+    font-size: 13px;
+  }
+  .wildSource {
+    font-size: 11px;
+  }
+  #poseOptions button {
+    font-size: 11px;
+  }
+  #dayPair .sceneRead strong {
+    font-size: 11px;
+  }
+  #dayPair .sceneRead {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+}
+@media (min-width: 760px) and (max-height: 765px) {
+  #habitat {
+    padding-top: 20px;
+  }
+  .wildHead {
+    margin: 7px 0 17px;
+  }
+  .wildPanel {
+    padding-top: 17px;
+    padding-bottom: 13px;
+  }
+  #habitat h2 {
+    font-size: clamp(30px, 3vw, 44px);
+  }
+  .wildCaption {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #poseOptions button,
+  .wildChoices button,
+  #iceShare::-webkit-slider-thumb {
+    transition: none;
+  }
+}
+#homeShot {
+  display: none;
+}
+@media (min-width: 1000px) and (min-height: 630px) {
+  #homeShot {
+    display: block;
+    position: relative;
+    width: 66px;
+    height: 43px;
+    border-radius: 23px;
+    margin-left: -4px;
+  }
+  #homeShot:not([hidden]) + .pawDot {
+    display: none;
+  }
+  #wildJump {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+}
+@media (min-width: 760px) and (max-width: 960px) {
+  .wildDesk {
+    grid-template-columns: 54% 46%;
+  }
+  #wildFrame {
+    min-height: 0;
+    aspect-ratio: 1.45;
+    align-self: start;
+    border-radius: 0 0 16px 0;
+  }
+  .wildPanel {
+    display: contents;
+  }
+  .shareTop,
+  .shareRow,
+  .iceTrack,
+  .dragCaption,
+  #poseOptions {
+    grid-column: 2;
+    margin-left: 21px;
+    margin-right: 21px;
+  }
+  .shareTop {
+    margin-top: 17px;
+  }
+  .shareRow {
+    margin-top: 2px;
+    margin-bottom: 3px;
+  }
+  #wildFrame {
+    grid-row: 1/6;
+    align-self: stretch;
+    min-height: 100%;
+  }
+  #poseOptions {
+    margin: 15px 21px 8px;
+  }
+  .dragCaption {
+    font-size: 12px;
+  }
+  #animalImpact {
+    grid-column: 1/-1;
+    font-size: 15px;
+    margin: 16px 22px;
+    min-height: 3.44em;
+  }
+  .wildSource {
+    grid-column: 1/-1;
+    margin: 0 22px 14px;
+  }
+  .wildHead {
+    gap: 10px;
+  }
+  .wildHead h2 {
+    font-size: 30px;
+  }
+}
+@media (min-width: 961px) and (max-width: 1060px) {
+  #animalImpact {
+    font-size: 13px;
+  }
+  .wildPanel {
+    padding: 15px 19px;
+  }
+  #poseOptions {
+    margin: 12px 0 7px;
+  }
+  .wildDesk {
+    grid-template-columns: 57% 43%;
+  }
+}
+#future .lab {
+  margin-top: 32px;
+}
+#warmExample {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  background: #ffffffce;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px #064d7e0d;
+  margin: 17px 0 0;
+  overflow: hidden;
+}
+#warmPhoto {
+  position: relative;
+  flex: 0 0 31%;
+  min-height: 115px;
+}
+.warmCopy {
+  padding: 13px 17px 13px 0;
+  align-self: center;
+}
+.warmCopy span {
+  color: #4a7092;
+  font-size: 13px;
+}
+#warmReading {
+  display: block;
+  font-weight: 650;
+  font-size: 19px;
+  color: #0c569e;
+}
+#warmImpact {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 2px;
+}
+#projection {
+  margin-top: 18px;
+  padding-top: 14px;
+}
+@media (max-width: 1120px) {
+  #warmExample {
+    gap: 12px;
+  }
+  .warmCopy {
+    padding: 9px 12px 9px 0;
+  }
+  #warmReading {
+    font-size: 16px;
+  }
+  #warmImpact {
+    font-size: 13px;
+  }
+  .warmCopy span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 960px) {
+  #warmPhoto {
+    min-height: 85px;
+    flex-basis: 30%;
+  }
+  #warmExample {
+    gap: 10px;
+  }
+  #warmReading {
+    font-size: 15px;
+  }
+  #warmImpact {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .warmCopy span {
+    font-size: 11px;
+  }
+  .warmCopy {
+    line-height: 1.5;
+  }
+  #warmPhoto[data-pose="3"]::before {
+    left: 67%;
+  }
+}
+@media (max-width: 374px) {
+  #warmPhoto {
+    flex-basis: 26%;
+  }
+  #warmReading {
+    font-size: 14px;
+  }
+}

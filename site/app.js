@@ -770,6 +770,7 @@ function future() {
     " 个模拟年份。点击曲线切换升温水平。";
   updateWheel(a[idx]);
   calendarChange();
+  window.dispatchEvent(new CustomEvent("atlas-freeze", { detail: a[idx][5] }));
   let s = txt(L, 23, "天", muted, F - 1);
   for (let k = 120; k <= 280; k += 40)
     s += line(L, y(k), R, y(k)) + txt(L - 10, y(k) + 5, k, muted, F - 2, "end");

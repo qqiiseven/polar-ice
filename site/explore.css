@@ -535,22 +535,8 @@ body .maphint {
 }
 .bearArt {
   position: absolute;
-  inset: -1%;
-  background: url(seasons.jpg) no-repeat;
-  background-size: 200% auto;
+  inset: 0;
   z-index: -1;
-}
-[data-state="snow"] .bearArt {
-  background-position: 0 4%;
-}
-[data-state="break"] .bearArt {
-  background-position: 100% 4%;
-}
-[data-state="shore"] .bearArt {
-  background-position: 0 96%;
-}
-[data-state="freeze"] .bearArt {
-  background-position: 100% 96%;
 }
 [data-state="missing"] .bearArt {
   background: repeating-linear-gradient(
@@ -1183,22 +1169,6 @@ body .maphint {
   }
   .sceneImage {
     aspect-ratio: 1.04;
-  }
-  .bearArt {
-    inset: 0;
-    background-size: auto 204%;
-  }
-  [data-state="snow"] .bearArt {
-    background-position: 14% 1%;
-  }
-  [data-state="break"] .bearArt {
-    background-position: 88% 1%;
-  }
-  [data-state="shore"] .bearArt {
-    background-position: 14% 99%;
-  }
-  [data-state="freeze"] .bearArt {
-    background-position: 88% 99%;
   }
   .sceneRead {
     padding: 11px 9px;

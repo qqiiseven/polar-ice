@@ -9,17 +9,19 @@
     <title>消失的冰原 · 极地档案 Polar Atlas</title>
     <meta
       name="description"
-      content="从 1979 到 2025，沿着卫星记录看北极海冰消长，探索哈德逊湾的北极熊与未来冰季。"
+      content="从 1979 到 2025，沿着卫星记录看北极海冰消长，探索哈德逊湾的北极熊、环斑海豹、白鲸与未来冰季。"
     />
     <meta name="theme-color" content="#e3f4ff" />
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
-    <link rel="stylesheet" href="style.css?v=4" />
-    <script defer fetchpriority="high" src="polar.js?v=4"></script>
-    <script defer src="globe.js?v=4"></script>
-    <script defer src="app.js?v=4"></script>
-    <link rel="stylesheet" href="explore.css?v=4" />
-    <script defer src="explore.js?v=4"></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script defer fetchpriority="high" src="polar.js?v=5"></script>
+    <script defer src="globe.js?v=5"></script>
+    <script defer src="app.js?v=5"></script>
+    <link rel="stylesheet" href="explore.css?v=5" />
+    <link rel="stylesheet" href="wildlife.css?v=5" />
+    <script defer src="explore.js?v=5"></script>
+    <script defer src="wildlife.js?v=5"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
@@ -158,7 +160,7 @@
           ><a href="#bear"
             ><svg aria-hidden="true" class="icon i-paw">
               <use href="#i-paw" /></svg
-            >北极熊</a
+            >海冰与动物</a
           ><a href="#future"
             ><svg aria-hidden="true" class="icon i-temp">
               <use href="#i-temp" /></svg
@@ -254,12 +256,16 @@
               ><button data-site="2">北极点</button>
             </div>
           </aside>
-          <a href="#bear" id="wildJump" title="比较两年的同一天"
+          <a
+            href="#bear"
+            id="wildJump"
+            title="拖动海冰滑块，观察北极熊、环斑海豹和白鲸"
+            ><span id="homeShot" class="wildShot" aria-hidden="true"></span
             ><span class="pawDot"
               ><svg aria-hidden="true" class="icon i-paw">
                 <use href="#i-paw" /></svg></span
             ><span class="wildText"
-              ><b>北极熊的一年</b><small id="wildStatus"></small></span
+              ><b>看动物变化</b><small id="wildStatus"></small></span
             ><svg aria-hidden="true" class="icon i-arrow">
               <use href="#i-arrow" /></svg
           ></a>
@@ -449,10 +455,10 @@
                   <svg aria-hidden="true" class="icon i-globe">
                     <use href="#i-globe" /></svg
                   >在地球上对比</button
-                ><a href="#bear"
+                ><a href="#dayPair"
                   ><svg aria-hidden="true" class="icon i-paw">
                     <use href="#i-paw" /></svg
-                  >看同一天的熊</a
+                  >对比动物场景</a
                 >
               </div>
             </div>
@@ -531,28 +537,133 @@
         </div>
       </section>
       <section id="bear">
-        <div class="wrap bearIntro">
-          <div class="kicker">04 <b></b> A BEAR’S YEAR</div>
+        <div id="habitat" class="wrap" data-animal="bear" data-mode="observed">
+          <div class="kicker">04 <b></b> WILDLIFE · HUDSON BAY</div>
+          <div class="wildHead">
+            <h2>海冰退去，<span>它们怎么办？</span></h2>
+            <div
+              id="animalTabs"
+              class="wildChoices"
+              role="group"
+              aria-label="选择动物"
+            >
+              <button data-animal="bear" aria-pressed="true">
+                <span class="wildShot" data-pose="1"></span>北极熊
+              </button>
+              <button data-animal="seal" aria-pressed="false">
+                <span class="wildShot" data-pose="1"></span>环斑海豹
+              </button>
+              <button data-animal="beluga" aria-pressed="false">
+                <span class="wildShot" data-pose="0"></span>白鲸
+              </button>
+            </div>
+          </div>
+          <div class="wildDesk">
+            <div id="wildFrame" role="img">
+              <div class="wildShot" id="activeShot"></div>
+              <span class="artTag">AI 场景示意</span>
+              <div class="photoInfo">
+                <div>
+                  <span id="wildName">北极熊</span><b id="animalState"></b>
+                </div>
+                <span id="photoIndex"></span>
+              </div>
+            </div>
+            <div class="wildPanel">
+              <div class="shareTop">
+                <label for="iceShare">海冰范围占冬季峰值的比例</label
+                ><span id="habitatMode"></span>
+              </div>
+              <div class="shareRow">
+                <output id="habitatValue" for="iceShare"></output>
+                <button id="playMelt" aria-pressed="false">
+                  <svg aria-hidden="true" class="icon i-play">
+                    <use href="#i-play" /></svg
+                  >播放退冰
+                </button>
+              </div>
+              <div class="iceTrack">
+                <canvas
+                  id="iceStrip"
+                  aria-hidden="true"
+                  height="112"
+                  width="850"
+                ></canvas>
+                <input
+                  type="range"
+                  id="iceShare"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="23.2"
+                  aria-label="拖动调整海冰范围占冬季峰值的百分比"
+                  aria-describedby="animalImpact"
+                />
+              </div>
+              <div class="dragCaption">
+                <span>0% 少冰</span><b>← 拖动看变化 →</b><span>多冰 100%</span>
+              </div>
+              <div
+                id="poseOptions"
+                aria-label="快速切换动物场景"
+                role="group"
+              ></div>
+              <p id="animalImpact"></p>
+              <div class="wildSource">
+                <span id="habitatOrigin"></span
+                ><button id="resetHabitat">
+                  <svg aria-hidden="true" class="icon i-reset">
+                    <use href="#i-reset" /></svg
+                  >恢复观测
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="wildCaption">
+            <span
+              >插画表现不同冰况下可能出现的行为，未追踪动物个体。<button
+                data-info
+              >
+                查看依据
+                <svg class="icon i-info" aria-hidden="true">
+                  <use href="#i-info" />
+                </svg></button
+            ></span>
+            <a href="#dayPair"
+              >比较不同年份的同一天
+              <svg class="icon i-arrow" aria-hidden="true">
+                <use href="#i-arrow" /></svg
+            ></a>
+          </div>
+        </div>
+        <div id="dayPair" class="wrap bearIntro">
+          <div class="kicker">ON THE SAME DAY</div>
           <div class="row bearHead">
-            <h2>北极熊的<span>一年</span></h2>
+            <h2>
+              <select id="pairAnimal" aria-label="选择同日对照动物">
+                <option value="bear">北极熊</option>
+                <option value="seal">环斑海豹</option>
+                <option value="beluga">白鲸</option></select
+              >的<span>同一天</span>
+            </h2>
             <div class="row choose">
               <span>少冰阈值</span>
               <div class="segments" id="bearCuts"></div>
             </div>
           </div>
           <p>
-            选同一天，比较两个年份的哈德逊湾。百分比表示当天的海冰范围占全湾冬季峰值的比例。
+            拖动日期，比较不同年份的哈德逊湾。百分比表示当天海冰范围占历史冬季峰值的比例。
           </p>
           <div class="bearDesk">
             <div class="scenePair">
               <div class="scene" id="referenceBear">
                 <div class="sceneImage">
-                  <div class="bearArt" role="img"></div>
+                  <div class="bearArt wildShot" role="img"></div>
                   <span class="noObs">当天没有观测记录</span>
                   <label class="sceneSelect"
                     >对照<select
                       id="bearRef"
-                      aria-label="对照北极熊场景年份"
+                      aria-label="对照动物场景年份"
                     ></select
                   ></label>
                 </div>
@@ -570,12 +681,12 @@
               </div>
               <div class="scene" id="currentBear">
                 <div class="sceneImage">
-                  <div class="bearArt" role="img"></div>
+                  <div class="bearArt wildShot" role="img"></div>
                   <span class="noObs">当天没有观测记录</span>
                   <label class="sceneSelect"
                     >观测<select
                       id="bearYear"
-                      aria-label="观测北极熊场景年份"
+                      aria-label="观测动物场景年份"
                     ></select
                   ></label>
                 </div>
@@ -654,7 +765,7 @@
             </div>
           </div>
           <div class="sceneCaption">
-            <span>插画随区域冰况切换，不代表某只熊的真实行踪或健康状态。</span
+            <span>两幅图都依据当日海冰记录选择示意场景。</span
             ><button data-info>
               场景如何划分
               <svg aria-hidden="true" class="icon i-info">
@@ -734,6 +845,14 @@
                 <div id="ticks"></div>
               </div>
               <div class="warminfo">相对 1850–1900 年的全球平均气温</div>
+              <div id="warmExample" data-animal="bear">
+                <div id="warmPhoto" class="wildShot" role="img"></div>
+                <div class="warmCopy">
+                  <span>12 月 10 日 · 北极熊情景示意</span
+                  ><b id="warmReading"></b>
+                  <p id="warmImpact"></p>
+                </div>
+              </div>
               <div id="projection" aria-live="polite"></div>
               <div id="period" class="plot"></div>
               <p id="periodNote"></p>
@@ -800,8 +919,7 @@
           <a
             href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/"
             >Natural Earth</a
-          >。球面用于空间定位，面积读数取自官方序列。场景和北极熊插画由 AI
-          生成。
+          >。球面用于空间定位，面积读数取自官方序列。背景和动物插画由 AI 生成。
         </p>
         <p>
           “47 年冰频”以 47 个九月为分母，统计每个 25 千米网格里有冰的年份数。0
@@ -817,18 +935,37 @@
           每天的全湾海冰范围除以记录中的冬季最大值（约 123.16
           万平方千米）。严格低于选定比例记为一天。比较缺测后首个完整十年和最近完整十年。
         </p>
-        <h4>04　北极熊的一年与调查</h4>
+        <h4>04　海冰与动物</h4>
         <p>
-          四张插画表现区域冰况。达到冬季峰值的 80%
-          时展示冰上行走，低于选定的少冰阈值时展示岸边休息。中间阶段比较前后各 7
-          天的可用均值，下降展示浮冰间移动，上升展示岸边望冰。记录不足时按季节区分。缺测日不显示插画。
+          动物场景以哈德逊湾海冰范围占历史冬季峰值的比例为索引。拖动海冰滑块进入假设模式，可手动恢复当天数据。选择另一天或另一年也会回到观测模式。缺测时不推算冰况。
         </p>
         <p>
-          这是交互展示所用的分类，阈值不代表生物学界限。调查仅覆盖列出的年份。南部
-          2011–12 年调查按结束年定位。
+          四组插画的分界依次为当前少冰阈值（默认 30%）、55% 和
+          80%，等于分界值时归入海冰更多的一组。这些分界只用于切换插画。它们无法确定动物何时上岸、迁徙或育幼。对照图中的季节阶段参考前后各七日的平均海冰范围。
         </p>
         <p>
-          调查汇集自
+          海湾整体冰量无法反映一块浮冰的位置、积雪厚度或冰缝是否连通。雪穴育幼与河口活动有各自的季节条件，画面仅用来解释栖息地的作用。海冰条和退冰播放均为示意，播放速度没有实际时间单位。
+        </p>
+        <p>
+          生态资料来自<a
+            href="https://parks.canada.ca/pn-np/mb/wapusk/activ/camera"
+            >加拿大公园局的北极熊介绍</a
+          >、<a
+            href="https://polarbearsinternational.org/news-media/articles/how-do-polar-bears-use-sea-ice-to-travel/"
+            >Polar Bears International 的海冰与移动资料</a
+          >、<a href="https://www.fisheries.noaa.gov/species/ringed-seal"
+            >NOAA 环斑海豹资料</a
+          >、<a
+            href="https://parks.canada.ca/pn-np/mb/wapusk/nature/faune-animals/marine"
+            >瓦普斯克国家公园的海洋动物记录</a
+          >与<a
+            href="https://www.awc.adfg.alaska.gov/index.cfm?adfg=beluga.printerfriendly"
+            >阿拉斯加渔猎局的白鲸资料</a
+          >。
+        </p>
+        <p>
+          北极熊调查仅覆盖列出的年份。南部 2011–12
+          年调查按结束年定位。调查汇集自
           <a
             href="https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/cosewic-assessments-status-reports/polar-bear-2018.html"
             >加拿大 COSEWIC</a
@@ -854,7 +991,9 @@
           次模拟，加权方法采用 49 次模拟。两种结果之差并非置信区间。
         </p>
         <p>
-          蓝条和年轮位置取自平均退冰日与结冰日，时长单独取连续薄冰或无冰期的均值，结冰时间可能跨年。数字为模拟均值，无法指定实际发生年份。
+          蓝条和年轮位置取自平均退冰日与结冰日，时长单独取连续薄冰或无冰期的均值，结冰时间可能跨年。数字为模拟均值，无法指定实际发生年份。12
+          月 10 日的插画根据这一天与偏差校正组平均结冰日的先后关系切换。冰厚 10
+          厘米是模型指标，不能据此判断北极熊能否上冰。
         </p>
         <a href="https://github.com/qqiiseven/polar-ice" class="code"
           >查看源代码
