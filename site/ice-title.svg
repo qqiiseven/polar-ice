@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -25 636 150" role="img" aria-labelledby="name">
+  <title id="name">消失的冰原</title>
+  <defs>
+    <!-- Five original outlines on a 100-unit cap height. Broken strokes open into the wind. -->
+    <path id="xiao" fill-rule="evenodd" clip-rule="evenodd" d="
+      M8 4 21 8 32 18 25 28 15 20 17 17 12 17 7 12 12 10Z
+      M1 34 13 36 26 46 19 56 11 49 12 46 6 45 8 42 2 40Z
+      M1 88 9 79 14 78 13 74 28 55 20 84 15 90 16 94 12 100 7 95 9 91Z
+      M32 9 42 6 55 23 45 30 41 21 35 19 37 16Z
+      M58 3 73 0 71 32 87 31 92 27 101 35 97 40 96 87 93 95 82 100 68 86 81 87 83 84
+      83 76 47 76 46 95 34 100 35 74 39 69 35 65 35 46 33 30 46 33 59 32Z
+      M47 43 47 50 83 50 83 42Z M47 60 47 67 83 66 83 59Z
+      M78 28 87 5 101 11 91 21Z"/>
+    <path id="shi" d="
+      M23 5 38 10 32 22 46 22 45 1 61 4 59 22 78 21 85 15 98 27 92 33
+      59 33 57 48 85 47 92 40 104 53 100 59 62 59 Q76 77 106 85
+      L93 99 Q65 87 52 62 Q41 90 3 100 L0 96 13 87 18 87 19 83 Q35 73 41 59
+      L6 61 9 56 4 54 2 48 44 48 46 33 25 33 14 43 8 44 15 30 14 25 18 24Z"/>
+    <path id="de" fill-rule="evenodd" clip-rule="evenodd" d="
+      M17 1 33 4 24 18 32 18 38 14 48 22 44 28 44 91 32 96 32 88 14 89 14 95 2 100
+      3 35 1 15 13 19Z M14 30 14 47 32 46 32 29Z M14 58 14 77 32 76 32 57Z
+      M61 0 76 5 68 21 87 20 93 15 103 24 99 29 96 78 Q95 96 78 100
+      L62 84 76 86 81 84 84 76 86 32 62 33 49 48 45 46 55 23Z
+      M54 48 60 44 78 59 69 70Z"/>
+    <path id="bing" d="
+      M3 11 9 7 29 22 20 35 14 25Z M0 88 12 72 27 47 31 48 18 91 13 100Z
+      M28 30 46 29 51 25 59 32 56 39 Q50 70 21 89 L18 86 Q34 66 40 42 L30 43Z
+      M58 3 74 0 72 23 76 35 94 12 106 24 80 44 Q89 64 109 75
+      L98 89 Q79 71 71 48 L71 88 67 95 56 100 40 84 54 86 58 83Z"/>
+    <path id="yuan" fill-rule="evenodd" clip-rule="evenodd" d="
+      M9 3 24 7 84 6 92 0 104 12 100 17 68 17 61 26 81 26 88 21
+      98 29 94 34 94 63 82 68 82 64 68 64 68 90 63 96 53 100 40 87 52 87 55 84
+      55 65 44 65 44 68 32 71 32 23 44 27 48 27 51 18 23 19 22 53
+      Q20 83 3 99 L0 95 Q11 67 10 35Z
+      M44 35 44 41 82 41 82 35Z M44 50 44 56 82 56 82 50Z
+      M34 71 49 76 37 87 18 96 16 93Z M77 74 84 69 106 85 96 96Z"/>
+    <g id="word">
+      <use href="#xiao"/>
+      <use href="#shi" x="108"/>
+      <use href="#de" x="219"/>
+      <use href="#bing" x="328"/>
+      <use href="#yuan" x="441"/>
+    </g>
+    <clipPath id="face">
+      <use href="#xiao" clip-rule="evenodd"/>
+      <use href="#shi" x="108"/>
+      <use href="#de" x="219" clip-rule="evenodd"/>
+      <use href="#bing" x="328"/>
+      <use href="#yuan" x="441" clip-rule="evenodd"/>
+    </clipPath>
+    <linearGradient id="ice" x2=".08" y2="1">
+      <stop stop-color="#96efff"/>
+      <stop offset=".21" stop-color="#37b7ee"/>
+      <stop offset=".46" stop-color="#0871bf"/>
+      <stop offset=".74" stop-color="#06478f"/>
+      <stop offset="1" stop-color="#032e67"/>
+    </linearGradient>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop stop-color="#1379bd"/>
+      <stop offset=".58" stop-color="#034583"/>
+      <stop offset="1" stop-color="#042b59"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".18" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".28" stop-color="#a6f7ff"/>
+      <stop offset=".63" stop-color="#268bc9"/>
+      <stop offset="1" stop-color="#073b76"/>
+    </linearGradient>
+    <linearGradient id="frost">
+      <stop stop-color="#e6faff" stop-opacity=".92"/>
+      <stop offset=".6" stop-color="#b2eaff" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#acefff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="facets" width="165" height="105" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <path fill="#c9ffff" opacity=".4" d="M0 0 32 0 20 27Z M32 0 76 0 66 14Z M84 35 114 0 98 42Z M124 23 146 2 165 32Z M42 52 82 23 53 49Z M115 56 143 39 134 65Z"/>
+      <path fill="#00366f" opacity=".48" d="M20 27 32 0 42 52Z M42 52 66 14 84 35Z M84 35 98 42 92 67Z M124 23 138 0 146 2Z M115 56 134 65 100 98Z M12 77 22 49 39 78Z M53 49 71 88 47 91Z"/>
+      <path fill="#00bdff" opacity=".4" d="M0 14 20 27 0 63Z M42 52 32 0 66 14Z M84 35 92 67 53 49Z M98 42 114 0 124 23Z M12 77 39 78 14 105Z M71 88 88 59 94 73Z M165 32 165 89 134 65Z"/>
+      <path fill="#7ce9ff" opacity=".32" d="M0 63 20 27 22 49Z M20 27 42 52 39 78Z M84 35 66 14 114 0Z M98 42 124 23 115 56Z M134 65 143 39 165 32Z M53 49 92 67 88 59Z M134 65 154 105 100 98Z"/>
+      <path fill="#042555" opacity=".54" d="M0 97 12 77 14 105H0Z M39 78 47 91 24 105H14Z M71 88 94 73 82 105H64Z M134 65 165 89 154 105Z"/>
+      <path fill="white" opacity=".6" d="M0 14 20 27 40 49 20 28Z M42 52 65 15 66 14Z M89 55 92 67 115 56 92 68Z M134 65 143 39 156 35 144 40Z"/>
+    </pattern>
+    <path id="star" d="M0 -7 1 -1 6 0 1 1 0 7 -1 1 -6 0 -1 -1Z"/>
+  </defs>
+
+  <g stroke-linejoin="bevel">
+    <!-- Thin, dark undersides and a frosted edge keep the silhouette legible against the sky. -->
+    <use href="#word" y="3" fill="url(#depth)" stroke="url(#depth)" stroke-width="1.8"/>
+    <use href="#word" fill="url(#ice)" stroke="url(#depth)" stroke-width="1.9"/>
+    <g clip-path="url(#face)">
+      <path fill="url(#facets)" d="M-1 0H550V103H-1Z"/>
+      <path fill="url(#frost)" d="M-1 0H86V102H-1Z"/>
+      <use href="#word" fill="none" stroke="url(#lip)" stroke-width="4.3"/>
+      <path fill="#e2fbff" d="M5 4 21 8 32 18 22 13 15 14Z M33 32 47 32 83 30 97 27 85 35 72 33 60 35 41 36Z
+        M110 47 153 47 155 42 157 49 139 51 131 49 120 52Z M168 22 190 20 194 14 200 21 192 24 179 23 174 25Z
+        M220 14 233 18 251 16 257 13 264 19 248 21 239 20 228 24Z M278 20 306 19 313 14 318 20 302 24 295 22 284 25Z
+        M355 29 373 28 379 24 385 29 374 33 368 31 360 34Z M386 2 403 0 397 5 390 7Z
+        M448 2 465 6 522 5 534 -1 541 6 526 10 512 8 501 11 481 9 472 12 455 10Z M472 22 486 26 525 24 529 21 534 26 509 29 494 28 483 30Z"/>
+      <!-- Tapered fissures, with branches ending inside the ice. -->
+      <path fill="#d7fbff" d="M85 28 78 40 83 46 70 62 86 47 84 44 97 45 83 42 81 40 91 29Z
+        M43 53 51 65 44 78 45 70 33 66 46 68 48 65Z
+        M134 15 131 26 139 30 133 40 143 29 134 25Z M151 49 164 57 159 65 160 58 146 51 147 40Z
+        M226 52 235 56 227 70 239 56 235 51 250 46 233 50Z M301 14 292 30 298 37 295 28 306 18Z
+        M394 8 398 36 389 44 395 57 395 67 397 57 393 45 401 36 409 44 428 40 412 42 401 33Z
+        M466 10 480 20 480 29 483 17 502 7 481 14Z M532 43 516 57 524 68 519 57 540 48Z"/>
+      <path fill="#aaf3ff" opacity=".72" d="M29 56 36 68 19 88Z M94 72 89 88 78 82Z M165 58 173 75 188 87Z M306 46 305 70 295 83Z M368 52 360 72 345 86Z M503 64 509 75 500 94Z"/>
+    </g>
+  </g>
+
+  <!-- A few long chips and icicles stay attached to the lower edge. -->
+  <path fill="url(#ice)" d="M37 96 42 96 39 111Z M87 96 91 93 89 104Z M187 90 192 93 190 106Z M232 92 237 90 235 103Z M302 96 307 95 305 112Z M345 95 349 88 348 102Z M389 97 396 98 394 115Z M400 96 403 94 402 105Z M496 98 501 97 499 108Z"/>
+  <g fill="#fff">
+    <use href="#star" x="92" y="29"/>
+    <use href="#star" x="162" y="5"/>
+    <use href="#star" x="260" y="17"/>
+    <use href="#star" x="398" y="3"/>
+    <use href="#star" x="506" y="8"/>
+  </g>
+  <g id="fragments">
+    <path fill="#0768b3" d="M-3 26 5 32 -7 35Z M6 2 3 15 -4 9Z M-2 54 8 49 3 61Z M-9 78 2 81 -3 90Z M29 27 32 20 36 25Z M24 71 32 67 31 76Z M115 41 108 44 108 33Z M109 66 115 61 116 67Z"/>
+    <path fill="#65c8ee" d="M3 15 -4 9 -13 9Z M-3 26 -7 35 -12 24Z M-2 54 3 61 -11 58Z M-3 90 -9 78 -13 86Z M8 21 -2 17 11 15Z M104 18 116 21 111 29Z M5 74 10 67 -2 66Z M-21 43 -14 38 -11 48Z M26 29 18 32 23 38Z"/>
+    <path fill="#c6f6ff" d="M6 2 -4 9 -13 9Z M-3 26 5 32 -1 31Z M-2 54 -11 58 -7 51Z M108 33 109 43 101 42Z M15 75 16 66 21 66Z"/>
+    <g class="flurry">
+      <path fill="#0488db" d="M-18 0 -12 5 -23 7Z M-26 17 -12 22 -19 25Z M-22 32 -25 45 -29 39Z M-14 65 -22 71 -28 64Z M14 -8 23 -5 20 0Z M35 0 42 2 32 4Z M-37 13 -32 17 -39 19Z M104 5 115 9 106 12Z M128 -7 133 0 123 -1Z"/>
+      <path fill="#64d6f9" d="M-22 32 -29 39 -33 31Z M-26 17 -12 22 -21 15Z M-22 71 -28 64 -29 69Z M-37 13 -39 19 -45 11Z M-12 5 -23 7 -14 12Z M108 54 102 62 98 55Z M115 9 106 12 110 16Z M-29 81 -36 83 -30 88Z"/>
+    </g>
+    <g class="mist" fill="#208bcd">
+      <path d="M-50 20 -46 24 -55 25Z M-46 41 -42 46 -51 43Z M-37 -6 -32 0 -39 1Z M-21 -11 -16 -6 -24 -9Z M-30 57 -34 61 -39 56Z M-35 26 -42 27 -35 30Z M-10 42 -2 43 -5 47Z M51 23 56 22 54 27Z M112 -7 119 -4 111 -3Z M107 81 114 77 112 83Z M70 -7 75 -10 75 -5Z"/>
+      <path fill="#71ccee" d="M-53 32 -59 30 -56 37Z M-56 12 -49 9 -45 12Z M-19 51 -15 51 -19 55Z M-36 69 -41 73 -36 77Z M-7 -8 -10 -4 -1 -3Z M-40 5 -32 9 -28 7Z M43 -9 38 -15 34 -11Z M14 33 16 26 20 31Z M125 12 119 13 123 19Z"/>
+    </g>
+  </g>
+  <style>
+    .mist { opacity: .56 }
+    #fragments:target .flurry { animation: scatter 5.8s ease-in-out -1.6s infinite }
+    #fragments:target .mist { animation: scatter 6.9s ease-in-out -4.3s infinite }
+    @keyframes scatter {
+      0% { transform: translate(14px,7px); opacity: 0 }
+      24% { opacity: .96 }
+      70% { opacity: .62 }
+      100% { transform: translate(-18px,-10px); opacity: 0 }
+    }
+  </style>
+</svg>

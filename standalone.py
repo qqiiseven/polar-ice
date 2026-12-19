@@ -16,9 +16,10 @@ def asset(filename, mime):
 
 def stylesheet(match):
     css = (SITE / match[1]).read_text(encoding="utf-8")
+    image_types = {"jpg": "image/jpeg", "svg": "image/svg+xml"}
     css = re.sub(
-        r'url\(["\']?([\w.-]+\.jpg)["\']?\)',
-        lambda m: 'url("' + asset(m[1], "image/jpeg") + '")',
+        r'url\(["\']?([\w.-]+\.(jpg|svg))(#[\w-]+)?["\']?\)',
+        lambda m: 'url("' + asset(m[1], image_types[m[2]]) + (m[3] or "") + '")',
         css,
     )
     return "<style>\n" + css + "\n</style>"

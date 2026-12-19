@@ -294,10 +294,40 @@ h1 {
   letter-spacing: -0.055em;
   font-weight: 820;
   margin: 16px 0 12px -0.045em;
-  background: linear-gradient(115deg, #092f5f 15%, #0753af 62%, #0877cf 85%);
   color: #0d417d;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+}
+.ice-type {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  width: min(5.46em, 100%);
+  white-space: nowrap;
+  color: transparent;
+}
+/* The 546-unit lettering sits on the text baseline. Allow room for drifting ice. */
+.ice-type::before {
+  content: "";
+  position: absolute;
+  width: 116.48%;
+  height: 1.5em;
+  left: -12.45%;
+  top: -0.175em;
+  background: url(ice-title.svg) center / contain no-repeat;
+  pointer-events: none;
+}
+/* External SVGs do not reliably inherit the page's motion preference. */
+@media (prefers-reduced-motion: no-preference) {
+  .ice-type::before {
+    background-image: url(ice-title.svg#fragments);
+  }
+}
+@media print, (forced-colors: active) {
+  .ice-type {
+    color: inherit;
+  }
+  .ice-type::before {
+    display: none;
+  }
 }
 .dek {
   font-size: clamp(16px, 1.3vw, 21px);
