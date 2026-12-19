@@ -289,24 +289,35 @@ nav a:hover,
   opacity: 0.65;
 }
 h1 {
-  font-size: clamp(60px, min(5.8vw, 9.6svh), 100px);
+  font-size: clamp(64px, min(6vw, 9.8svh), 104px);
   line-height: 1.15;
-  letter-spacing: -0.035em;
-  font-weight: 730;
+  letter-spacing: -0.01em;
+  font-weight: 800;
   margin: 16px 0 12px -0.045em;
   white-space: nowrap;
 }
-h1 span {
-  color: var(--blue);
-}
-/* Let the ice recede gently towards the sky. Keep a solid fallback in print. */
+/* Keep a readable text heading in print, high contrast and without images. */
 @media screen and (forced-colors: none) {
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     h1 span {
-      background: linear-gradient(55deg, #005ac7 12%, var(--blue) 51%, #429ac8);
+      display: inline-block;
+      vertical-align: top;
+      position: relative;
+      background: var(--ink) url(ice-facets.svg) center / 100% 100% no-repeat;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      filter: drop-shadow(0 0.022em 0 #00376f21);
+    }
+    h1 span::before {
+      content: "";
+      position: absolute;
+      left: -0.38em;
+      top: 0;
+      width: 0.62em;
+      height: 1.06em;
+      background: url(ice-chips.svg) center / contain no-repeat;
+      pointer-events: none;
     }
   }
 }
@@ -1383,7 +1394,7 @@ dialog > .row {
   }
   h1 {
     margin: 14px 0 10px;
-    font-size: clamp(58px, min(5.8vw, 9.2svh), 72px);
+    font-size: clamp(60px, min(6vw, 9.4svh), 74px);
   }
   .readings {
     margin-top: 3.4svh;
@@ -1520,7 +1531,7 @@ dialog > .row {
     --gutter: 20px;
   }
   h1 {
-    font-size: 6.25vw;
+    font-size: 6.45vw;
   }
   .kicker {
     font-size: 11px;
@@ -1850,7 +1861,9 @@ dialog > .row {
   h1 {
     font-size: clamp(38px, 11.8vw, 56px);
     margin: 8px 0 4px;
-    letter-spacing: -0.04em;
+  }
+  h1 span::before {
+    clip-path: inset(0 0 0 27%);
   }
   .dek {
     font-size: 13px;

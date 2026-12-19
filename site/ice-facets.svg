@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 115" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sea">
+      <stop stop-color="#14659c"/>
+      <stop offset=".17" stop-color="#073c76"/>
+      <stop offset=".59" stop-color="#06366e"/>
+      <stop offset=".603" stop-color="#005ec6"/>
+      <stop offset="1" stop-color="#007cce"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#73e3ff" stop-opacity=".86"/>
+      <stop offset=".33" stop-color="#18b2ee" stop-opacity=".46"/>
+      <stop offset=".64" stop-color="#0089d6" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#051e56" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="snow">
+      <stop stop-color="#defbff" stop-opacity=".84"/>
+      <stop offset="1" stop-color="#dcfaff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- The dark and bright faces meet between the third and fourth characters. -->
+  <path d="M0 0H500V115H0Z" fill="url(#sea)"/>
+  <path d="M0 0H500V115H0Z" fill="url(#sky)"/>
+  <g opacity=".92">
+    <path fill="#9ceaff" opacity=".21" d="M0 51 54 21 111 49 154 33 174 49 238 12 254 42 326 53 367 29 398 46 451 9 500 27V0H0Z"/>
+    <path fill="#99eaff" opacity=".32" d="M0 51 54 21 32 57Z M114 48 154 33 140 61Z M174 49 238 12 208 49Z M291 47 326 53 361 32 324 24Z M398 46 451 9 439 37Z M439 37 500 19 477 55Z"/>
+    <path fill="#003462" opacity=".26" d="M32 57 54 21 64 76Z M89 12 114 48 151 35 107 54Z M154 33 174 49 140 61Z M221 84 254 42 236 102Z M326 53 367 29 353 83Z M398 46 439 37 421 69Z M439 37 474 55 461 70Z"/>
+    <path fill="#6adeff" opacity=".24" d="M19 112 68 71 57 99Z M64 76 91 49 86 80Z M151 81 197 65 178 96Z M235 102 254 42 264 78Z M271 71 297 84 311 115Z M353 83 367 29 377 64Z M365 115 398 70 391 93Z M418 110 461 70 437 105Z M472 106 500 71V88Z"/>
+    <path fill="#011f58" opacity=".32" d="M0 90 19 112 68 71 108 101 151 81 178 96 217 88 246 108 271 71 308 106 353 83 365 115 398 70 418 110 461 70 472 106 500 71V115H0Z"/>
+    <path fill="#e6fcff" opacity=".85" d="M19 41 54 20 81 34 54 23Z M135 41 151 33 163 38 151 35Z M199 34 238 11 246 26 237 15Z M310 31 324 23 350 29 324 26Z M394 49 451 8 438 21Z M439 37 488 22 470 30Z"/>
+  </g>
+  <path fill="url(#snow)" d="M0 0H48L10 71H0Z"/>
+  <path fill="#f5ffff" opacity=".92" d="M1 16 18 26 23 23 15 30Z M5 35 14 44 7 50Z M7 81 19 84 9 85Z M350 5 361 29 356 39 372 51 353 40 359 29Z"/>
+  <path fill="#f5ffff" opacity=".61" d="M481 13 468 26 475 35 456 55 471 34 466 26 472 15Z M471 34 489 33 477 36Z"/>
+</svg>
