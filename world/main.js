@@ -35,7 +35,7 @@ let sim,
   t = 0,
   paused = s.reduced,
   melting = false,
-  observing = false,
+  observing = true,
   active = false,
   lastFrame = 0,
   frame,
@@ -126,6 +126,7 @@ function updateUI() {
           : "喷水雾";
   by("perform").querySelector("span").textContent = label;
   by("perform").title = "和" + names[id] + "互动";
+  by("guideLink").querySelector("span").textContent = names[id] + "图鉴";
   for (const b of tabs) b.setAttribute("aria-pressed", b.dataset.who === id);
   Object.assign(el.dataset, {
     selected: id,
@@ -526,10 +527,12 @@ function launch() {
     return;
   }
   try {
+    const { amount } = obs();
+    if (amount != null) s.ice = clamp(amount / 100);
     sim = stage(canvas, pins, s);
     pause(paused);
-    updateUI();
     bind();
+    observed();
     sim.render(0, 1, 0.01, true);
     lastIce = s.ice;
     el.dataset.ready = true;
@@ -562,6 +565,14 @@ function launch() {
     resume();
   });
 }
+// First launch already reads the shared date. A return from another chapter
+// also ends any manual experiment and brings the full scene back into view.
+window.addEventListener("atlas-observe", () => {
+  if (failed || !sim) return;
+  overview();
+  observed();
+});
+
 new IntersectionObserver(
   ([entry]) => {
     active = entry.isIntersecting && entry.intersectionRatio >= 0.01;

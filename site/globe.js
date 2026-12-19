@@ -902,6 +902,11 @@ const Globe = (() => {
       }
     g.putImageData(d, 0, 0);
     host.prepend(c);
+    // Both chapters use the same geographical extent, without survey pins here.
+    const locator = document.getElementById("bayTerrain");
+    const detail = c.cloneNode();
+    detail.getContext("2d").drawImage(c, 0, 0);
+    locator.prepend(detail);
   }
   async function load() {
     const land = new Image(),

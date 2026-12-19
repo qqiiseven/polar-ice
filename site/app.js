@@ -336,8 +336,8 @@ scrub(
 );
 $("sameYear").onclick = () => {
   chooseYear(years[ix]);
-  if (location.hash === "#calendar") $("calendar").scrollIntoView();
-  else location.hash = "calendar";
+  if (location.hash === "#bay") $("bay").scrollIntoView();
+  else location.hash = "bay";
 };
 new ResizeObserver(historyPlot).observe($("history"));
 
@@ -881,7 +881,7 @@ $("wheel").addEventListener("pointerdown", wheelRead);
 $("wheel").addEventListener("pointerleave", clearTip);
 
 const navbar = document.querySelector("header"),
-  links = [...document.querySelectorAll("nav a")];
+  links = [...document.querySelectorAll("header nav a")];
 function follow() {
   const target =
     links

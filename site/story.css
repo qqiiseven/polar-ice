@@ -1,0 +1,506 @@
+/* Eight stops follow geographic scale, habitat, evidence and projections. */
+header nav {
+  gap: clamp(13px, 1.65vw, 30px);
+}
+header nav a {
+  gap: 5px;
+}
+@media (max-width: 1320px) {
+  header nav a .icon {
+    display: none;
+  }
+  header nav {
+    gap: 14px;
+  }
+}
+@media (max-width: 890px) {
+  header nav {
+    gap: 10px;
+  }
+}
+@media (max-width: 840px) and (min-width: 760px),
+  (max-width: 560px),
+  (max-width: 760px) and (max-height: 490px) and (orientation: landscape) {
+  header nav a span {
+    display: none;
+  }
+  header nav a::before {
+    content: attr(data-short);
+  }
+  header nav a {
+    justify-content: center;
+    font-size: clamp(12px, 3.45vw, 14px);
+    min-width: 2.2em;
+  }
+  header nav {
+    gap: 3px;
+  }
+}
+@media (min-width: 760px) and (max-width: 840px) {
+  header nav {
+    gap: clamp(9px, 1.7vw, 14px);
+  }
+}
+@media (max-width: 759px) and (min-height: 491px) {
+  header nav {
+    gap: 0;
+  }
+}
+
+/* The locator uses the same terrain as the later survey. Only the curve is data. */
+#bay {
+  background: linear-gradient(152deg, #e2f4ff, #f8fcff 48%, #e2f5ff);
+  padding: clamp(52px, 6vw, 104px) 0;
+}
+.bayStory {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 51fr);
+  column-gap: 6%;
+  align-content: center;
+  grid-template-areas: "locator lead" "locator plot";
+}
+.bayHeading {
+  grid-area: lead;
+}
+#bayTitle {
+  margin: 13px 0 16px;
+}
+.bayHeading p {
+  text-wrap: pretty;
+}
+.bayLocator {
+  grid-area: locator;
+  align-self: center;
+  margin: 0;
+}
+#bayTerrain {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 1.18;
+  background: #b9e4fa;
+  box-shadow: 0 18px 48px -26px #1666aa63;
+}
+#bayTerrain canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.bayCanada,
+.bayWater {
+  position: absolute;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  transform: translate(-50%, -50%);
+}
+.bayCanada {
+  top: 65%;
+  left: 15%;
+  font-size: 14px;
+  color: #316483;
+}
+.bayWater {
+  top: 44%;
+  left: 47%;
+  font-size: clamp(18px, 1.65vw, 26px);
+  color: white;
+  text-shadow: 0 2px 7px #0c4a86;
+}
+#bayLocate {
+  background: #ffffffed;
+  color: #0758a5;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 16px;
+  gap: 7px;
+  position: absolute;
+  left: 6%;
+  bottom: 6%;
+  box-shadow: 0 3px 16px #2562a224;
+}
+#bayLocate:hover {
+  background: #dbf3ff;
+}
+#bayLocate svg,
+#bayEnter svg {
+  width: 18px;
+  height: 18px;
+}
+.bayLocator figcaption {
+  display: grid;
+  margin-top: 25px;
+  gap: 5px;
+  text-align: center;
+  color: var(--text);
+  font-size: 15px;
+}
+#bayYearCount {
+  font-size: clamp(19px, 1.7vw, 26px);
+  color: var(--ink);
+}
+.bayFocus {
+  grid-area: plot;
+}
+.bayReading,
+.bayPresets,
+.bayPrompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.bayReading {
+  margin-top: clamp(22px, 3vw, 40px);
+}
+.bayReading h3 {
+  font-size: clamp(19px, 1.65vw, 25px);
+  line-height: 1.42;
+  margin-bottom: 2px;
+}
+.bayReading label,
+.bayReading output span,
+.bayPresets span {
+  color: var(--text);
+  font-size: 14px;
+}
+.bayReading output {
+  text-align: right;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+#bayPct {
+  display: block;
+  color: var(--blue);
+  font-size: clamp(30px, 3.1vw, 50px);
+  letter-spacing: -0.04em;
+}
+.baySeries {
+  margin: 22px 18px 36px 48px;
+  position: relative;
+  height: clamp(125px, 13vw, 174px);
+  background: linear-gradient(#287bba2b, #287bba2b) center / 100% 1px no-repeat;
+  border-block: 1px solid #287bba2b;
+}
+#bayCurve,
+#bayCurve svg,
+#bayYear {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#bayCurve i,
+#bayCurve span {
+  position: absolute;
+  font-size: 13px;
+  font-style: normal;
+  color: var(--text);
+}
+#bayCurve i {
+  left: -46px;
+  text-align: right;
+  width: 37px;
+  transform: translateY(50%);
+}
+#bayCurve span {
+  top: calc(100% + 5px);
+  transform: translateX(-50%);
+}
+#bayCurve b {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transform: translate(-50%, -50%);
+  border: 2.5px solid white;
+  border-radius: 50%;
+  background: #ff734e;
+  box-shadow:
+    0 0 0 5px #ff734e30,
+    0 2px 6px #073c7752;
+}
+#bayYear {
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+  left: -8px;
+  width: calc(100% + 16px);
+}
+.baySeries:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 7px;
+}
+.bayPresets button {
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 24px;
+  background: #deefff;
+  color: #0054a9;
+}
+.bayPresets button[aria-pressed="true"],
+.bayPresets button:hover {
+  color: #fff;
+  background: var(--blue);
+}
+.bayPrompt {
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 23px;
+  flex-wrap: wrap;
+}
+.bayPrompt p {
+  font-size: 16px;
+  font-weight: 550;
+  color: var(--ink);
+}
+#bayEnter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  color: white;
+  font-weight: 600;
+  background: linear-gradient(120deg, #0278f7, #005ec7);
+  border-radius: 32px;
+  padding: 12px 20px;
+  box-shadow: 0 8px 20px -8px #066bcb72;
+}
+#bayEnter:hover {
+  background: #004fab;
+}
+.storyNext {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: fit-content;
+  margin: 32px auto 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0067cc;
+  padding: 6px 0;
+}
+.storyNext:hover {
+  color: #00396f;
+}
+.storyNext .icon {
+  width: 18px;
+  height: 18px;
+  transform: rotate(90deg);
+}
+#guideLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+  color: #0064c1;
+  white-space: nowrap;
+}
+#guideLink .icon {
+  transform: rotate(90deg);
+}
+.polarCinema #guideLink {
+  display: none;
+}
+@media (max-width: 620px) {
+  .polarNote button span {
+    display: none;
+  }
+  .polarNote {
+    gap: 5px;
+  }
+  #polarSource {
+    max-width: 46%;
+  }
+  #guideLink {
+    font-size: 11px;
+    gap: 1px;
+  }
+}
+#dayPair {
+  padding-bottom: clamp(40px, 6vw, 90px);
+}
+.wildHead {
+  margin-bottom: 13px;
+}
+.habitatLead,
+.surveyLead {
+  margin: 0 0 24px;
+  text-wrap: pretty;
+}
+#survey {
+  background: white;
+}
+#survey h2 {
+  font-size: clamp(36px, 3.5vw, 60px);
+}
+#survey .censusTitle {
+  margin-bottom: 22px;
+}
+#analysis h2 span {
+  display: inline-block;
+}
+@media (min-width: 960px) and (max-height: 825px) {
+  #bay {
+    padding: clamp(30px, 5vh, 48px) 0;
+  }
+  .bayReading {
+    margin-top: 21px;
+  }
+  .baySeries {
+    height: clamp(110px, 18vh, 142px);
+  }
+  .bayPrompt {
+    margin-top: 17px;
+    padding-top: 14px;
+  }
+  #bayTerrain {
+    aspect-ratio: 1.32;
+  }
+}
+@media (max-width: 1080px) {
+  .bayStory {
+    column-gap: 4%;
+    grid-template-columns: minmax(0, 41fr) minmax(0, 54fr);
+  }
+  .bayPrompt p,
+  .bayReading label {
+    font-size: 14px;
+  }
+  .bayPresets span {
+    font-size: 12px;
+  }
+  .bayPresets button {
+    padding: 6px 10px;
+  }
+  .bayHeading p {
+    font-size: 15px;
+  }
+}
+@media (max-width: 960px) {
+  .bayPrompt {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 13px;
+  }
+  .bayPresets span {
+    display: none;
+  }
+  .bayLocator figcaption {
+    font-size: 14px;
+  }
+}
+@media (max-width: 759px) {
+  #bay {
+    padding: 26px 0;
+  }
+  .bayStory {
+    display: flex;
+    flex-direction: column;
+    max-width: 580px;
+  }
+  #bayTitle {
+    font-size: 34px;
+    margin: 10px 0;
+  }
+  #bay .kicker,
+  #survey .kicker {
+    justify-content: flex-start;
+  }
+  .bayHeading p,
+  .surveyLead,
+  .habitatLead {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .bayLocator {
+    width: 100%;
+    margin: 12px 0 0;
+  }
+  #bayTerrain {
+    aspect-ratio: 2.18;
+    max-height: 240px;
+  }
+  #bayTerrain canvas {
+    object-fit: cover;
+  }
+  .bayCanada {
+    left: 12%;
+    top: 51%;
+    font-size: 12px;
+  }
+  #bayLocate {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .bayLocator figcaption {
+    margin-top: 13px;
+    gap: 1px;
+    font-size: 12px;
+  }
+  #bayYearCount {
+    font-size: 18px;
+  }
+  .bayReading {
+    margin-top: 14px;
+  }
+  .bayReading h3 {
+    font-size: 17px;
+    text-wrap: balance;
+    max-width: 16em;
+  }
+  .bayReading label,
+  .bayReading output span,
+  #bayCurve i,
+  #bayCurve span {
+    font-size: 12px;
+  }
+  .baySeries {
+    height: 106px;
+    margin: 17px 16px 34px 42px;
+  }
+  .bayPresets button {
+    font-size: 13px;
+  }
+  .bayPrompt {
+    margin-top: 14px;
+    padding-top: 8px;
+    gap: 5px;
+  }
+  #bayEnter {
+    font-size: 14px;
+    padding: 10px 18px;
+  }
+  #analysis h2 span {
+    display: block;
+  }
+  #survey h2 {
+    font-size: 27px;
+    margin-bottom: 14px;
+  }
+  .storyNext {
+    font-size: 14px;
+    margin-top: 21px;
+  }
+}
+@media (max-width: 355px) {
+  #bayPct {
+    font-size: 25px;
+  }
+  .bayReading h3 {
+    font-size: 16px;
+  }
+  .bayReading label {
+    font-size: 11px;
+  }
+  .bayPresets button {
+    font-size: 12px;
+  }
+  #survey h2 {
+    font-size: 24px;
+  }
+}

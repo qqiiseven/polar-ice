@@ -361,6 +361,11 @@
   for (const button of buttons)
     button.onclick = () => changeAnimal(button.dataset.animal);
   $("pairAnimal").onchange = (e) => changeAnimal(e.target.value);
+  $("guideLink").onclick = () => {
+    stopMelt();
+    manual = null;
+    changeAnimal($("polar").dataset.selected);
+  };
   function syncObserved() {
     const point = years[ix] + "-" + dayIndex;
     if (point !== lastObservation) {

@@ -16,14 +16,18 @@
     <link rel="preload" href="ice-shelf.jpg" as="image" />
     <link rel="stylesheet" href="style.css?v=7" />
     <script defer fetchpriority="high" src="polar.js?v=6"></script>
-    <script defer src="globe.js?v=6"></script>
-    <script defer src="app.js?v=6"></script>
+    <script defer src="globe.js?v=8"></script>
+    <script defer src="app.js?v=8"></script>
     <link rel="stylesheet" href="explore.css?v=6" />
     <link rel="stylesheet" href="wildlife.css?v=6" />
-    <script defer src="explore.js?v=6"></script>
-    <script defer src="wildlife.js?v=6"></script>
+    <script defer src="explore.js?v=8"></script>
+    <script defer src="wildlife.js?v=8"></script>
     <link rel="stylesheet" href="polar.css?v=6" />
-    <script defer src="ecosystem.js?v=6"></script>
+    <link rel="stylesheet" href="story.css?v=8" />
+    <link rel="stylesheet" href="seasonal.css?v=8" />
+    <script defer src="story.js?v=8"></script>
+    <script defer src="seasonal.js?v=8"></script>
+    <script defer src="ecosystem.js?v=8"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
@@ -125,6 +129,9 @@
         <symbol id="i-info" viewBox="0 0 24 24">
           <path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.25" />
         </symbol>
+        <symbol id="i-survey" viewBox="0 0 24 24">
+          <path d="M3 4v16h18M8 15V9m5 6V5m5 10v-4" />
+        </symbol>
         <symbol id="i-pin" viewBox="0 0 24 24">
           <path
             d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
@@ -171,31 +178,30 @@
           <div>极地档案<small>POLAR ATLAS</small></div></a
         >
         <nav aria-label="章节">
-          <a class="active" href="#ice"
-            ><svg aria-hidden="true" class="icon i-globe">
-              <use href="#i-globe" /></svg
-            >海冰观测</a
-          ><a href="#polar"
-            ><svg class="icon i-cube" aria-hidden="true">
-              <use href="#i-cube" /></svg
-            >3D 生态</a
-          ><a href="#analysis"
-            ><svg aria-hidden="true" class="icon i-dots">
-              <use href="#i-dots" /></svg
-            >年份分析</a
-          ><a href="#calendar"
-            ><svg aria-hidden="true" class="icon i-calendar">
-              <use href="#i-calendar" /></svg
-            >少冰日历</a
-          ><a href="#bear"
-            ><svg aria-hidden="true" class="icon i-paw">
-              <use href="#i-paw" /></svg
-            >动物图鉴</a
-          ><a href="#future"
-            ><svg aria-hidden="true" class="icon i-temp">
-              <use href="#i-temp" /></svg
-            >升温实验</a
-          >
+          <a href="#ice" aria-label="海冰观测" data-short="北极">
+            <svg class="icon i-globe" aria-hidden="true"><use href="#i-globe" /></svg><span>海冰观测</span>
+          </a>
+          <a href="#bay" aria-label="哈德逊湾" data-short="海湾">
+            <svg class="icon i-pin" aria-hidden="true"><use href="#i-pin" /></svg><span>哈德逊湾</span>
+          </a>
+          <a href="#polar" aria-label="3D 生态" data-short="3D">
+            <svg class="icon i-cube" aria-hidden="true"><use href="#i-cube" /></svg><span>3D 生态</span>
+          </a>
+          <a href="#bear" aria-label="动物图鉴" data-short="图鉴">
+            <svg class="icon i-paw" aria-hidden="true"><use href="#i-paw" /></svg><span>动物图鉴</span>
+          </a>
+          <a href="#calendar" aria-label="少冰日历" data-short="日历">
+            <svg class="icon i-calendar" aria-hidden="true"><use href="#i-calendar" /></svg><span>少冰日历</span>
+          </a>
+          <a href="#analysis" aria-label="年份分析" data-short="分析">
+            <svg class="icon i-dots" aria-hidden="true"><use href="#i-dots" /></svg><span>年份分析</span>
+          </a>
+          <a href="#survey" aria-label="种群调查" data-short="调查">
+            <svg class="icon i-survey" aria-hidden="true"><use href="#i-survey" /></svg><span>种群调查</span>
+          </a>
+          <a href="#future" aria-label="升温实验" data-short="升温">
+            <svg class="icon i-temp" aria-hidden="true"><use href="#i-temp" /></svg><span>升温实验</span>
+          </a>
         </nav>
         <div class="tools">
           <button
@@ -220,9 +226,9 @@
         <div class="scape"></div>
         <div class="shell observatory">
           <div class="intro">
-            <div class="kicker">ARCTIC SEA ICE <b></b> 1979 — 2025</div>
+            <div class="kicker">01 <b></b> ARCTIC SEA ICE　1979 — 2025</div>
             <h1 id="title"><span class="ice-type">消失的冰原</span></h1>
-            <p class="dek">从北冰洋到哈德逊湾，追踪 47 年间的海冰变迁。</p>
+            <p class="dek">47 年间，北极熊脚下的海冰发生了什么变化？</p>
             <div class="readings">
               <div>
                 <div class="cap" id="stamp">2025 年 9 月海冰范围</div>
@@ -235,7 +241,7 @@
                 <div id="delta"></div>
               </div>
             </div>
-            <button class="jump" id="sameYear" title="查看哈德逊湾少冰日历">
+            <button class="jump" id="sameYear" title="走进哈德逊湾，查看这一年的冰况">
               <svg aria-hidden="true" class="icon i-calendar">
                 <use href="#i-calendar" /></svg
               ><span></span
@@ -418,10 +424,60 @@
           </div>
         </div>
       </section>
+      <section id="bay" aria-labelledby="bayTitle">
+        <div class="wrap bayStory">
+          <div class="bayHeading">
+            <div class="kicker">02 <b></b> HUDSON BAY</div>
+            <h2 id="bayTitle">走进<span>哈德逊湾</span></h2>
+            <p>加拿大的哈德逊湾冬季结冰、夏季退冰。沿着 47 年的逐日记录，我们可以比较不同年份的同一天。</p>
+          </div>
+          <figure class="bayLocator">
+            <div id="bayTerrain">
+              <span class="bayCanada">加拿大</span>
+              <span class="bayWater">哈德逊湾</span>
+              <button id="bayLocate" type="button">
+                <svg class="icon i-target" aria-hidden="true"><use href="#i-target" /></svg>
+                在地球上定位
+              </button>
+            </div>
+            <figcaption>
+              <b id="bayYearCount"></b>
+              <span id="bayRule"></span>
+            </figcaption>
+          </figure>
+          <div class="bayFocus">
+            <div class="bayReading">
+              <div>
+                <h3>同样是 7 月 6 日，海冰还剩多少？</h3>
+                <label for="bayYear">海冰范围占历史冬季峰值的比例</label>
+              </div>
+              <output for="bayYear"><span id="bayYearLabel"></span><b id="bayPct"></b></output>
+            </div>
+            <div class="baySeries">
+              <div id="bayCurve" aria-hidden="true"></div>
+              <input type="range" min="1979" max="2025" value="2025" step="1"
+                id="bayYear" aria-label="拖动选择 7 月 6 日的年份" />
+            </div>
+            <div class="bayPresets">
+              <button data-july="1979" type="button">1979 年</button>
+              <span>拖动曲线或点选年份</span>
+              <button data-july="2025" type="button">2025 年</button>
+            </div>
+            <div class="bayPrompt">
+              <p>这一天，北极熊能在冰上行走吗？</p>
+              <a href="#polar" id="bayEnter">
+                <svg class="icon i-cube" aria-hidden="true"><use href="#i-cube" /></svg>
+                <span>用这天的冰况进入 3D</span>
+                <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
       <section
         id="polar"
         aria-label="极地生态世界"
-        data-source="manual"
+        data-source="observed"
         data-selected="bear"
         data-follow="false"
         data-submerged="false"
@@ -436,7 +492,7 @@
           <div id="polarLoader"><span></span>正在搭建冰原…</div>
           <div class="polarHead">
             <div class="polarTitle">
-              <div class="kicker">02 <b></b> HUDSON BAY &nbsp; / &nbsp; 3D</div>
+              <div class="kicker">03 <b></b> HUDSON BAY &nbsp; / &nbsp; 3D</div>
               <h2>极地生态世界</h2>
               <div id="polarHint">拖动旋转 · 缩放观察 · 轻点动物跟随</div>
             </div>
@@ -587,7 +643,7 @@
             </button>
             <div id="polarAmount">
               <label for="floes">海冰比例</label
-              ><output id="polarValue" for="floes">68%</output>
+              ><output id="polarValue" for="floes">—</output>
             </div>
             <div class="floeBar">
               <input
@@ -613,169 +669,25 @@
             </button>
           </div>
           <div class="polarNote">
-            <span id="polarSource"></span
-            ><button data-info>
-              生态示意 · 查看说明
+            <span id="polarSource"></span>
+            <button data-info>
+              生态示意<span> · 查看说明</span>
               <svg class="icon i-info" aria-hidden="true">
                 <use href="#i-info" />
               </svg>
             </button>
-          </div>
-        </div>
-      </section>
-      <section id="analysis" class="section">
-        <div class="wrap">
-          <div class="kicker">03 <b></b> YEAR BY YEAR</div>
-          <h2>北极海冰越少，<span>少冰日越多</span>吗？</h2>
-          <p class="analysisQuestion">
-            用同一年的两个指标对照。横轴看整个北极的九月海冰范围，纵轴看哈德逊湾一年的少冰日数。
-          </p>
-          <div id="lens" class="chartbox">
-            <div class="lensTop row">
-              <div class="segments" id="axes">
-                <button data-axis="extent" aria-pressed="true">看关联</button
-                ><button data-axis="time" aria-pressed="false">看趋势</button>
-              </div>
-              <div class="row choose">
-                <span>少冰阈值</span>
-                <div class="segments" id="analysisCuts"></div>
-                <button data-info aria-label="少冰日说明">
-                  <svg aria-hidden="true" class="icon i-info">
-                    <use href="#i-info" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div class="lensGrid">
-              <div class="lensGraph">
-                <div class="row lensLabel">
-                  <b>哈德逊湾少冰日数（天）</b><span>早期<i></i>近期</span>
-                </div>
-                <div id="scatter" aria-label="点击数据点选择年份"></div>
-                <div id="scatterAxis"></div>
-                <div class="statline">
-                  <span id="correlation"></span
-                  ><span>剔除缺测的 1987、1988 年</span>
-                </div>
-              </div>
-              <div class="dataPair">
-                <div class="row yearsRow">
-                  <label
-                    >对照年<select id="baseYear" aria-label="对照年"></select
-                  ></label>
-                  <button id="swapYears" title="互换年份" aria-label="互换年份">
-                    <svg aria-hidden="true" class="icon i-swap">
-                      <use href="#i-swap" />
-                    </svg>
-                  </button>
-                  <label
-                    >观测年<select
-                      id="selectedYear"
-                      aria-label="观测年份"
-                    ></select
-                  ></label>
-                </div>
-                <div id="values"></div>
-                <div id="yearFinding"></div>
-                <div class="presets" aria-label="典型年份">
-                  <button id="paradox">试试 2012 和 2025</button
-                  ><button id="extremes">首尾两年</button>
-                </div>
-              </div>
-            </div>
-            <div class="lensBottom">
-              <span>点选圆点切换观测年，按住 Shift 点选对照年。</span>
-              <div>
-                <button id="toMap">
-                  <svg aria-hidden="true" class="icon i-globe">
-                    <use href="#i-globe" /></svg
-                  >在地球上对比</button
-                ><a href="#dayPair"
-                  ><svg aria-hidden="true" class="icon i-paw">
-                    <use href="#i-paw" /></svg
-                  >对比动物场景</a
-                >
-              </div>
-            </div>
-          </div>
-          <p class="footnote">
-            每个点代表一个完整年份。少冰日按日海冰范围低于冬季峰值的所选比例统计。相关系数描述两组数值的线性关系，不能单独说明因果。
-          </p>
-        </div>
-      </section>
-      <section class="section" id="calendar">
-        <div class="wrap">
-          <div class="story">
-            <div>
-              <div class="kicker">04 <b></b> HUDSON BAY</div>
-              <h2>海冰退去之后，<br />要等<span>多少天</span>？</h2>
-              <p>
-                九月的哈德逊湾常常已是一片蓝。把每一天排进日历，才能看到春夏退冰与秋冬结冰之间的间隔。
-              </p>
-            </div>
-            <div class="annual">
-              <div class="eyeline">哈德逊湾 · 年均少冰日变化</div>
-              <div id="days"></div>
-              <div class="compare-caption">
-                <span>1989 – 1998</span><span>2016 – 2025</span>
-              </div>
-            </div>
-          </div>
-          <div class="chartbox">
-            <div class="row">
-              <h3>逐日海冰日历</h3>
-              <div class="row choose">
-                <span>少冰阈值</span>
-                <div id="cuts" class="segments"></div>
-                <button data-info title="了解阈值" aria-label="阈值说明">
-                  <svg aria-hidden="true" class="icon i-info">
-                    <use href="#i-info" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div class="row subhead">
-              <span>每行一年，每列一天。点击或拖动定位日期。</span>
-              <div class="key">
-                <span>少冰</span><i class="scale"></i><span>多冰</span
-                ><b></b>缺测
-              </div>
-            </div>
-            <div id="heat" class="plot"></div>
-            <div class="row yearline">
-              <button id="earlier" aria-label="上一年">
-                <svg aria-hidden="true" class="icon i-prev">
-                  <use href="#i-prev" />
-                </svg></button
-              ><output for="hy" id="hyv"></output
-              ><button id="later" aria-label="下一年">
-                <svg aria-hidden="true" class="icon i-next">
-                  <use href="#i-next" />
-                </svg>
-              </button>
-              <input
-                id="hy"
-                type="range"
-                aria-label="选择日历年份"
-                min="1979"
-                max="2025"
-                value="2025"
-              /><output id="probe"></output>
-            </div>
-            <div id="season" class="plot"></div>
-            <p class="note" id="threshold"></p>
-          </div>
-          <div class="footnote">
-            数据来自 NSIDC。统计时去除 2 月 29 日，1987、1988
-            年因缺测不计算总天数。少冰日描述全湾冰况，不能直接换算为北极熊的禁食时间。
+            <a id="guideLink" href="#bear">
+              <span>北极熊图鉴</span>
+              <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
           </div>
         </div>
       </section>
       <section id="bear">
         <div id="habitat" class="wrap" data-animal="bear" data-mode="observed">
-          <div class="kicker">05 <b></b> WILDLIFE · HUDSON BAY</div>
+          <div class="kicker">04 <b></b> WILDLIFE</div>
           <div class="wildHead">
-            <h2>海冰退去，<span>它们怎么办？</span></h2>
+            <h2>三种动物，<span>怎样使用海冰？</span></h2>
             <div
               id="animalTabs"
               class="wildChoices"
@@ -793,6 +705,7 @@
               </button>
             </div>
           </div>
+          <p class="habitatLead">北极熊在冰上移动，环斑海豹在浮冰上休息，白鲸要穿过冰隙换气。图鉴用四幅插画展示每种动物可能的行为，和 3D 动作的分档不同。</p>
           <div class="wildDesk">
             <div id="wildFrame" role="img">
               <div class="wildShot" id="activeShot"></div>
@@ -1008,15 +921,170 @@
               </svg>
             </button>
           </div>
+          <a class="storyNext" href="#calendar">从这一天看全年少冰日 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
         </div>
+      </section>
+      <section class="section" id="calendar">
+        <div class="wrap">
+          <div class="story">
+            <div>
+              <div class="kicker">05 <b></b> SEA ICE CALENDAR</div>
+              <h2>一年里，<br />有多少个<span>少冰日</span>？</h2>
+              <p>
+                把一天的场景放回全年。每天的海冰范围低于历史冬季峰值的指定比例，就记为一个少冰日。切换阈值，比较两个十年的年均天数。
+              </p>
+            </div>
+            <div class="annual">
+              <div class="eyeline">哈德逊湾 · 年均少冰日变化</div>
+              <div id="days"></div>
+              <div class="compare-caption">
+                <span>1989 – 1998</span><span>2016 – 2025</span>
+              </div>
+            </div>
+          </div>
+          <div class="chartbox">
+            <div class="row">
+              <h3>逐日海冰日历</h3>
+              <div class="row choose">
+                <span>少冰阈值</span>
+                <div id="cuts" class="segments"></div>
+                <button data-info title="了解阈值" aria-label="阈值说明">
+                  <svg aria-hidden="true" class="icon i-info">
+                    <use href="#i-info" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="row subhead">
+              <span>每行一年，每列一天。点击或拖动定位日期。</span>
+              <div class="key">
+                <span>少冰</span><i class="scale"></i><span>多冰</span
+                ><b></b>缺测
+              </div>
+            </div>
+            <div id="heat" class="plot"></div>
+            <div class="row yearline">
+              <button id="earlier" aria-label="上一年">
+                <svg aria-hidden="true" class="icon i-prev">
+                  <use href="#i-prev" />
+                </svg></button
+              ><output for="hy" id="hyv"></output
+              ><button id="later" aria-label="下一年">
+                <svg aria-hidden="true" class="icon i-next">
+                  <use href="#i-next" />
+                </svg>
+              </button>
+              <input
+                id="hy"
+                type="range"
+                aria-label="选择日历年份"
+                min="1979"
+                max="2025"
+                value="2025"
+              /><output id="probe"></output>
+            </div>
+            <div id="season" class="plot"></div>
+            <p class="note" id="threshold"></p>
+          </div>
+          <div class="footnote">
+            数据来自 NSIDC。统计时去除 2 月 29 日，1987、1988
+            年因缺测不计算总天数。少冰日描述全湾冰况，不能直接换算为北极熊的禁食时间。
+          </div>
+          <div id="seasonal"></div>
+          <a class="storyNext" href="#analysis">把海湾的变化放回整个北极 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </div>
+      </section>
+      <section id="analysis" class="section">
+        <div class="wrap">
+          <div class="kicker">06 <b></b> YEAR BY YEAR</div>
+          <h2>北极海冰越少，<span>海湾少冰日就越多吗？</span></h2>
+          <p class="analysisQuestion">
+            用同一年的两个指标对照。横轴看整个北极的九月海冰范围，纵轴看哈德逊湾一年的少冰日数。
+          </p>
+          <div id="lens" class="chartbox">
+            <div class="lensTop row">
+              <div class="segments" id="axes">
+                <button data-axis="extent" aria-pressed="true">看关联</button
+                ><button data-axis="time" aria-pressed="false">看趋势</button>
+              </div>
+              <div class="row choose">
+                <span>少冰阈值</span>
+                <div class="segments" id="analysisCuts"></div>
+                <button data-info aria-label="少冰日说明">
+                  <svg aria-hidden="true" class="icon i-info">
+                    <use href="#i-info" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="lensGrid">
+              <div class="lensGraph">
+                <div class="row lensLabel">
+                  <b>哈德逊湾少冰日数（天）</b><span>早期<i></i>近期</span>
+                </div>
+                <div id="scatter" aria-label="点击数据点选择年份"></div>
+                <div id="scatterAxis"></div>
+                <div class="statline">
+                  <span id="correlation"></span
+                  ><span>剔除缺测的 1987、1988 年</span>
+                </div>
+              </div>
+              <div class="dataPair">
+                <div class="row yearsRow">
+                  <label
+                    >对照年<select id="baseYear" aria-label="对照年"></select
+                  ></label>
+                  <button id="swapYears" title="互换年份" aria-label="互换年份">
+                    <svg aria-hidden="true" class="icon i-swap">
+                      <use href="#i-swap" />
+                    </svg>
+                  </button>
+                  <label
+                    >观测年<select
+                      id="selectedYear"
+                      aria-label="观测年份"
+                    ></select
+                  ></label>
+                </div>
+                <div id="values"></div>
+                <div id="yearFinding"></div>
+                <div class="presets" aria-label="典型年份">
+                  <button id="paradox">试试 2012 和 2025</button
+                  ><button id="extremes">首尾两年</button>
+                </div>
+              </div>
+            </div>
+            <div class="lensBottom">
+              <span>点选圆点切换观测年，按住 Shift 点选对照年。</span>
+              <div>
+                <button id="toMap">
+                  <svg aria-hidden="true" class="icon i-globe">
+                    <use href="#i-globe" /></svg
+                  >在地球上对比</button
+                ><a href="#dayPair"
+                  ><svg aria-hidden="true" class="icon i-paw">
+                    <use href="#i-paw" /></svg
+                  >对比动物场景</a
+                >
+              </div>
+            </div>
+          </div>
+          <p class="footnote">
+            每个点代表一个完整年份。少冰日按日海冰范围低于冬季峰值的所选比例统计。相关系数描述两组数值的线性关系，不能单独说明因果。
+          </p>
+          <a class="storyNext" href="#survey">看看野外调查记录了什么 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </div>
+      </section>
+      <section id="survey">
         <div class="wrap section census">
           <div class="censusTitle">
             <div>
-              <div class="kicker">POPULATION SURVEYS</div>
+              <div class="kicker">07 <b></b> POPULATION SURVEYS</div>
               <h2>同一片海湾，两群<span>北极熊</span></h2>
             </div>
             <div id="bearSurvey"></div>
           </div>
+          <p class="surveyLead">冰况记录能描述栖息环境，但要知道有多少只北极熊，还得看实地调查。选择西部或南部，对照三次调查的估计值与不确定性。</p>
           <div class="pair">
             <div class="map" id="baymap" aria-label="点击地图选择种群"></div>
             <div class="population">
@@ -1040,20 +1108,20 @@
             置信区间。选择不同调查行可查看当年估计。西部 2011 年采用与 2016
             年同口径的重估值。地图只标示大致位置。
           </p>
+          <a class="storyNext" href="#future">继续探索这一地区的升温情景 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
         </div>
       </section>
       <section id="future" class="section">
         <div class="wrap">
           <div class="row warmtitle">
             <div>
-              <div class="kicker">06 <b></b> WARMING LAB</div>
+              <div class="kicker">08 <b></b> WARMING LAB</div>
               <h2>如果再<span>暖一些</span>呢？</h2>
             </div>
             <div class="segments" id="fgroups"></div>
           </div>
           <p>
-            把全球温度调到不同的升温水平，看看当地冰层连续低于 10
-            厘米的时段会有多长。
+            从实地调查转向气候模拟。拖动全球升温滑块，看看模型中这片海湾的冰厚会连续多少天低于 10 厘米。
           </p>
           <div class="lab">
             <div class="dial">
@@ -1160,32 +1228,25 @@
           “47 年冰频”以 47 个九月为分母，统计每个 25 千米网格里有冰的年份数。0
           年保留原底色。点选位置以网格为单位，不能据此判断当地某一天的实际冰况。
         </p>
-        <h4>02　极地生态世界</h4>
+        <h4>02　哈德逊湾逐日记录</h4>
+        <p>
+          哈德逊湾的海冰范围每天都有变化。以 1979 至 2025 年记录中的单日最大值（约 123.16 万平方千米）为共同分母，折线比较各年 7 月 6 日的比例。它与北极九月的月均范围在时间和空间上都不同。区域图只用于定位。
+        </p>
+        <h4>03　极地生态世界</h4>
         <p>
           拖动旋转，滚轮或双指缩放。点动物跟随，再点它会互动。选「引路」后点一处冰面或水面，橙色光圈标出目标。移动距离按模型水平路径累计，单位仅为场景内的比例尺。「全景」可返回。按
           Esc 退出影院视图。
         </p>
         <p>
-          起始海冰比例为
-          68%，便于同时观察三种动物。「同步观测」读取日历所选日期的哈德逊湾海冰范围，除以记录中的冬季峰值。同步后可选择年月日，日期口径与少冰日历一致，去除
+          三维场景首次打开时同步观测。海冰比例取自所选日期的哈德逊湾海冰范围，除以记录中的冬季峰值。同步后可选择年月日，日期口径与少冰日历一致，去除
           2 月 29
-          日。手动拖动或播放会退出同步，不改写观测值。缺测日不推算。这里的比例和前一节的九月北极海冰总量是两种不同指标。
+          日。手动拖动或播放会退出同步，不改写观测值。缺测日不推算。从「哈德逊湾」带入冰况时，自动同步所选年份的 7 月 6 日。
         </p>
         <p>
           三维模型、运动路线和地形是生态示意。场景在 15%、36%、56% 和 80%
           附近切换动作，分界只用于演示。冰块的形状、位置、分裂速度和动物活动都不是卫星实测或行为预测。生境说明的来源见「动物图鉴」。
         </p>
-        <h4>03　跨年分析</h4>
-        <p>
-          用有完整逐日记录的 45
-          年计算皮尔逊相关系数。“看关联”比较全北极九月海冰范围与全湾全年少冰日数，“看趋势”比较年份和全年少冰日数。
-        </p>
-        <h4>04　哈德逊湾少冰日</h4>
-        <p>
-          每天的全湾海冰范围除以记录中的冬季最大值（约 123.16
-          万平方千米）。严格低于选定比例记为一天。比较缺测后首个完整十年和最近完整十年。
-        </p>
-        <h4>05　动物图鉴</h4>
+        <h4>04　动物图鉴</h4>
         <p>
           动物场景以哈德逊湾海冰范围占历史冬季峰值的比例为索引。拖动海冰滑块进入假设模式，可手动恢复当天数据。选择另一天或另一年也会回到观测模式。缺测时不推算冰况。
         </p>
@@ -1213,6 +1274,17 @@
             >阿拉斯加渔猎局的白鲸资料</a
           >。
         </p>
+        <h4>05　哈德逊湾少冰日</h4>
+        <p>
+          每天的全湾海冰范围除以记录中的冬季最大值（约 123.16
+          万平方千米）。严格低于选定比例记为一天。比较缺测后首个完整十年（1989 至 1998 年）与最近完整十年（2016 至 2025 年）。逐月增量等于后一期月均少冰日数减去前一期对应月份的均值，不能直接推断退冰或结冰日期。
+        </p>
+        <h4>06　年份分析</h4>
+        <p>
+          用有完整逐日记录的 45
+          年计算皮尔逊相关系数。“看关联”比较全北极九月海冰范围与全湾全年少冰日数，“看趋势”比较年份和全年少冰日数。
+        </p>
+        <h4>07　北极熊种群调查</h4>
         <p>
           北极熊调查仅覆盖列出的年份。南部 2011–12
           年调查按结束年定位。调查汇集自
@@ -1225,7 +1297,7 @@
             >IUCN 北极熊专家组</a
           >。保留调查年份和区间，调查之间不插值。
         </p>
-        <h4>06　升温实验</h4>
+        <h4>08　升温实验</h4>
         <p>
           基于
           <a href="https://www.nature.com/articles/s43247-024-01430-7"

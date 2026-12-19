@@ -137,6 +137,8 @@ async function viewport(p, width, height, name) {
   for (const id of [
     "#globe",
     "#history",
+    "#bayCurve",
+    "#seasonBars",
     "#heat",
     "#season",
     "#bearChart",
@@ -382,7 +384,7 @@ async function iceFrequency(p, touch = false) {
 }
 
 async function linkedYear(p, year) {
-  for (const id of ["#selectedYear", "#bearYear"])
+  for (const id of ["#selectedYear", "#bearYear", "#bayYear"])
     assert.equal(
       Number(await p.locator(id).inputValue()),
       year,
@@ -453,7 +455,8 @@ async function timeline(p) {
   await ref.selectOption(String(first));
   await p.locator("#compare").click();
   await p.locator("#sameYear").click();
-  await p.waitForFunction(() => location.hash === "#calendar");
+  await p.waitForFunction(() => location.hash === "#bay");
+  await expectNumbers(p, "#bayYearCount", minimum, low(minimum, 30));
   await expectNumbers(p, "#season", low(minimum, 30));
   await p.locator("#history").click();
   const selected = Number(await year.inputValue());
@@ -1064,6 +1067,8 @@ async function polarWorld(p, touch) {
     assert.equal(await state("source"), "manual");
   };
   await polarReady(p);
+  assert.equal(await state("source"), "observed");
+  await expectNumbers(p, "#polarValue", +data.daily[last][186].toFixed(1));
   assert.equal(await slider.getAttribute("min"), "0");
   assert.equal(await slider.getAttribute("max"), "100");
   await linkedYear(p, last);
@@ -1196,8 +1201,89 @@ async function polarWorld(p, touch) {
 }
 
 // Check the real anchors, including the fixed header and active section state.
+async function storyFlow(browser) {
+  // Enter via the region before the 3D scene has initialized, then revisit it.
+  const p = await open(browser);
+  await p.locator("#sameYear").click();
+  await p.waitForFunction(() => location.hash === "#bay");
+  await p.locator("#bayYear").fill("1987");
+  await linkedYear(p, 1987);
+  assert.match(await read(p, "#bayYearCount"), /缺测/);
+  await p.locator("#bayYear").press("ArrowRight");
+  await linkedYear(p, 1988);
+  for (const year of [first, last]) {
+    await p.locator('nav a[href="#bay"]').click();
+    await p.locator('[data-july="' + year + '"]').click();
+    await linkedYear(p, year);
+    const percentage = +data.daily[year][186].toFixed(1);
+    await expectNumbers(p, "#bayPct", percentage);
+    if (year === last) {
+      await p.locator("#polar").scrollIntoViewIfNeeded();
+      await expectNumbers(p, "#polarValue", percentage);
+      await p.locator("#floes").fill("53");
+    }
+    await p.locator("#bayEnter").click();
+    await polarReady(p);
+    await p.waitForFunction(() => location.hash === "#polar");
+    assert.equal(await p.locator("#polar").getAttribute("data-source"), "observed");
+    await expectNumbers(p, "#polarValue", percentage);
+    assert.equal(await p.locator("#ecoYear").inputValue(), String(year));
+    assert.equal(await p.locator("#ecoMonth").inputValue(), "6");
+    assert.equal(await p.locator("#ecoDay").inputValue(), "6");
+    await p.locator("#floes").fill("68");
+    assert.equal(await p.locator("#polar").getAttribute("data-source"), "manual");
+  }
+  await p.locator('#pod [data-who="beluga"]').click();
+  await p.locator("#guideLink").click();
+  await p.waitForFunction(() => location.hash === "#bear");
+  assert.equal(await p.locator("#pairAnimal").inputValue(), "beluga");
+  assert.equal(await p.locator("#habitat").getAttribute("data-mode"), "observed");
+  await p.locator('#bear .storyNext').click();
+  await p.waitForFunction(() => location.hash === "#calendar");
+  await p.locator("#seasonal").scrollIntoViewIfNeeded();
+  for (const q of [20, 40, 30]) {
+    await p.locator(option("#seasonCuts", q)).click();
+    for (const id of ["#cuts", "#analysisCuts", "#bearCuts"])
+      assert.equal(await p.locator(option(id, q)).getAttribute("aria-pressed"), "true");
+    const total = decade(2016, q) - decade(1989, q);
+    const byMonth = (m, start) => {
+      const lo = (Date.UTC(2001, m - 1, 1) - Date.UTC(2001, 0, 1)) / 86400000;
+      const hi = lo + new Date(Date.UTC(2001, m, 0)).getUTCDate();
+      return data.years.filter(y => y >= start && y < start + 10)
+        .reduce((n, y) => n + data.daily[y].slice(lo, hi).filter(v => v < q).length, 0) / 10;
+    };
+    let edges = 0;
+    for (let m = 6; m <= 12; m++) {
+      const a = byMonth(m, 1989), b = byMonth(m, 2016);
+      if (m === 7 || m === 11) edges += b - a;
+      const bar = '#seasonBars [data-month="' + m + '"]';
+      await p.locator(bar).click();
+      await expectNumbers(p, "#seasonDetail", a, b);
+      assert.equal(+(await read(p, bar + " b")), +(b - a).toFixed(1));
+    }
+    await expectNumbers(p, "#seasonRate", +(100 * edges / total).toFixed(1));
+    await expectNumbers(p, "#seasonGain", +edges.toFixed(1), +total.toFixed(1));
+  }
+  await snapshot(p, "seasonal");
+  for (const [from, to] of [["calendar","analysis"], ["analysis","survey"], ["survey","future"]]) {
+    await p.locator("#" + from + " .storyNext").click();
+    await p.waitForFunction(id => location.hash === "#" + id, to);
+  }
+  await p.close();
+  console.log("Regional selection, observed 3D entry, monthly contributions and chapter links passed.");
+}
+
 async function anchors(p, touch) {
-  for (const id of ["polar", "analysis", "calendar", "bear", "future", "ice"]) {
+  const order = ["ice", "bay", "polar", "bear", "calendar", "analysis", "survey", "future"];
+  assert.deepEqual(
+    await p.locator("main > section").evaluateAll(nodes => nodes.map(n => n.id)),
+    order,
+  );
+  assert.deepEqual(
+    await p.locator("header nav a").evaluateAll(nodes => nodes.map(n => n.hash.slice(1))),
+    order,
+  );
+  for (const id of [...order.slice(1), "ice"]) {
     const link = p.locator('nav a[href="#' + id + '"]');
     if (touch) await link.tap();
     else await link.click();
@@ -1236,7 +1322,8 @@ async function mobile(browser) {
   await p.locator(option("#snap", minimum)).tap();
   await linkedYear(p, minimum);
   await p.locator("#sameYear").tap();
-  await p.waitForFunction(() => location.hash === "#calendar");
+  await p.waitForFunction(() => location.hash === "#bay");
+  await expectNumbers(p, "#bayYearCount", minimum, low(minimum, 30));
   await p.locator(option("#cuts", 40)).tap();
   await expectNumbers(p, "#season", low(minimum, 40));
   await p.locator(option("#cuts", 30)).tap();
@@ -1293,6 +1380,7 @@ async function mobile(browser) {
     await expandedView(p);
     await p.close();
     await mobile(browser);
+    await storyFlow(browser);
     assert.deepEqual(errors, []);
     console.log("All checks passed.");
   } catch (e) {

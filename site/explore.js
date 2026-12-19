@@ -248,7 +248,7 @@
     $("scatterAxis").textContent = time ? "年份" : "北极九月海冰范围（万 km²）";
     document.querySelector(".analysisQuestion").textContent = time
       ? "沿时间看哈德逊湾的少冰日数变化。点选某一年，其他视图会跟着更新。"
-      : "每个点代表一年。横轴看全北极的九月海冰范围，纵轴看哈德逊湾全年的少冰日数。";
+      : "每个点代表一年。试试对比 2012 年和 2025 年，观察全北极九月海冰范围与哈德逊湾全年少冰日数的变化方向。";
     let s = "";
     for (let day = 60; day <= 180; day += 30)
       s +=
