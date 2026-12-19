@@ -289,44 +289,25 @@ nav a:hover,
   opacity: 0.65;
 }
 h1 {
-  font-size: clamp(64px, min(6.1vw, 10svh), 106px);
+  font-size: clamp(60px, min(5.8vw, 9.6svh), 100px);
   line-height: 1.15;
-  letter-spacing: -0.055em;
-  font-weight: 820;
+  letter-spacing: -0.035em;
+  font-weight: 730;
   margin: 16px 0 12px -0.045em;
-  color: #0d417d;
-}
-.ice-type {
-  position: relative;
-  display: inline-block;
-  vertical-align: top;
-  width: min(5.46em, 100%);
   white-space: nowrap;
-  color: transparent;
 }
-/* The 546-unit lettering sits on the text baseline. Allow room for drifting ice. */
-.ice-type::before {
-  content: "";
-  position: absolute;
-  width: 116.48%;
-  height: 1.5em;
-  left: -12.45%;
-  top: -0.175em;
-  background: url(ice-title.svg) center / contain no-repeat;
-  pointer-events: none;
+h1 span {
+  color: var(--blue);
 }
-/* External SVGs do not reliably inherit the page's motion preference. */
-@media (prefers-reduced-motion: no-preference) {
-  .ice-type::before {
-    background-image: url(ice-title.svg#fragments);
-  }
-}
-@media print, (forced-colors: active) {
-  .ice-type {
-    color: inherit;
-  }
-  .ice-type::before {
-    display: none;
+/* Let the ice recede gently towards the sky. Keep a solid fallback in print. */
+@media screen and (forced-colors: none) {
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    h1 span {
+      background: linear-gradient(55deg, #005ac7 12%, var(--blue) 51%, #429ac8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
   }
 }
 .dek {
@@ -1402,7 +1383,7 @@ dialog > .row {
   }
   h1 {
     margin: 14px 0 10px;
-    font-size: clamp(60px, min(6.1vw, 9.4svh), 74px);
+    font-size: clamp(58px, min(5.8vw, 9.2svh), 72px);
   }
   .readings {
     margin-top: 3.4svh;
@@ -1539,7 +1520,7 @@ dialog > .row {
     --gutter: 20px;
   }
   h1 {
-    font-size: 6.55vw;
+    font-size: 6.25vw;
   }
   .kicker {
     font-size: 11px;
