@@ -72,6 +72,19 @@
       bars[i].classList.toggle("current", i + 1 === m);
     });
     for (const b of compareMonths) b.setAttribute("aria-pressed", +b.dataset.month === m);
+    // Show the actual day the 3D view will use, separate from the monthly map.
+    const target = cal[m - 1] + 5;
+    const values = daily[years[ix]];
+    let day = target;
+    if (values[day] == null) {
+      day = values.findIndex((value, i) => i > target && value != null);
+      if (day < 0) day = values.findLastIndex(value => value != null);
+    }
+    const startMonth = cal.findIndex(t => t > day);
+    const date = startMonth + " 月 " + (day - cal[startMonth - 1] + 1) + " 日";
+    $("baySceneDate").textContent = (day === target ? "从 " : "当日缺测，改从 ") +
+      years[ix] + " 年 " + date + " 的观测开始";
+    $("bayEnter").dataset.day = day;
     Globe.setBayMonth(ix, m);
   }
   function pauseMonths(keep = false) {
@@ -175,7 +188,8 @@
   slider.oninput = () => selectJuly(+slider.value);
   $("wildJump").addEventListener("click", syncScene);
   $("bayEnter").addEventListener("click", () => {
-    chooseDay(years[ix], julySixth);
+    pauseMonths();
+    chooseDay(years[ix], +$("bayEnter").dataset.day);
     syncScene();
   });
   $("bayLocate").onclick = () => {

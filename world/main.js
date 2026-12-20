@@ -87,12 +87,29 @@ const indicators = [...tabs, ...pins].map((button) => {
   }
   return { button, species, icon, text };
 });
+// This extra scenario assumes both stable floes and an open lead. It is
+// an illustration, not a threshold inferred from the daily extent record.
+const openLead = ["穿行冰道", "favorable", "换气方便", "示意场景中水道相连，白鲸可以沿途上浮换气。"];
+const balanced = () => {
+  const tenths = Math.round(s.ice * 1000); // Same precision as the slider.
+  return tenths >= 600 && tenths <= 750;
+};
+const activity = (id, band) =>
+  id === "beluga" && balanced() ? openLead : content[id][band];
 let shownLevel = -1;
 function showEffects(band) {
-  if (shownLevel === band) return;
-  shownLevel = band;
+  const success = balanced();
+  const key = success ? 5 : band;
+  if (shownLevel === key) return;
+  shownLevel = key;
+  const challenge = by("iceChallenge");
+  challenge.dataset.solved = String(success);
+  challenge.querySelector("b").textContent = success ? "三种活动条件均满足" : "情景挑战";
+  challenge.querySelector("span").textContent = success
+    ? "示意中浮冰稳固，水道相连"
+    : "拖动滑块，试着点亮三个绿勾";
   for (const { button, species, icon, text } of indicators) {
-    const [, effect, impact, cause] = content[species][band];
+    const [, effect, impact, cause] = activity(species, band);
     button.dataset.effect = effect;
     icon.textContent = signs[effect];
     text.data = impact;
@@ -121,7 +138,7 @@ function toast(msg, ms = 2300) {
 function updateUI() {
   const id = s.selected,
     band = level(),
-    [name, , impact, desc] = content[id][band];
+    [name, , impact, desc] = activity(id, band);
   showEffects(band);
   const actor = sim?.actors.props[id];
   const guided = !!actor?.goal;
@@ -180,15 +197,15 @@ function updateUI() {
     ? "轻点冰面或海面指定位置"
     : s.follow
       ? "跟随" + names[id] + " · 拖动环绕 · 全景返回"
-      : "拖动海冰滑块看影响 · 轻点动物跟随";
+      : seasonHint();
   const { date, amount } = obs();
   by("ecoDate").textContent =
     date + " · " + (amount == null ? "缺测" : amount.toFixed(1) + "%");
   by("polarObserve").title = observing
     ? "退出同步"
     : "读取少冰日历当前日期的海冰比例";
-  by("polarDates").hidden = !observing;
-  if (observing) datePanel();
+  by("polarDates").hidden = false;
+  datePanel();
   by("polarSource").textContent = observing
     ? "哈德逊湾观测 · 占冬季峰值"
     : "手动试验 · 海冰范围占冬季峰值";
@@ -212,6 +229,7 @@ function pause(v) {
     paused ? "继续场景" : "暂停场景",
   );
   if (paused && melting) melt(false);
+  if (paused) pauseYear();
   dirty = true;
 }
 function melt(v) {
@@ -224,6 +242,7 @@ function melt(v) {
   }
 }
 function setIce(value, fromRecord = false) {
+  if (!fromRecord) yearState("idle");
   observing = fromRecord;
   s.pointing = false;
   s.ice = clamp(value / 100);
@@ -231,11 +250,78 @@ function setIce(value, fromRecord = false) {
   updateUI();
 }
 const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const stops = [...by("seasonStops").querySelectorAll("button")];
+const dayOfYear = (month, date) =>
+  days.slice(0, month).reduce((a, b) => a + b, 0) + date - 1;
+const stopDays = stops.map(b => dayOfYear(+b.dataset.stop - 1, 6));
+let calendarMode = "idle", advancing = false, nextDayAt = 0;
+function seasonHint() {
+  if (!observing) return "手动试验 · 轻点动物跟随";
+  const stop = stopDays.indexOf(+by("bearDay").value);
+  if (stop < 0) return "播放全年看冰况变化 · 轻点动物跟随";
+  const month = +stops[stop].dataset.stop;
+  const values = window.POLAR.daily[by("bearYear").value];
+  const prior = values[dayOfYear(month - 2, 6)];
+  if (prior == null) return "上月同日缺测 · 轻点动物跟随";
+  const diff = values[stopDays[stop]] - prior;
+  const label = (month - 1) + " 月 6 日";
+  if (Math.abs(diff) < 0.05) return "海冰占比与 " + label + " 持平";
+  return "比 " + label + (diff > 0 ? " 多 " : " 少 ") + Math.abs(diff).toFixed(1) + " 个百分点";
+}
+function yearState(mode) {
+  if (calendarMode === mode) return;
+  calendarMode = mode;
+  const playing = mode === "playing";
+  const label = { idle: "播放全年", playing: "暂停全年", paused: "继续播放", done: "重播全年" }[mode];
+  pressed("playYear", playing);
+  symbol("playYear", playing ? "pause" : "play", label);
+  by("playYear").querySelector("span").textContent = label;
+}
+function pauseYear() {
+  if (calendarMode === "playing") yearState("paused");
+}
+function advanceYear(now, start) {
+  const year = +by("bearYear").value;
+  const series = window.POLAR.daily[year];
+  let day = start;
+  while (day < series.length && series[day] == null) day++;
+  if (day > start) toast(year + " 年有 " + (day - start) + " 天缺测，已跳过");
+  if (day >= series.length) {
+    yearState("done");
+    return;
+  }
+  advancing = true;
+  try {
+    window.chooseDay(year, day);
+  } finally {
+    advancing = false;
+  }
+  if (day === series.length - 1) yearState("done");
+  // The four classroom examples dwell long enough to read the animals' cues.
+  nextDayAt = now + (stopDays.includes(day) ? 1650 : 48);
+}
+function toggleYear() {
+  if (calendarMode === "playing") return pauseYear();
+  const resume = calendarMode === "paused";
+  melt(false);
+  pause(false);
+  toast("");
+  observing = true;
+  yearState("playing");
+  advanceYear(performance.now(), resume ? +by("bearDay").value + 1 : 0);
+}
 function datePanel() {
   const y = +by("bearYear").value,
     d = +by("bearDay").value;
   const date = new Date(Date.UTC(2001, 0, d + 1)),
     month = date.getUTCMonth();
+  stops.forEach((button, i) => {
+    const missing = window.POLAR.daily[y][stopDays[i]] == null;
+    button.disabled = missing;
+    button.title = y + " 年 " + button.dataset.stop + " 月 6 日" + (missing ? "缺测" : "");
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-pressed", observing && d === stopDays[i]);
+  });
   by("ecoYear").value = y;
   by("ecoMonth").value = month;
   if (by("ecoDay").options.length !== days[month]) {
@@ -256,7 +342,8 @@ function pickDate(step = 0) {
   );
   const month = changed.getUTCMonth(),
     d = Math.min(+by("ecoDay").value, days[month]);
-  const index = days.slice(0, month).reduce((a, b) => a + b, 0) + d - 1;
+  const index = dayOfYear(month, d);
+  yearState("idle");
   const yr = changed.getUTCFullYear();
   if (window.POLAR.daily[yr]?.[index] == null) {
     toast("当天缺测，请另选日期");
@@ -266,6 +353,7 @@ function pickDate(step = 0) {
   window.chooseDay(yr, index);
 }
 function observed() {
+  if (!advancing) yearState("idle");
   const { amount } = obs();
   if (amount == null) {
     observing = false;
@@ -273,7 +361,7 @@ function observed() {
     updateUI();
     return;
   }
-  melt(false);
+  if (melting) melt(false);
   setIce(amount, true);
 }
 function aim(on) {
@@ -355,10 +443,20 @@ function bind() {
   for (const year of window.POLAR.years)
     by("ecoYear").add(new Option(year + "年", year));
   days.forEach((_, i) => by("ecoMonth").add(new Option(i + 1 + "月", i)));
+  by("playYear").onclick = toggleYear;
+  stops.forEach((button, i) => {
+    button.onclick = () => {
+      observing = true;
+      toast("");
+      window.chooseDay(+by("bearYear").value, stopDays[i]);
+    };
+  });
   by("lastMonth").onclick = () => pickDate(-1);
   by("nextMonth").onclick = () => pickDate(1);
-  for (const id of ["ecoYear", "ecoMonth", "ecoDay"])
+  for (const id of ["ecoYear", "ecoMonth", "ecoDay"]) {
+    by(id).onpointerdown = pauseYear;
     by(id).onchange = () => pickDate();
+  }
   for (const b of tabs) b.onclick = () => select(b.dataset.who);
   for (const b of pins)
     b.onclick = () => {
@@ -381,12 +479,14 @@ function bind() {
   by("perform").onclick = perform;
   by("overview").onclick = overview;
   by("polarObserve").onclick = () => {
+    yearState("idle");
     if (observing) {
       observing = false;
       updateUI();
     } else observed();
   };
   by("lead").onclick = () => {
+    pauseYear();
     melt(false);
     if (s.submerged) s.submerged = false;
     aim(!s.pointing);
@@ -517,6 +617,8 @@ function tick(now) {
   if (!paused || coast > 0 || dirty) {
     if (!paused) {
       t += dt;
+      if (calendarMode === "playing" && now >= nextDayAt)
+        advanceYear(now, +by("bearDay").value + 1);
       if (melting) {
         setIce(Math.max(0, s.ice * 100 - dt * 6.25));
         if (s.ice <= 0) melt(false);
@@ -592,7 +694,10 @@ function launch() {
   window.addEventListener("atlas-scene", () =>
     observing ? observed() : updateUI(),
   );
-  document.addEventListener("visibilitychange", resume);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseYear();
+    else resume();
+  });
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     active = false;
@@ -619,7 +724,10 @@ new IntersectionObserver(
     if (active) {
       launch();
       resume();
-    } else if (melting) melt(false);
+    } else {
+      pauseYear();
+      if (melting) melt(false);
+    }
   },
   { rootMargin: "0px", threshold: 0.01 },
 ).observe(el);

@@ -1076,6 +1076,9 @@ async function polarLayout(p, name) {
   const { width } = p.viewportSize();
   for (const id of [
     "#polarView",
+    "#playYear",
+    "#seasonStops",
+    "#iceChallenge",
     "#floes",
     "#pod [data-who=bear]",
     "#pod [data-who=seal]",
@@ -1144,6 +1147,32 @@ async function polarWorld(p, touch) {
   await pauseAs(false);
   await pauseAs(true);
   await pauseAs(false);
+
+  for (const amount of [59.9, 60, 68, 75, 75.1]) {
+    await iceAt(amount);
+    const solved = amount >= 60 && amount <= 75;
+    assert.equal(await p.locator("#iceChallenge").getAttribute("data-solved"), String(solved));
+    for (const group of ["#pod", "#animalPins"]) {
+      assert.equal(await p.locator(group + ' [data-effect="favorable"]').count(), solved ? 3 : 2);
+    }
+    if (solved) assert.match(await read(p, "#iceChallenge"), /三种活动条件均满足/);
+  }
+  await toggle("#playYear");
+  await p.waitForFunction(() => +document.getElementById("bearDay").value > 0);
+  await toggle("#playYear");
+  const held = await p.locator("#bearDay").inputValue();
+  await p.waitForTimeout(220);
+  assert.equal(await p.locator("#bearDay").inputValue(), held);
+  await toggle("#playYear");
+  await p.waitForFunction(day => +document.getElementById("bearDay").value > +day, held);
+  await iceAt(68);
+  assert.equal(await p.locator("#playYear").getAttribute("aria-pressed"), "false");
+  for (const [month, index] of [[3, 64], [9, 248], [12, 339], [7, 186]]) {
+    await toggle('#seasonStops [data-stop="' + month + '"]');
+    assert.equal(await state("source"), "observed");
+    assert.equal(await p.locator("#bearDay").inputValue(), String(index));
+    await expectNumbers(p, "#polarValue", +data.daily[last][index].toFixed(1));
+  }
 
   const reports = new Set();
   for (const species of ["bear", "seal", "beluga"]) {
@@ -1309,11 +1338,21 @@ async function storyFlow(browser) {
   await p.locator("#sameYear").click();
   await p.waitForFunction(() => location.hash === "#bay");
   await baySeasons(p);
+  assert.match(await read(p, ".bayQuestion"), /一年四季，海冰的消长如何影响动物们的生活/);
+  await p.locator("#bayMonth").fill("3");
+  await p.locator("#bayEnter").click();
+  await polarReady(p);
+  assert.equal(await p.locator("#bearDay").inputValue(), "64");
+  await p.locator('nav a[href="#bay"]').click();
   await p.locator("#bayYear").fill("1987");
   await linkedYear(p, 1987);
   assert.match(await read(p, "#bayYearCount"), /缺测/);
+  await p.locator("#bayMonth").fill("12");
+  assert.match(await read(p, "#baySceneDate"), /缺测.*12 月 5 日/);
   await p.locator("#bayYear").press("ArrowRight");
   await linkedYear(p, 1988);
+  await p.locator("#bayMonth").fill("1");
+  assert.match(await read(p, "#baySceneDate"), /缺测.*1 月 14 日/);
   for (const year of [first, last]) {
     await p.locator('nav a[href="#bay"]').click();
     await p.locator('[data-july="' + year + '"]').click();

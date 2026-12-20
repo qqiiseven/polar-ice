@@ -1035,3 +1035,140 @@ body.polarCinema {
     line-height: 1.3;
   }
 }
+
+/* The calendar replays observations. The round control on the slider melts ice by hand. */
+#polarDates #playYear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 13px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #087df0, #0058c5);
+  box-shadow: 0 3px 9px #0b59bb25;
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#polarDates #playYear:hover {
+  background: #004dab;
+}
+#playYear .icon {
+  width: 12px;
+  height: 12px;
+}
+#polar[data-source="manual"] #polarDates > :not(#playYear) {
+  display: none;
+}
+#polar[data-source="manual"] #polarDates {
+  padding: 3px;
+}
+.polarSeasonRow,
+#iceChallenge,
+#seasonStops {
+  display: flex;
+  align-items: center;
+}
+.polarSeasonRow {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 6px;
+  font-size: 13px;
+}
+#iceChallenge {
+  gap: 10px;
+  color: #234f75;
+}
+#iceChallenge b {
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #075dba;
+  background: #f4fbffd9;
+  white-space: nowrap;
+}
+#iceChallenge[data-solved="true"] b {
+  background: #e0fcf2;
+  color: #006854;
+}
+#iceChallenge[data-solved="true"] b::before {
+  content: "✓ ";
+}
+#seasonStops {
+  gap: 4px;
+}
+#seasonStops button {
+  min-width: 53px;
+  padding: 5px 9px;
+  color: #0859a0;
+  border-radius: 18px;
+  background: #f4fbffbd;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#seasonStops button:disabled {
+  opacity: .52;
+  cursor: default;
+}
+#seasonStops button:enabled:hover,
+#seasonStops button[aria-pressed="true"] {
+  color: white;
+  background: #0965ce;
+}
+@media (max-width: 759px), (max-height: 630px) and (orientation: landscape) {
+  .polarSeasonRow {
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 11px;
+  }
+  #iceChallenge {
+    gap: 0;
+    display: block;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  #iceChallenge b {
+    padding: 0;
+    font-size: 11px;
+    background: none;
+  }
+  #iceChallenge[data-solved="true"] b {
+    background: none;
+  }
+  #iceChallenge span {
+    display: block;
+    font-size: 11px;
+  }
+  #seasonStops {
+    gap: 3px;
+  }
+  #seasonStops button {
+    min-width: 33px;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+  #polarDates #playYear {
+    padding: 0 9px;
+    font-size: 12px;
+    height: 28px;
+    gap: 4px;
+  }
+}
+@media (max-width: 375px) {
+  #polarDates button:not(#playYear) {
+    width: 21px;
+  }
+  #polarDates select {
+    font-size: 12px;
+  }
+  .polarNote {
+    gap: 4px;
+  }
+  #seasonStops button {
+    min-width: 29px;
+    padding: 6px 3px;
+  }
+}

@@ -418,6 +418,28 @@ header nav a {
   padding-top: 15px;
   flex-wrap: wrap;
 }
+.bayAnnual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 12px;
+  margin-top: 9px;
+}
+.bayQuestion {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+}
+.bayQuestion p {
+  font-size: clamp(15px, 1.16vw, 18px);
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.52;
+}
+#baySceneDate {
+  font-size: 12px;
+  color: #416786;
+}
 .bayFocus #bayFinding {
   margin-top: 15px;
   font-size: 15px;
@@ -589,7 +611,9 @@ header nav a {
   #bayTicks button {
     font-size: 12px;
   }
-  .bayAnnual {
+  .bayAnnual,
+  .bayQuestion {
+    justify-content: center;
     text-align: center;
   }
 }
@@ -665,8 +689,8 @@ header nav a {
   }
   .bayPrompt {
     margin-top: 14px;
-    padding-top: 8px;
-    gap: 5px;
+    padding-top: 11px;
+    gap: 10px;
   }
   #bayEnter {
     font-size: 14px;
