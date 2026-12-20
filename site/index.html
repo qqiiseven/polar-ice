@@ -14,10 +14,10 @@
     <meta name="theme-color" content="#e3f4ff" />
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
-    <link rel="stylesheet" href="style.css?v=12" />
+    <link rel="stylesheet" href="style.css?v=14" />
     <script defer fetchpriority="high" src="polar.js?v=7"></script>
     <script defer src="globe.js?v=9"></script>
-    <script defer src="app.js?v=12"></script>
+    <script defer src="app.js?v=13"></script>
     <link rel="stylesheet" href="explore.css?v=8" />
     <link rel="stylesheet" href="wildlife.css?v=7" />
     <script defer src="explore.js?v=9"></script>
@@ -994,25 +994,24 @@
           <div class="story">
             <div>
               <div class="kicker">05 <b></b> SEA ICE CALENDAR</div>
-              <h2>一年里，<br />有多少个<span>少冰日</span>？</h2>
+              <h2>一年里，有多少个<span>少冰日</span>？</h2>
               <p>
-                全湾海冰范围低于冬季峰值的指定比例，就记为一个少冰日。这样的日子越多，北极熊能在冰上捕猎的时间就可能越短。
+                哈德逊湾的海冰范围低于冬季峰值的指定比例，就记为一个少冰日。少冰日越多，北极熊能在冰上捕猎的时间就可能越短。
               </p>
-            </div>
-            <div class="annual">
-              <div class="eyeline">哈德逊湾 · 年均少冰日变化</div>
-              <div id="days"></div>
-              <div class="compare-caption">
-                <span>1989 – 1998</span><span>2016 – 2025</span>
-              </div>
             </div>
           </div>
           <div class="chartbox">
-            <div class="row">
-              <h3>逐日海冰日历</h3>
+            <div class="calendarSummary">
+              <div class="annual">
+                <div class="eyeline">年均少冰日增量</div>
+                <div id="days" aria-live="polite" aria-atomic="true"></div>
+                <div class="compare-caption">
+                  <span>1989 – 1998</span><span>2016 – 2025</span>
+                </div>
+              </div>
               <div class="row choose">
-                <span>少冰阈值</span>
-                <div id="cuts" class="segments"></div>
+                <span id="cutsLabel">少冰阈值</span>
+                <div id="cuts" class="segments" role="group" aria-labelledby="cutsLabel" aria-controls="days season threshold"></div>
                 <button data-info title="了解阈值" aria-label="阈值说明">
                   <svg aria-hidden="true" class="icon i-info">
                     <use href="#i-info" />
@@ -1020,14 +1019,8 @@
                 </button>
               </div>
             </div>
-            <div class="row subhead">
-              <span>每行一年，每列一天。点击或拖动定位日期。</span>
-              <div class="key">
-                <span>少冰</span><i class="scale"></i><span>多冰</span
-                ><b></b>缺测
-              </div>
-            </div>
-            <div id="heat" class="plot"></div>
+            <div id="season" class="plot"></div>
+            <p class="note" id="threshold"></p>
             <div class="row yearline">
               <button id="earlier" aria-label="上一年">
                 <svg aria-hidden="true" class="icon i-prev">
@@ -1048,8 +1041,17 @@
                 value="2025"
               /><output id="probe"></output>
             </div>
-            <div id="season" class="plot"></div>
-            <p class="note" id="threshold"></p>
+            <div class="row subhead">
+              <div>
+                <h3>逐日海冰日历</h3>
+                <span>每行一年，每列一天。点击或拖动定位日期。</span>
+              </div>
+              <div class="key">
+                <span>少冰</span><i class="scale"></i><span>多冰</span
+                ><b></b>缺测
+              </div>
+            </div>
+            <div id="heat" class="plot"></div>
           </div>
           <div class="footnote">
             数据来自 NSIDC。统计时去除 2 月 29 日，1987、1988

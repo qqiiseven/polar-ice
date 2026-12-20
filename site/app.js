@@ -368,9 +368,9 @@ function heat() {
     b.toFixed(1) +
     " 天</span></div>";
   $("threshold").textContent =
-    "当日海冰范围低于全湾冬季峰值的 " +
+    "橙色虚线标出 " +
     cut +
-    "% 时，记为一个少冰日。橙色虚线标出当前阈值，浅蓝色阴影标出少冰日。";
+    "% 阈值。切换阈值时，浅蓝色标出的少冰日随之变化，蓝色观测曲线保持不变。";
   const colors = [
     [5, 77, 176],
     [20, 128, 226],
@@ -480,7 +480,7 @@ function season() {
   let s = txt(
     L,
     26,
-    n === null ? "有缺测，全年不计" : n + " 个少冰日",
+    hy + " 年 · " + (n === null ? "有缺测，全年不计" : n + " 个少冰日"),
     dark,
     F + 3,
     "start",
@@ -514,7 +514,8 @@ function season() {
     s += dot(x(dayIndex), y(a[dayIndex]), "#ff7645", 6.5);
   for (let i = 0; i < 12; i += small ? 2 : 1)
     s += txt(x(monthMid(i)), 233, i + 1 + "月", muted, F - 2, "middle");
-  show("season", 244, s, "所选年份每日海冰比例和少冰日阴影");
+  show("season", 244, s, hy + " 年每日海冰比例，阈值 " + cut + "%，" +
+    (n === null ? "全年有缺测" : n + " 个少冰日"));
 }
 group(
   "cuts",
