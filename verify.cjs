@@ -778,6 +778,16 @@ async function wildlife(p, touch) {
       await settle(p);
       assert.equal(await root.getAttribute("data-mode"), "manual");
       await expectNumbers(p, "#habitatValue", share);
+      const status = tab(species).locator(".iceEffect");
+      const pose = p.locator('#poseOptions [aria-pressed="true"] .iceEffect');
+      const expected = {
+        bear: ["limited", "limited", "good", "good"],
+        seal: ["limited", "limited", "good", "good"],
+        beluga: ["good", "good", "mixed", "limited"],
+      }[species][shares.indexOf(share)];
+      assert.equal(await status.getAttribute("data-tone"), expected);
+      assert.equal(await pose.getAttribute("data-tone"), expected);
+      assert.equal(await status.textContent(), await pose.textContent());
       states.add((await p.locator("#animalState").innerText()).trim());
       impacts.add((await p.locator("#animalImpact").innerText()).trim());
       const name = (touch ? "phone-" : "desktop-") + species + "-" + share;
@@ -845,6 +855,31 @@ async function wildlife(p, touch) {
   );
 }
 
+async function impactStory(p, touch) {
+  const act = touch ? "tap" : "click";
+  await expectNumbers(p, "#sceneAnswer", 49.1);
+  for (const [animal, effect] of [
+    ["seal", /休息/], ["beluga", /换气/], ["bear", /捕猎/],
+  ]) {
+    await p.locator("#pairAnimal").selectOption(animal);
+    assert.match(await read(p, "#pairFinding"), effect);
+  }
+  await expectNumbers(p, "#windowTitle", 47);
+  await expectNumbers(p, "#windowLinks", 17, 30);
+  await p.locator("#paradox")[act]();
+  await expectNumbers(p, "#yearFinding", 2025, 20);
+  await expectNumbers(p, "#windowLinks", 5, 15);
+  await p.locator("#windowLinks button").last()[act]();
+  const day = Number(await p.locator("#bearDay").inputValue());
+  assert(day >= 243 && day < 365);
+  assert.notEqual(data.daily[2012][day] < 30, data.daily[2025][day] < 30);
+  await p.locator("#pairExample")[act]();
+  assert.equal(await p.locator("#bearDay").inputValue(), "186");
+  await linkedYear(p, last);
+  await linkedReference(p, first);
+  console.log("Animal impacts, same-date reading and seasonal comparison passed.");
+}
+
 async function habitat(p, touch = false) {
   const day = p.locator("#bearDay"),
     current = p.locator("#bearYear"),
@@ -875,6 +910,7 @@ async function habitat(p, touch = false) {
   await linkedReference(p, first);
   await states("shore", "break");
   await wildlife(p, touch);
+  await impactStory(p, touch);
   assert.match(await read(p, "#bearSurvey"), /没有该年记录/);
   await p
     .locator(".bearDesk")
@@ -891,6 +927,8 @@ async function habitat(p, touch = false) {
   await day.fill("356");
   await states("missing", "snow");
   await observedHabitat(p, 1987, 356);
+  assert(await p.locator("#iceWindow").isHidden());
+  assert.equal(await p.locator("#currentBear .pairImpact").getAttribute("data-tone"), "missing");
   await linkedYear(p, 1987);
   await expectNoCount(p);
   await current.selectOption(String(last));
@@ -1111,6 +1149,17 @@ async function polarWorld(p, touch) {
     const states = [];
     for (const amount of [0, 42, 68, 100]) {
       await iceAt(amount);
+      if (amount === 0 || amount === 100) {
+        const helps = (species === "beluga") === (amount === 0);
+        for (const button of [
+          '#pod [data-who="' + species + '"]',
+          '#animalPins [data-pin="' + species + '"]',
+        ]) {
+          assert.equal(await p.locator(button).getAttribute("data-effect"),
+            helps ? "favorable" : "limited");
+          assert.match(await read(p, button + " .iceOutcome"), /捕猎|休息|换气/);
+        }
+      }
       states.push((await p.locator("#zoneState").innerText()).trim());
     }
     assert(

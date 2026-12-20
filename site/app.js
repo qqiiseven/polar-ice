@@ -341,6 +341,9 @@ $("sameYear").onclick = () => {
 };
 new ResizeObserver(historyPlot).observe($("history"));
 
+// Both illustrated comparisons use the same bins, not biological thresholds.
+const iceLevel = (v) =>
+  v == null ? -1 : v < cut ? 0 : v < 55 ? 1 : v < 80 ? 2 : 3;
 function count(y) {
   let d = daily[y];
   return d.includes(null) ? null : d.filter((x) => x < cut).length;

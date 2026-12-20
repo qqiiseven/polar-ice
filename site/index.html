@@ -17,19 +17,19 @@
     <link rel="stylesheet" href="style.css?v=12" />
     <script defer fetchpriority="high" src="polar.js?v=6"></script>
     <script defer src="globe.js?v=8"></script>
-    <script defer src="app.js?v=10"></script>
-    <link rel="stylesheet" href="explore.css?v=7" />
-    <link rel="stylesheet" href="wildlife.css?v=6" />
-    <script defer src="explore.js?v=8"></script>
-    <script defer src="wildlife.js?v=8"></script>
-    <link rel="stylesheet" href="polar.css?v=7" />
+    <script defer src="app.js?v=11"></script>
+    <link rel="stylesheet" href="explore.css?v=8" />
+    <link rel="stylesheet" href="wildlife.css?v=7" />
+    <script defer src="explore.js?v=9"></script>
+    <script defer src="wildlife.js?v=9"></script>
+    <link rel="stylesheet" href="polar.css?v=8" />
     <link rel="stylesheet" href="story.css?v=11" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
     <link rel="stylesheet" href="action.css?v=1" />
     <script defer src="story.js?v=9"></script>
-    <script defer src="seasonal.js?v=8"></script>
-    <script defer src="ecosystem.js?v=8"></script>
+    <script defer src="seasonal.js?v=9"></script>
+    <script defer src="ecosystem.js?v=9"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
@@ -512,7 +512,7 @@
             <div class="polarTitle">
               <div class="kicker">03 <b></b> HUDSON BAY &nbsp; / &nbsp; 3D</div>
               <h2>极地生态世界</h2>
-              <div id="polarHint">拖动旋转 · 缩放观察 · 轻点动物跟随</div>
+              <div id="polarHint">拖动海冰滑块，看谁更难觅食、休息或换气</div>
             </div>
             <div class="polarTools">
               <button
@@ -705,7 +705,7 @@
         <div id="habitat" class="wrap" data-animal="bear" data-mode="observed">
           <div class="kicker">04 <b></b> WILDLIFE</div>
           <div class="wildHead">
-            <h2>三种动物，<span>怎样使用海冰？</span></h2>
+            <h2>海冰越多，<span>动物就越好吗？</span></h2>
             <div
               id="animalTabs"
               class="wildChoices"
@@ -723,7 +723,7 @@
               </button>
             </div>
           </div>
-          <p class="habitatLead">北极熊在冰上移动，环斑海豹在浮冰上休息，白鲸要穿过冰隙换气。图鉴用四幅插画展示每种动物可能的行为，和 3D 动作的分档不同。</p>
+          <p class="habitatLead">要看它们在做什么。北极熊借冰面捕猎，环斑海豹爬上浮冰休息，白鲸却得找到开阔水面或冰隙才能呼吸。</p>
           <div class="wildDesk">
             <div id="wildFrame" role="img">
               <div class="wildShot" id="activeShot"></div>
@@ -787,7 +787,7 @@
           </div>
           <div class="wildCaption">
             <span
-              >插画表现不同冰况下可能出现的行为，未追踪动物个体。<button
+              >标签说明图中活动是否方便，不能用来判断存活率。<button
                 data-info
               >
                 查看依据
@@ -806,20 +806,21 @@
           <div class="kicker">ON THE SAME DAY</div>
           <div class="row bearHead">
             <h2>
-              <select id="pairAnimal" aria-label="选择同日对照动物">
+              <span id="pairWhen"></span><select id="pairAnimal" aria-label="选择同日对照动物">
                 <option value="bear">北极熊</option>
                 <option value="seal">环斑海豹</option>
                 <option value="beluga">白鲸</option></select
-              >的<span>同一天</span>
+              ><span id="pairQuestion"></span>
             </h2>
             <div class="row choose">
               <span>少冰阈值</span>
               <div class="segments" id="bearCuts"></div>
             </div>
           </div>
-          <p>
-            拖动日期，比较不同年份的哈德逊湾。百分比表示当天海冰范围占历史冬季峰值的比例。
-          </p>
+          <div class="pairIntro">
+            <p>固定月日，避开冬夏差异。百分比表示当天全湾海冰范围占历史冬季峰值的比例。</p>
+            <button type="button" id="pairExample">对比 1979 和 2025 年的 7 月 6 日</button>
+          </div>
           <div class="bearDesk">
             <div class="scenePair">
               <div class="scene" id="referenceBear">
@@ -841,7 +842,7 @@
                   <div class="gauge"><i></i></div>
                   <div class="row miniRow">
                     <span class="stateContext"></span
-                    ><span class="dayTotal"></span>
+                    ><span class="pairImpact"></span>
                   </div>
                 </div>
               </div>
@@ -864,10 +865,14 @@
                   <div class="gauge"><i></i></div>
                   <div class="row miniRow">
                     <span class="stateContext"></span
-                    ><span class="dayTotal"></span>
+                    ><span class="pairImpact"></span>
                   </div>
                 </div>
               </div>
+            </div>
+            <div class="pairReading">
+              <strong id="sceneAnswer"></strong>
+              <p id="pairFinding"></p>
             </div>
             <div class="sceneControl">
               <div class="row seasonRow">
@@ -926,12 +931,12 @@
                   <span id="refKey"></span><span id="obsKey"></span
                   ><span id="cutKey"></span>
                 </div>
-                <div id="sceneAnswer"></div>
+                <span>拖动日期看两年同一天的冰况，点「逐年看这天」固定日期换年份。</span>
               </div>
             </div>
           </div>
           <div class="sceneCaption">
-            <span>两幅图都依据当日海冰记录选择示意场景。</span
+            <span>百分比来自卫星记录。两幅图示意栖息条件，不能据此追踪某一只动物。</span
             ><button data-info>
               场景如何划分
               <svg aria-hidden="true" class="icon i-info">
@@ -949,7 +954,7 @@
               <div class="kicker">05 <b></b> SEA ICE CALENDAR</div>
               <h2>一年里，<br />有多少个<span>少冰日</span>？</h2>
               <p>
-                把一天的场景放回全年。每天的海冰范围低于历史冬季峰值的指定比例，就记为一个少冰日。切换阈值，比较两个十年的年均天数。
+                全湾海冰范围低于冬季峰值的指定比例，就记为一个少冰日。这样的日子越多，北极熊能在冰上捕猎的时间就可能越短。
               </p>
             </div>
             <div class="annual">
@@ -1015,7 +1020,7 @@
       <section id="analysis" class="section">
         <div class="wrap">
           <div class="kicker">06 <b></b> YEAR BY YEAR</div>
-          <h2>北极海冰越少，<span>海湾少冰日就越多吗？</span></h2>
+          <h2 id="analysisTitle">北极海冰越少，<span>海湾少冰日就越多吗？</span></h2>
           <p class="analysisQuestion">
             用同一年的两个指标对照。横轴看整个北极的九月海冰范围，纵轴看哈德逊湾一年的少冰日数。
           </p>
@@ -1067,13 +1072,26 @@
                 <div id="values"></div>
                 <div id="yearFinding"></div>
                 <div class="presets" aria-label="典型年份">
-                  <button id="paradox">试试 2012 和 2025</button
+                  <button id="paradox">看例外 · 2012 和 2025</button
                   ><button id="extremes">首尾两年</button>
                 </div>
               </div>
             </div>
+            <div id="iceWindow" hidden>
+              <div class="windowFigure">
+                <div class="windowLegend"><h3>少冰日落在哪些月份？</h3>
+                  <span><i></i>少冰日</span><span><i></i>其余日子</span>
+                </div>
+                <div id="windowBands"></div>
+              </div>
+              <div class="windowSummary">
+                <h3 id="windowTitle"></h3>
+                <p id="windowEffect"></p>
+                <div id="windowLinks" aria-label="选一段时间回看动物的同日对比"></div>
+              </div>
+            </div>
             <div class="lensBottom">
-              <span>点选圆点切换观测年，按住 Shift 点选对照年。</span>
+              <span>点圆点切换观测年，按住 Shift 点选对照年。点季节天数，回看两年同一天的冰况。</span>
               <div>
                 <button id="toMap">
                   <svg aria-hidden="true" class="icon i-globe">
@@ -1088,7 +1106,7 @@
             </div>
           </div>
           <p class="footnote">
-            每个点代表一个完整年份。少冰日按日海冰范围低于冬季峰值的所选比例统计。相关系数描述两组数值的线性关系，不能单独说明因果。
+            每个点代表一个完整年份。少冰日描述全湾冰况，不能折算成北极熊的禁食天数。两项指标的相关性也不能说明因果。
           </p>
           <a class="storyNext" href="#survey">看看野外调查记录了什么 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
         </div>
@@ -1331,7 +1349,7 @@
           海湾整体冰量无法反映一块浮冰的位置、积雪厚度或冰缝是否连通。雪穴育幼与河口活动有各自的季节条件，画面仅用来解释栖息地的作用。海冰条和退冰播放均为示意，播放速度没有实际时间单位。
         </p>
         <p>
-          生态资料来自<a
+          生态资料来自<a href="https://academic.oup.com/conphys/article/8/1/coaa132/6055254">西哈德逊湾海冰与北极熊能量储备研究</a>、<a
             href="https://parks.canada.ca/pn-np/mb/wapusk/activ/camera"
             >加拿大公园局的北极熊介绍</a
           >、<a
@@ -1345,9 +1363,9 @@
           >与<a
             href="https://www.awc.adfg.alaska.gov/index.cfm?adfg=beluga.printerfriendly"
             >阿拉斯加渔猎局的白鲸资料</a
-          >。
+          >。海冰较少时，开阔水面方便白鲸上浮，但猎物、迁徙路线等因素也会影响其生存。
         </p>
-        <h4>05　哈德逊湾少冰日</h4>
+        <h4>05　少冰日历</h4>
         <p>
           每天的全湾海冰范围除以记录中的冬季最大值（约 123.16
           万平方千米）。严格低于选定比例记为一天。比较缺测后首个完整十年（1989 至 1998 年）与最近完整十年（2016 至 2025 年）。逐月增量等于后一期月均少冰日数减去前一期对应月份的均值，不能直接推断退冰或结冰日期。
@@ -1356,6 +1374,7 @@
         <p>
           用有完整逐日记录的 45
           年计算皮尔逊相关系数。“看关联”比较全北极九月海冰范围与全湾全年少冰日数，“看趋势”比较年份和全年少冰日数。
+          两行色带按天标记低于阈值的日子。完整年份在三档阈值下，1 至 5 月均无少冰日，图中只显示 6 至 12 月。每个时段的箭头会选出两年分处阈值两侧且占比相差最大的一天，回到动物图鉴做对照。
         </p>
         <h4>07　北极熊种群调查</h4>
         <p>

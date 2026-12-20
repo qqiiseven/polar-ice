@@ -52,7 +52,26 @@ export function stage(canvas, pins, s) {
     radius = 12,
     submerged = false;
   const ray = new T.Raycaster();
+  const controls = s.el.querySelectorAll(
+    ".polarTitle, .polarTools, .polarZoom, #polarDates",
+  );
+  let reserved;
+  function pinExclusions() {
+    const origin = canvas.getBoundingClientRect();
+    return [...controls]
+      .filter((control) => !control.hidden)
+      .map((control) => {
+        const r = control.getBoundingClientRect();
+        return {
+          left: r.left - origin.left,
+          right: r.right - origin.left,
+          top: r.top - origin.top,
+          bottom: r.bottom - origin.top,
+        };
+      });
+  }
   function resize() {
+    reserved = null;
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     deck = s.deck.offsetHeight + parseFloat(getComputedStyle(s.deck).bottom);
@@ -182,7 +201,9 @@ export function stage(canvas, pins, s) {
     }
     water.reflect(camera, time, s.ice, force || initial);
     renderer.render(scene, camera);
-    const occupied = [];
+    // Leave room for the controls and the full width of each impact badge.
+    if (!reserved || initial || force) reserved = pinExclusions();
+    const occupied = reserved.slice();
     for (const btn of pins) {
       const id = btn.dataset.pin;
       const actor = castaway.props[id];
@@ -203,25 +224,40 @@ export function stage(canvas, pins, s) {
         y = (0.5 - p.y * 0.5) * h - 15;
       const bw = btn.offsetWidth,
         bh = btn.offsetHeight;
+      let left = 6,
+        right = w - 6;
+      for (const box of occupied) {
+        if (y + 12 < box.top || y - bh > box.bottom + 6) continue;
+        if (box.left > x) right = Math.min(right, box.left - 6);
+        else left = Math.max(left, box.right + 6);
+      }
       const show =
         !s.pointing &&
         !sub &&
         !close &&
         p.z < 1 &&
         p.z > -1 &&
-        x > 0 &&
-        x < w &&
-        y - bh > (portrait ? 85 : 55) &&
-        y < h - deck - 16 &&
-        !occupied.some(
-          (q) => Math.abs(q.x - x) < bw && Math.abs(q.y - y) < bh + 7,
-        );
+        x >= left &&
+        x <= right &&
+        right - left >= bw &&
+        y - bh > 6 &&
+        y < h - deck - 16;
       btn.style.visibility = show ? "visible" : "hidden";
       if (show) {
-        occupied.push({ x, y });
+        const start = Math.round(clamp(x - bw / 2, left, right - bw));
+        occupied.push({
+          left: start,
+          right: start + bw,
+          top: y - bh,
+          bottom: y + 6,
+        });
+        btn.style.setProperty(
+          "--pin-tip",
+          Math.round(clamp(x - start, 10, bw - 10)) + "px",
+        );
         btn.style.transform =
           "translate3d(" +
-          Math.round(clamp(x - bw / 2, 6, w - bw - 6)) +
+          start +
           "px," +
           Math.round(y - bh) +
           "px,0)";

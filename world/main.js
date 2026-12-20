@@ -42,29 +42,64 @@ let sim,
   dirty = true,
   coast = 0,
   toastTimer;
+// Each row describes one activity in the illustrated scene, not a survival score.
+// Match the five animation bands in actors.js. Other animals stay comparable
+// when the camera follows just one animal or the underwater view hides pins.
 const content = {
   bear: [
-    ["岸边休息", "岸上缺少从海冰伏击海豹的机会。"],
-    ["入水游泳", "冰块相距更远，游泳比步行更耗能。"],
-    ["观察冰缘", "冰面缩小，可停留的空间也在减少。"],
-    ["冰面行走", "北极熊沿着浮冰寻找猎物。"],
-    ["俯身守候", "连片海冰为等待海豹提供了平台。"],
+    ["岸边休息", "limited", "捕猎受限", "海冰退远了，熊在岸上难以伏击海豹。"],
+    ["入水游泳", "limited", "捕猎受限", "冰上猎场变少，游到下一块冰也更耗能。"],
+    ["观察冰缘", "mixed", "猎场零散", "浮冰可供落脚，但冰缝阻隔了猎场。"],
+    ["冰面行走", "favorable", "利于捕猎", "大块浮冰让熊能在冰上搜寻海豹。"],
+    ["俯身守候", "favorable", "利于捕猎", "有了稳定冰面，熊可以守在海豹呼吸孔旁。"],
   ],
   seal: [
-    ["水中游动", "海豹可以潜水觅食，也需要上浮换气。"],
-    ["探头换气", "水面开阔，离水休息的浮冰更少。"],
-    ["冰缘探头", "在冰块之间，海豹能浮出水面换气。"],
-    ["浮冰休息", "浮冰为海豹提供休息和换毛的地方。"],
-    ["冰上警戒", "稳定冰面和积雪是建造育幼雪穴的条件。"],
+    ["水中游动", "limited", "休息受限", "离水休息难。春季冰雪早融还可能破坏育幼雪穴。"],
+    ["探头换气", "limited", "休息受限", "探头换气容易，但能上去休息的浮冰少。"],
+    ["冰缘探头", "mixed", "需找浮冰", "冰隙方便换气，休息还得找稳固的浮冰。"],
+    ["浮冰休息", "favorable", "利于休息", "浮冰能让海豹离开水面，休息和换毛。"],
+    ["冰上警戒", "favorable", "利于休息", "稳固的冰面可供休息，春季挖育幼雪穴还需厚雪。"],
   ],
   beluga: [
-    ["畅游海湾", "白鲸可以在开阔水域游动和换气。"],
-    ["浅水巡游", "开阔水面让白鲸更容易上浮。"],
-    ["浮出换气", "白鲸需要定期回到水面呼吸。"],
-    ["穿行冰道", "白鲸沿浮冰间相连的水道游动。"],
-    ["冰下潜游", "冰缝如果闭合，白鲸可能无法换气。"],
+    ["畅游海湾", "favorable", "换气方便", "白鲸用肺呼吸，水面开阔就不必找冰隙。"],
+    ["浅水巡游", "favorable", "换气方便", "浮冰之间有大片水面，白鲸容易上浮呼吸。"],
+    ["浮出换气", "favorable", "换气方便", "冰间水道畅通，白鲸可沿途上浮呼吸。"],
+    ["穿行冰道", "mixed", "依赖冰隙", "水道相连时能上浮，冰缝合拢就可能受困。"],
+    ["冰下潜游", "limited", "换气受限", "连片海冰挡住水面，白鲸要找到开口才能呼吸。"],
   ],
 };
+const signs = { limited: "!", mixed: "≈", favorable: "✓" };
+const indicators = [...tabs, ...pins].map((button) => {
+  const species = button.dataset.who || button.dataset.pin;
+  const label = document.createElement("span");
+  label.className = "iceOutcome";
+  const icon = document.createElement("i");
+  icon.setAttribute("aria-hidden", "true");
+  const text = document.createTextNode("");
+  label.append(icon, text);
+  if (button.dataset.pin) {
+    button.querySelector("i").replaceWith(label);
+  } else {
+    const title = document.createElement("span");
+    title.className = "podName";
+    title.append(names[species], label);
+    button.replaceChildren(button.querySelector(".wildShot"), title);
+  }
+  return { button, species, icon, text };
+});
+let shownLevel = -1;
+function showEffects(band) {
+  if (shownLevel === band) return;
+  shownLevel = band;
+  for (const { button, species, icon, text } of indicators) {
+    const [, effect, impact, cause] = content[species][band];
+    button.dataset.effect = effect;
+    icon.textContent = signs[effect];
+    text.data = impact;
+    button.title = cause;
+    button.setAttribute("aria-label", "跟随" + names[species] + "，" + impact);
+  }
+}
 const level = () =>
   s.ice < 0.15 ? 0 : s.ice < 0.36 ? 1 : s.ice < 0.56 ? 2 : s.ice < 0.8 ? 3 : 4;
 const obs = () => {
@@ -85,7 +120,9 @@ function toast(msg, ms = 2300) {
 }
 function updateUI() {
   const id = s.selected,
-    [name, desc] = content[id][level()];
+    band = level(),
+    [name, , impact, desc] = content[id][band];
+  showEffects(band);
   const actor = sim?.actors.props[id];
   const guided = !!actor?.goal;
   let status = name,
@@ -143,7 +180,7 @@ function updateUI() {
     ? "轻点冰面或海面指定位置"
     : s.follow
       ? "跟随" + names[id] + " · 拖动环绕 · 全景返回"
-      : "拖动旋转 · 缩放观察 · 轻点动物跟随";
+      : "拖动海冰滑块看影响 · 轻点动物跟随";
   const { date, amount } = obs();
   by("ecoDate").textContent =
     date + " · " + (amount == null ? "缺测" : amount.toFixed(1) + "%");
@@ -160,7 +197,10 @@ function updateUI() {
   by("polarValue").textContent = text;
   slider.value = (s.ice * 100).toFixed(1);
   slider.style.setProperty("--ratio", text);
-  slider.setAttribute("aria-valuetext", text + "，" + status);
+  slider.setAttribute(
+    "aria-valuetext",
+    text + "，" + names[id] + impact + "，" + caption,
+  );
   dirty = true;
 }
 function pause(v) {

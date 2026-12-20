@@ -99,6 +99,143 @@
 .wildChoices [data-animal="beluga"] .wildShot:before {
   left: 61%;
 }
+/* Read across species at one ice level, or across four ice levels below. */
+#animalTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #f2faff99;
+  border: 1px solid #fffd;
+  padding: 4px;
+}
+#animalTabs button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 3px 9px;
+  min-width: 143px;
+  padding: 7px 12px 7px 8px;
+  line-height: 1.2;
+  justify-items: start;
+  text-align: left;
+}
+#animalTabs .wildShot {
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+}
+#animalTabs button[aria-pressed="true"] {
+  color: #005cc2;
+  background: #fff;
+  box-shadow: 0 2px 8px #086dad20, inset 0 0 0 2px #0c7ce8;
+}
+#habitat .iceEffect {
+  --tone: #496987;
+  --tint: #e6f0f6;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--tone);
+  white-space: nowrap;
+  line-height: 1.45;
+}
+#bear [data-tone="good"] {
+  --tone: #00776f;
+  --tint: #def6f0;
+  --mark: "✓";
+}
+#bear [data-tone="limited"] {
+  --tone: #b44720;
+  --tint: #fff0e7;
+  --mark: "!";
+}
+#bear [data-tone="mixed"] {
+  --tone: #175aaf;
+  --tint: #e6f1ff;
+  --mark: "≈";
+}
+#animalTabs .iceEffect::before {
+  content: var(--mark, "–");
+  display: grid;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  background: var(--tone);
+  color: white;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 750;
+}
+#poseOptions .iceEffect {
+  display: flex;
+  border-radius: 7px;
+  background: var(--tint);
+  padding: 3px 0;
+  font-size: inherit;
+}
+#poseOptions button[aria-pressed="true"] .iceEffect {
+  background: var(--tone);
+  color: #fff;
+}
+@media (min-width: 961px) and (max-width: 1100px) {
+  #animalTabs button {
+    gap: 2px 6px;
+    min-width: 131px;
+  }
+  #animalTabs .wildShot {
+    width: 32px;
+    height: 32px;
+  }
+  #animalTabs .iceEffect {
+    font-size: 12px;
+  }
+}
+@media (max-width: 960px) {
+  #animalTabs button {
+    grid-template-columns: 1fr;
+    min-width: 0;
+    gap: 2px;
+    padding: 7px 9px;
+    justify-items: center;
+    font-size: 14px;
+  }
+  #animalTabs .wildShot {
+    display: none;
+  }
+  #animalTabs .iceEffect {
+    font-size: 12px;
+    gap: 3px;
+  }
+  #animalTabs .iceEffect::before {
+    width: 12px;
+    height: 12px;
+    font-size: 10px;
+  }
+}
+@media (min-width: 760px) and (max-width: 960px) {
+  #animalTabs {
+    width: 311px;
+  }
+  #habitat .wildHead h2 {
+    font-size: clamp(26px, 3.5vw, 32px);
+  }
+}
+@media (max-width: 759px) {
+  #animalTabs {
+    border-radius: 23px;
+  }
+  #animalTabs button {
+    padding-inline: 1px;
+    border-radius: 19px;
+  }
+}
+@media (max-width: 374px) {
+  #animalTabs .iceEffect {
+    font-size: 11px;
+  }
+}
 .wildDesk {
   display: grid;
   grid-template-columns: 59% 41%;
@@ -489,7 +626,7 @@
     padding: 16px 20px 13px;
   }
   #animalState {
-    font-size: 24px;
+    font-size: clamp(19px, 5.55vw, 24px);
     margin-top: 3px;
   }
   #wildName,
@@ -633,6 +770,13 @@
   #wildJump {
     padding-top: 5px;
     padding-bottom: 5px;
+  }
+}
+@media (max-width: 960px) {
+  #photoIndex {
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 }
 @media (min-width: 760px) and (max-width: 960px) {

@@ -166,6 +166,77 @@
   }
   const metric = (j) => Math.round(extent[j] * 100);
   const sign = (n) => (n > 0 ? "+" : "") + n;
+  // Plot the observed days themselves. Short returns above the cutoff must
+  // remain gaps in the strip, not a single inferred "ice-free season".
+  const firstDay = cal[5], yearEnd = cal[12];
+  const trackLeft = (day) => ((day - firstDay) / (yearEnd - firstDay)) * 100;
+  function iceBand(j) {
+    const values = daily[years[j]];
+    let blocks = "", start = null;
+    for (let d = firstDay; d <= yearEnd; d++) {
+      if (d < yearEnd && values[d] < cut) {
+        if (start === null) start = d;
+      } else if (start !== null) {
+        blocks += `<i style="left:${trackLeft(start)}%;width:${trackLeft(d) - trackLeft(start)}%"></i>`;
+        start = null;
+      }
+    }
+    return `<div class="iceBand"><b>${years[j]}</b><div class="iceDays" aria-hidden="true">${blocks}</div><strong>${counts[j]} 天</strong></div>`;
+  }
+  const changeInDays = (n) => n === 0 ? "持平" : (n > 0 ? "多 " : "少 ") + Math.abs(n) + " 天";
+  function compareWindows(delta) {
+    $("iceWindow").hidden = delta == null || ix === ref;
+    if ($("iceWindow").hidden) return;
+    const earlier = daily[years[ref]], current = daily[years[ix]];
+    let months = "";
+    for (let m = 6; m <= 12; m++) {
+      months += `<span style="left:${trackLeft(monthMid(m - 1))}%">${m}月</span>`;
+    }
+    $("windowBands").innerHTML =
+      '<div class="iceBand"><div class="iceMonths">' + months + '</div></div>' + iceBand(ref) + iceBand(ix);
+    $("windowTitle").textContent =
+      delta === 0 ? "两年少冰日总数相同" : years[ix] + " 年的少冰日比 " + years[ref] + " 年" + changeInDays(delta);
+    $("windowLinks").replaceChildren();
+    const differences = [];
+    for (const [name, from, to] of [["6–8 月", firstDay, cal[8]], ["9–12 月", cal[8], yearEnd]]) {
+      let extra = 0, best = -1, example = null;
+      for (let d = from; d < to; d++) {
+        const a = earlier[d] < cut, b = current[d] < cut;
+        extra += Number(b) - Number(a);
+        const gap = Math.abs(earlier[d] - current[d]);
+        if (a !== b && gap > best) {
+          example = d;
+          best = gap;
+        }
+      }
+      differences.push(extra);
+      const node = document.createElement(example == null ? "span" : "button");
+      node.textContent = name + " " + changeInDays(extra);
+      if (example != null) {
+        node.type = "button";
+        node.title = "对比 " + shortDate(example) + " 的动物场景";
+        node.setAttribute("aria-label", node.textContent + "，" + node.title);
+        node.innerHTML += icon("arrow");
+        node.onclick = () => {
+          moveDay(example);
+          jumpTo("dayPair");
+        };
+      }
+      $("windowLinks").append(node);
+    }
+    const [summer, fall] = differences;
+    const subject = delta < 0 ? years[ref] : years[ix];
+    const direction = Math.sign(delta);
+    let why;
+    if (delta === 0) why = "天数相同也要看日期。初夏的冰面关系到捕猎，入冬的冰面关系到何时能返回海上。";
+    else if (summer * direction > 0 && fall * direction > 0)
+      why = subject + " 年夏季和秋冬的少冰日都更多。若海冰早融晚冻，北极熊就可能在岸上等得更久，消耗更多储存的脂肪。";
+    else if (summer * direction > 0)
+      why = subject + " 年夏季少冰日更多。若海冰提早破碎，北极熊可能提前上岸，少了捕猎海豹的机会。";
+    else
+      why = subject + " 年秋冬少冰日更多。若可供捕猎的海冰迟迟未形成，北极熊可能要在岸上多等一段时间。";
+    $("windowEffect").textContent = why;
+  }
   function compareText() {
     const y = years[ix],
       base = years[ref],
@@ -189,22 +260,18 @@
     $("values").innerHTML =
       row("北极九月海冰范围", metric(ref), metric(ix), change, "万 km²") +
       row("哈德逊湾少冰日", counts[ref] ?? "—", counts[ix] ?? "—", d, "天");
-    const by = (n, u) =>
-      n === 0 ? "相同" : (n > 0 ? "多" : "少") + " " + Math.abs(n) + " " + u;
+    compareWindows(d);
     $("yearFinding").textContent =
       ix === ref
         ? "选两个不同年份，查看海冰范围和少冰日的变化。"
         : d === null
           ? "所选年份包含缺测，无法比较全年少冰日数。"
-          : y +
-            " 年比 " +
-            base +
-            " 年的北极九月海冰" +
-            by(change, "万 km²") +
-            "，哈德逊湾的少冰日" +
-            (change * d > 0 ? "却" : "") +
-            by(d, "天") +
-            "。";
+          : d === 0 ? "两年少冰日一样多，海冰的分布和厚度仍可能不同。"
+          : change * d > 0
+            ? (change > 0 ? y : base) + " 年是个例外。北极九月海冰范围更大，海湾却多了 " + Math.abs(d) + " 个少冰日。全北极一个月的冰况无法代表海湾全年。"
+            : change === 0
+              ? "北极九月海冰范围取整后相同，海湾的全年冰况却不同。"
+              : (d > 0 ? y : base) + " 年北极九月的冰更少，海湾少冰日也更多，熊在冰上捕猎的时间可能更短。";
   }
 
   // Pearson's r and the least-squares line use the same complete-year subset.
@@ -246,9 +313,12 @@
       samples.length +
       " 年 · 虚线为线性拟合";
     $("scatterAxis").textContent = time ? "年份" : "北极九月海冰范围（万 km²）";
-    document.querySelector(".analysisQuestion").textContent = time
-      ? "沿时间看哈德逊湾的少冰日数变化。点选某一年，其他视图会跟着更新。"
-      : "每个点代表一年。试试对比 2012 年和 2025 年，观察全北极九月海冰范围与哈德逊湾全年少冰日数的变化方向。";
+    $("analysisTitle").innerHTML = time
+      ? "这些年，海湾的<span>少冰日变多了吗？</span>"
+      : "北极海冰越少，<span>海湾少冰日就越多吗？</span>";
+    document.querySelector(".analysisQuestion").innerHTML = time
+      ? "<strong>总体在增加，年与年之间有波动。</strong>横轴是年份，点越高，海湾处于少冰状态的天数越多。"
+      : "<strong>总体上是，但有例外。</strong>每个点代表一年。越往左，整个北极九月的冰越少。越往上，哈德逊湾全年的少冰日越多。";
     let s = "";
     for (let day = 60; day <= 180; day += 30)
       s +=
@@ -417,17 +487,74 @@
     root.querySelector(".stateNumber").textContent =
       v === null ? "—" : v.toFixed(1) + "%";
     root.querySelector(".gauge i").style.width = (v || 0) + "%";
-    root.querySelector(".dayTotal").textContent =
-      counts[j] === null ? "全年不计" : "全年 " + counts[j] + " 个少冰日";
     return { state, v };
   }
   const shortDate = (d) => {
     const m = cal.findIndex((t) => t > d);
     return m + " 月 " + (d + 1 - cal[m - 1]) + " 日";
   };
+  const questions = {
+    bear: "的猎场有何不同？",
+    seal: "有地方休息吗？",
+    beluga: "上浮换气容易吗？",
+  };
+  // Keep the measured difference separate from the habitat illustration.
+  function explainPair() {
+    const species = $("pairAnimal").value;
+    const a = daily[years[ref]][dayIndex], b = daily[years[ix]][dayIndex];
+    const summary = $("sceneAnswer"), finding = $("pairFinding");
+    $("pairWhen").textContent = "同是 " + shortDate(dayIndex);
+    $("pairQuestion").textContent = questions[species];
+    if (a == null || b == null) {
+      summary.textContent = "当天记录不完整";
+      finding.textContent = "有一侧缺少海冰观测，无法判断冰况差异。换个日期，或选择另一个年份。";
+      return;
+    }
+    if (ix === ref) {
+      summary.textContent = "两边都选了 " + years[ix] + " 年";
+      finding.textContent = "换一个年份，或试试上面的 7 月 6 日示例，比较同一季节的冰况。";
+      return;
+    }
+    const gap = Math.abs(b - a);
+    const [less, more] = b < a ? [years[ix], years[ref]] : [years[ref], years[ix]];
+    const equal = gap < 0.05;
+    summary.textContent = equal
+      ? "两年海冰占比相近"
+      : less + " 年比 " + more + " 年低 " + gap.toFixed(1) + " 个百分点";
+    const bothLow = Math.max(a, b) < cut;
+    const bothHigh = Math.min(a, b) >= 80;
+    const similar = equal || iceLevel(a) === iceLevel(b);
+    if (bothLow || bothHigh || similar) {
+      const shared = bothLow ? "这两天都属于少冰日。" : bothHigh
+        ? "两年这一天的冰都很多。" : "两年落在相同的示意场景。";
+      const reason = {
+        bear: bothLow ? "熊可能都缺少能守候海豹的冰面。" : "能否伏击海豹，还要看当地冰面和海豹呼吸孔。",
+        seal: bothLow ? "海豹上冰休息的地方可能都很少。" : "海豹需要稳固的冰面，春季育幼还需要积雪。",
+        beluga: bothLow ? "开阔水面方便上浮，但不能说明白鲸更容易生存。" : "白鲸能否上浮，要看附近的水道和冰隙是否连通。",
+      };
+      finding.textContent = shared + reason[species];
+      return;
+    }
+    const contrast = {
+      bear: Math.min(a, b) >= 55
+        ? "两年都有较多海冰。" + more + " 年冰面更广，但能否捕猎还取决于附近的冰缝和海豹分布。"
+        : more + " 年海冰范围更大。" + less + " 年可供落脚的浮冰可能更少，北极熊也更难在冰上捕猎海豹。",
+      seal: less + " 年能爬上去休息的浮冰可能更少。能否在冰上育幼还取决于季节、冰的稳定性和积雪。",
+      beluga: less + " 年开阔水面可能更多，白鲸上浮换气更方便。" + more + " 年则更依赖畅通的冰隙。",
+    };
+    finding.textContent = contrast[species];
+  }
+  window.addEventListener("atlas-animal", explainPair);
+  $("pairExample").onclick = () => {
+    pauseSeason();
+    ref = 0;
+    $("reference").value = years[ref];
+    dayIndex = cal[6] + 5;
+    chooseYear(years.at(-1));
+  };
   function scene() {
-    const base = describe("referenceBear", ref),
-      now = describe("currentBear", ix);
+    describe("referenceBear", ref);
+    const now = describe("currentBear", ix);
     const date = shortDate(dayIndex);
     $("bearDay").value = dayIndex;
     rangePaint("bearDay");
@@ -441,24 +568,7 @@
       conditions[now.state];
     $("wildJump").dataset.state = now.state;
     window.dispatchEvent(new Event("atlas-scene"));
-    const t = now.v - base.v;
-    $("sceneAnswer").textContent =
-      base.v == null || now.v == null
-        ? "这一天有缺测，无法比较两年的冰况。"
-        : ix === ref
-          ? "两幅图都显示 " + years[ix] + " 年 " + date + "的海冰状况。"
-          : date +
-            "，" +
-            years[ix] +
-            " 年的海冰范围占比" +
-            (Math.abs(t) < 0.05
-              ? "与 " + years[ref] + " 年相同。"
-              : "较 " +
-                years[ref] +
-                " 年" +
-                (t > 0 ? "高 " : "低 ") +
-                Math.abs(t).toFixed(1) +
-                " 个百分点。");
+    explainPair();
     for (const b of $("dates").children)
       b.setAttribute("aria-pressed", +b.dataset.day === dayIndex);
     const marker = $("dayMarker");

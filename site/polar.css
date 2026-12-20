@@ -212,20 +212,13 @@ body:not(.polarCinema) #polar::after {
   will-change: transform;
   visibility: hidden;
 }
-#animalPins i {
-  height: 8px;
-  width: 8px;
-  background: #0e88ff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px #1595fd1a;
-}
 #animalPins button:after {
   content: "";
   width: 2px;
   height: 13px;
   background: #fff;
   position: absolute;
-  left: 50%;
+  left: var(--pin-tip, 50%);
   bottom: -12px;
 }
 #animalPins button:hover,
@@ -236,9 +229,6 @@ body:not(.polarCinema) #polar::after {
   background: #076bdd;
   color: white;
   box-shadow: 0 4px 14px #0068c639;
-}
-#animalPins button[data-pick="true"] i {
-  background: #fff;
 }
 #animalPins button[data-pick="true"]:after {
   background: #0876e0;
@@ -611,10 +601,6 @@ body.polarCinema {
     padding: 4px 9px;
     gap: 5px;
   }
-  #animalPins i {
-    width: 6px;
-    height: 6px;
-  }
   #polarDeck {
     padding: 11px 13px 9px;
     border-radius: 21px;
@@ -944,5 +930,108 @@ body.polarCinema {
   #polarDates {
     left: 4%;
     transform: none;
+  }
+}
+
+/* Keep all three activity outcomes visible even when following a single animal. */
+#polar [data-effect="limited"] {
+  --effect: #b44720;
+  --effect-tint: #fff0e6;
+}
+#polar [data-effect="mixed"] {
+  --effect: #175aaf;
+  --effect-tint: #e7f3ff;
+}
+#polar [data-effect="favorable"] {
+  --effect: #00776f;
+  --effect-tint: #e0fbf3;
+}
+.iceOutcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.22;
+  color: var(--effect);
+  background: var(--effect-tint);
+}
+.iceOutcome i {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--effect);
+  color: white;
+  font: 700 11px/1 Arial, sans-serif;
+}
+#animalPins .iceOutcome {
+  order: 1;
+  padding-block: 4px;
+}
+#animalPins button {
+  padding: 5px 6px 5px 12px;
+}
+#pod .podName {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  line-height: 1.23;
+}
+#pod button {
+  padding: 5px 10px;
+  gap: 4px;
+}
+#polarDeck .ecoStory {
+  flex-direction: column;
+  gap: 2px;
+}
+@media (max-width: 1050px) {
+  #pod button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 759px), (max-height: 630px) {
+  #pod button {
+    padding: 4px 3px;
+  }
+  #animalPins button {
+    padding: 4px 8px;
+  }
+  #animalPins .iceOutcome {
+    order: -1;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  #pod .iceOutcome {
+    font-size: 11px;
+    gap: 3px;
+    padding: 2px 4px;
+  }
+}
+@media (max-height: 630px) and (orientation: landscape) {
+  #pod {
+    flex: 1;
+    max-width: 370px;
+  }
+  #pod button {
+    flex: 1;
+  }
+}
+@media (min-width: 720px) and (max-height: 630px) and (orientation: landscape) {
+  #pod {
+    max-width: 300px;
+  }
+  #polarDeck .ecoStory,
+  #polarDeck #zoneText {
+    display: block;
+  }
+  #polarDeck #zoneText {
+    font-size: 11px;
+    line-height: 1.3;
   }
 }

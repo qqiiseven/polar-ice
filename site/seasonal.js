@@ -33,7 +33,7 @@
             .join("")}
         </div>
         <div id="seasonDetail" aria-live="polite" aria-atomic="true"></div>
-        <p class="note">点选月份查看两个十年的均值。1 至 5 月的差值均为 0 天。</p>
+        <p class="note" id="seasonMeaning"></p>
       </div>
     </div>`;
 
@@ -72,6 +72,11 @@
     $("seasonDetail").innerHTML =
       `<b>${month} 月</b><span>1989–1998 年 <strong>${days(early[month])} 天</strong></span>` +
       `<span>2016–2025 年 <strong>${days(recent[month])} 天</strong></span>`;
+    $("seasonMeaning").textContent = early[month] === recent[month]
+      ? "少冰日数相同，不代表冰面一样大。点选其他月份，看看差异出现在什么时候。"
+      : month <= 8
+        ? "夏季少冰日增加。如果海冰更早破碎，北极熊可能更早上岸，少了在冰上捕猎的机会。"
+        : "秋冬少冰日增加。如果适合捕猎的冰面更晚形成，北极熊可能要在岸上等得更久。";
   }
   bars.forEach((bar, i) => {
     const activate = () => {

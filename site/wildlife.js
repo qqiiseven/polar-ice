@@ -10,25 +10,29 @@
           "上岸等待",
           "岸边休息",
           "岸边休息的北极熊",
-          "海冰退到远处后，哈德逊湾的北极熊会在岸边等待结冰。能站在冰上捕猎海豹的机会也随之减少。",
+          "北极熊在岸上很难接近海豹。若海湾迟迟不结冰，它就得靠储存的脂肪再撑一段时间。",
+          { label: "捕猎受限", tone: "limited", headline: "冰上捕猎的机会少了" },
         ],
         [
           "游过海面",
           "入水游泳",
           "在开阔水域游泳的北极熊",
-          "浮冰相隔较远时，北极熊有时要下水游到下一块冰。同样的距离，游泳通常比在冰上行走更耗能。",
+          "当浮冰相隔很远，北极熊可能得游到下一块冰上去找猎物。游过同样的距离比在冰上走更耗能。",
+          { label: "游泳耗能", tone: "limited", headline: "游得越远，消耗越大" },
         ],
         [
           "跨越浮冰",
           "跨越浮冰",
           "跃过两块浮冰间隙的北极熊",
-          "浮冰仍能提供落脚点。冰面一旦破碎，北极熊就需要在跨越冰缝、绕路和下水之间选择。",
+          "大块浮冰能让北极熊落脚、搜寻海豹。冰块之间的水道如果太宽，它就得绕路或下水。",
+          { label: "有冰可站", tone: "good", headline: "能上冰寻找海豹，但要跨过冰缝" },
         ],
         [
           "守候猎物",
           "冰上伏猎",
           "俯身守在海豹呼吸孔旁的北极熊",
-          "成片的海冰提供捕猎平台。北极熊会守在海豹的呼吸孔旁，等待海豹浮出水面。",
+          "稳固的冰面让北极熊能守在海豹的呼吸孔旁。海豹上浮换气时，北极熊就有机会捕猎、补充脂肪。",
+          { label: "利于捕猎", tone: "good", headline: "有了伏击海豹的平台" },
         ],
       ],
     },
@@ -39,25 +43,29 @@
           "水下游动",
           "潜入水中",
           "开阔水面下游动的环斑海豹",
-          "环斑海豹可以在海中游动和觅食。但如果海冰在育幼期提前融化，幼崽可能失去雪穴的庇护。",
+          "海豹仍能下水觅食，但缺少能爬上去休息的冰面。若春季育幼时就已融冰，幼崽还可能失去雪穴的庇护。",
+          { label: "冰上休息难", tone: "limited", headline: "难找休息的冰面" },
         ],
         [
           "浮出水面",
           "水面换气",
           "在碎冰间探出头的环斑海豹",
-          "开阔水面方便海豹探头换气。周围只剩小块碎冰时，能让它爬上去休息的地方也少了。",
+          "开阔水面方便海豹探头换气。可如果只剩小块碎冰，能让它们爬上去休息的地方就少了。",
+          { label: "休息地少", tone: "limited", headline: "换气容易，上冰休息难" },
         ],
         [
           "冰上换毛",
           "冰上休息",
           "趴在浮冰上晒太阳的环斑海豹",
-          "春季雪穴融化后，环斑海豹常趴在冰上晒太阳、换毛。浮冰给它们提供了离水休息的地方。",
+          "较大的浮冰能让海豹离水休息。到了换毛季，它们还会长时间趴在冰上晒太阳。",
+          { label: "能上冰休息", tone: "good", headline: "能上冰休息、换毛" },
         ],
         [
           "雪穴育幼",
-          "雪穴育幼",
+          "冰上栖息",
           "环斑海豹与白色幼崽躲在雪穴中",
-          "冬末春初，稳定海冰上还要有足够的积雪，母海豹才能挖出雪穴。幼崽在里面避寒，也更不容易被发现。",
+          "春季育幼时，稳定的冰面上还要有足够厚的积雪，母海豹才能挖出雪穴，让幼崽避寒、躲避天敌。",
+          { label: "利于休息", tone: "good", headline: "能上冰休息，育幼还得有雪" },
         ],
       ],
     },
@@ -68,25 +76,29 @@
           "河口活动",
           "河口伴游",
           "在浅水河口游动的白鲸母子",
-          "夏季，西哈德逊湾的白鲸常在河口聚集。浅水河口提供育幼和觅食的场所，白鲸的到来还与季节性迁徙有关。",
+          "夏季白鲸常在西哈德逊湾的河口聚集。开阔水面方便换气，但仅凭这一点，无法判断白鲸能否找到足够的食物。",
+          { label: "换气方便", tone: "good", headline: "开阔水面方便换气" },
         ],
         [
           "浮出换气",
           "浮出换气",
           "在零散浮冰间上浮喷气的白鲸",
-          "白鲸用肺呼吸，必须定期回到水面。海面较开阔时，它不必专门寻找冰层上的开口。",
+          "白鲸用肺呼吸，必须定期回到水面。浮冰稀疏时，它能就近上浮换气，不必专门寻找冰层上的开口。",
+          { label: "容易上浮", tone: "good", headline: "浮冰之间就能上浮呼吸" },
         ],
         [
           "穿行冰道",
           "穿行冰道",
           "沿浮冰之间的水道游动的白鲸",
-          "浮冰之间有相连的水道，白鲸能沿水道游动、换气。相同的海冰范围下，水道也可能有完全不同的形状。",
+          "只要冰间的水道相连，白鲸就能沿途游动、换气。全湾冰量相同，附近的水道也可能一条通畅、一条封闭。",
+          { label: "需通畅水道", tone: "mixed", headline: "能否换气，要看水道" },
         ],
         [
           "寻找冰隙",
           "冰下寻隙",
           "游向冰层上方透光裂口的白鲸",
-          "冰面下的白鲸要找到通向空气的裂隙。若风把冰缝合拢，白鲸可能受困。能否换气取决于附近有没有开口。",
+          "白鲸能在冰下游动，却不能穿过整块冰呼吸。若风把冰缝合拢，白鲸就可能因找不到换气口而受困。",
+          { label: "换气受限", tone: "limited", headline: "冰缝一合，换气就难了" },
         ],
       ],
     },
@@ -99,8 +111,6 @@
     meltTimer = null,
     lastObservation = null,
     previousSlide = "";
-  const iceLevel = (v) =>
-    v == null ? -1 : v < cut ? 0 : v < 55 ? 1 : v < 80 ? 2 : 3;
   const observed = () => daily[years[ix]][dayIndex];
   const selectedDate = () => {
     const m = cal.findIndex((end) => end > dayIndex);
@@ -109,10 +119,15 @@
     );
   };
   const boundaries = () => [0, cut, 55, 80, 100];
+  // Describe the task in this illustration, not the animal's survival odds.
+  function outcome(node, pose) {
+    node.dataset.tone = pose ? pose[4].tone : "missing";
+    node.textContent = pose ? pose[4].label : "无法判断";
+  }
   const poses = Array.from({ length: 4 }, (_, i) => {
     const b = document.createElement("button");
     b.innerHTML =
-      '<span class="wildShot" data-pose="' + i + '"></span><span></span>';
+      '<span class="wildShot" data-pose="' + i + '"></span><span class="iceEffect"></span>';
     b.onclick = () => {
       const edges = boundaries();
       manualValue([0, Math.round((edges[1] + edges[2]) / 2), 67, 100][i]);
@@ -250,6 +265,8 @@
       root.querySelector(".stateLabel").textContent = pose
         ? pose[1]
         : "当日缺测";
+      const impact = root.querySelector(".pairImpact");
+      if (impact) outcome(impact, pose);
     }
   }
   function draw() {
@@ -283,23 +300,27 @@
       selectedDate() +
       (observed() == null ? " · 缺测" : " · " + observed().toFixed(1) + "%");
     $("resetHabitat").disabled = manual == null;
+    const pose = species.poses[k];
     const edges = boundaries();
     poses.forEach((button, i) => {
-      const label = species.poses[i][0];
+      const option = species.poses[i];
       button.setAttribute("aria-pressed", i === k);
-      button.lastElementChild.textContent = label;
-      button.title = label + " · " + edges[i] + "% 至 " + edges[i + 1] + "%";
+      outcome(button.lastElementChild, option);
+      button.title = option[0] + " · " + edges[i] + "% 至 " + edges[i + 1] + "%";
+      button.setAttribute("aria-label", button.title + "，" + option[4].label);
     });
-    $("wildName").textContent = species.name;
-    const pose = species.poses[k];
-    $("animalState").textContent = pose ? pose[0] : "当天缺少记录";
+    for (const button of buttons) {
+      outcome(button.querySelector(".iceEffect"), animals[button.dataset.animal].poses[k]);
+    }
+    $("wildName").textContent = pose ? species.name + " · " + pose[0] : species.name;
+    $("animalState").textContent = pose ? pose[4].headline : "当天缺少记录";
     $("photoIndex").textContent = pose ? "0" + (k + 1) + " / 04" : "";
     $("animalImpact").textContent = pose
       ? pose[3]
       : "这一天没有海冰记录。可以拖动滑块试验不同冰况，或在下方改选日期。";
     frame.setAttribute(
       "aria-label",
-      pose ? pose[2] + "，生态示意" : "当日冰况缺测",
+      pose ? pose[2] + "，" + pose[4].headline + "，生态示意" : "当日冰况缺测",
     );
     const key = animal + k;
     if (previousSlide !== key) {
@@ -350,6 +371,11 @@
     draw();
   };
   const buttons = [...$("animalTabs").children];
+  for (const button of buttons) {
+    const effect = document.createElement("span");
+    effect.className = "iceEffect";
+    button.append(effect);
+  }
   function changeAnimal(id) {
     animal = id;
     for (const btn of buttons)
@@ -357,6 +383,7 @@
     $("pairAnimal").value = animal;
     updatePair();
     draw();
+    window.dispatchEvent(new Event("atlas-animal"));
   }
   for (const button of buttons)
     button.onclick = () => changeAnimal(button.dataset.animal);

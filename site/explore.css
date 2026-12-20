@@ -1553,3 +1553,287 @@ body .maphint {
     top: 265px;
   }
 }
+
+/* Same-day evidence and the two seasonal windows. */
+#dayPair .pairIntro,
+.pairReading,
+.windowLegend,
+#windowLinks,
+.windowLegend span {
+  display: flex;
+  align-items: center;
+}
+#dayPair .pairIntro {
+  justify-content: space-between;
+  gap: 7px 16px;
+  flex-wrap: wrap;
+}
+#dayPair .pairIntro p {
+  font-size: clamp(14px, 1.12vw, 17px);
+}
+#pairExample,
+#windowLinks button,
+#windowLinks span {
+  border-radius: 22px;
+  padding: 7px 13px;
+  color: #075ba6;
+  background: #e0f2ff;
+  font-size: 14px;
+  font-weight: 600;
+}
+#windowLinks span {
+  color: #476482;
+  background: #eaf2f8;
+}
+#pairExample:hover,
+#windowLinks button:hover {
+  color: white;
+  background: #0067cd;
+}
+.pairImpact {
+  background: var(--tint, #e5eef5);
+  color: var(--tone, #465f79);
+  font-weight: 680;
+  border-radius: 8px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.pairImpact::before {
+  content: var(--mark, "–");
+  margin-right: 0.45em;
+}
+.pairReading {
+  margin: 0 3.4%;
+  padding: 14px 19px;
+  gap: 16px;
+  background: linear-gradient(110deg, #dff2ff, #f1f9ff);
+  border-radius: 14px;
+}
+.pairReading #sceneAnswer {
+  color: #005dbb;
+  text-align: left;
+  margin: 0;
+  font-size: clamp(15px, 1.25vw, 19px);
+  font-weight: 680;
+  flex-shrink: 0;
+}
+.pairReading p {
+  padding-left: 16px;
+  border-left: 1px solid #99bfdd;
+  color: #193d63;
+  font-size: clamp(14px, 1.08vw, 17px);
+  line-height: 1.65;
+}
+#dayPair .sceneControl {
+  border: 0;
+}
+.seasonFoot > span {
+  color: #446888;
+  font-size: 13px;
+}
+#seasonMeaning {
+  color: #1d507d;
+  border-left: 3px solid #39a9ec;
+  padding-left: 12px;
+  margin-top: 13px;
+  min-height: 3.4em;
+}
+#analysis .analysisQuestion strong {
+  color: #0065c8;
+}
+#iceWindow {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 4%;
+  border-radius: 20px;
+  background: linear-gradient(115deg,#f0f8ff,#e9f6ff);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  --low-day: #ee8556;
+  --other-day: #a2d8f8;
+}
+#iceWindow h3 {
+  margin: 0;
+  font-size: clamp(17px, 1.26vw, 21px);
+  color: var(--ink);
+  font-weight: 680;
+  letter-spacing: 0;
+}
+.windowLegend {
+  gap: 4px 14px;
+  flex-wrap: wrap;
+}
+.windowLegend h3 {
+  margin-right: auto !important;
+}
+.windowLegend span {
+  color: #304e6a;
+  gap: 6px;
+  font-size: 13px;
+}
+.windowLegend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--low-day);
+}
+.windowLegend span:last-child i {
+  background: var(--other-day);
+}
+.iceBand {
+  display: grid;
+  grid-template-columns: 3em 1fr 4.2em;
+  align-items: center;
+  font-size: 15px;
+  gap: 6px;
+  margin-top: 10px;
+}
+.iceBand strong {
+  text-align: right;
+  white-space: nowrap;
+}
+.iceDays,
+.iceMonths {
+  position: relative;
+  height: 16px;
+}
+.iceMonths {
+  grid-column: 2;
+  font-size: 12px;
+  line-height: 16px;
+  color: #426585;
+}
+.iceMonths span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.iceDays {
+  border-radius: 4px;
+  background: var(--other-day);
+  overflow: hidden;
+}
+.iceDays i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--low-day);
+}
+.windowSummary p {
+  font-size: 15px;
+  color: #21496d;
+  line-height: 1.6;
+  margin: 5px 0 10px;
+}
+#windowLinks {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#windowLinks button {
+  gap: 7px;
+  background: white;
+  box-shadow: 0 2px 8px #458ad521;
+}
+#windowLinks .icon {
+  width: 16px;
+  height: 16px;
+}
+@media (min-width: 1001px) {
+  #analysis {
+    padding: clamp(34px, 4.5vh, 70px) 0;
+  }
+  #analysis .chartbox {
+    padding-block: 23px 16px;
+    margin-top: 22px;
+  }
+  .lensGrid {
+    margin: 18px 0;
+  }
+  #dayPair .sceneRead {
+    padding-block: 9px 13px;
+  }
+}
+@media (max-width: 1000px) {
+  .pairReading {
+    display: block;
+    padding: 11px 14px;
+  }
+  .pairReading p {
+    border-left: 0;
+    padding-left: 0;
+    margin-top: 4px;
+  }
+  #iceWindow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 16px;
+  }
+}
+#dayPair #pairWhen {
+  color: var(--ink);
+}
+@media (min-width: 760px) {
+  #pairWhen::after {
+    content: "，";
+  }
+}
+@media (max-width: 759px) {
+  #dayPair .bearHead h2 {
+    font-size: clamp(18px, 5.3vw, 29px) !important;
+    line-height: 1.48;
+  }
+  #pairWhen {
+    display: block;
+    font-size: 0.88em;
+  }
+  #dayPair .pairIntro p {
+    line-height: 1.58;
+  }
+  #pairExample {
+    font-size: 12px;
+  }
+  #dayPair .miniRow {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .pairImpact {
+    padding: 3px 6px;
+  }
+  .seasonFoot > span {
+    display: none;
+  }
+  #iceWindow {
+    padding: 14px 10px;
+    border-radius: 14px;
+  }
+  #iceWindow h3 {
+    font-size: 16px;
+  }
+  .windowLegend h3 {
+    width: 100%;
+  }
+  .windowLegend span {
+    font-size: 12px;
+  }
+  .iceBand {
+    font-size: 12px;
+    grid-template-columns: 2.65em 1fr 3.7em;
+    gap: 3px;
+    margin-top: 6px;
+  }
+  .iceMonths {
+    font-size: 10px;
+  }
+  .windowSummary p {
+    font-size: 14px;
+  }
+  #windowLinks {
+    gap: 6px;
+  }
+  #windowLinks button, #windowLinks span {
+    font-size: 12px;
+    padding: 7px 8px;
+    gap: 3px;
+  }
+}
