@@ -92,9 +92,14 @@ header nav {
   gap: 2px;
 }
 header nav a {
-  padding-inline: clamp(6px, 2vw - 16px, 15px);
+  padding-inline: clamp(4px, 2.5vw - 26px, 15px);
   justify-content: center;
   border-radius: 99px;
+}
+header .brand,
+header .tools {
+  white-space: nowrap;
+  flex: none;
 }
 header nav a.active {
   color: #0059c1;
@@ -204,8 +209,22 @@ header nav::before {
   }
 }
 
-/* Keep all eight chapters available in both orientations. */
-@media (max-width: 999px) {
+/* Keep every chapter available in both orientations. */
+@media (min-width: 1361px) and (max-width: 1439px) {
+  header nav a {
+    font-size: 14px;
+  }
+  header nav .icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (min-width: 760px) and (max-width: 1079px) {
+  .tools .source span {
+    display: none;
+  }
+}
+@media (max-width: 1079px) {
   .tools .source {
     padding: 0 8px;
   }
@@ -236,7 +255,8 @@ header nav::before {
   }
   header nav {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 1px;
     height: 94%;
   }

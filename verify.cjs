@@ -983,6 +983,12 @@ async function populations(p) {
       await temperature.fill(String(t));
       await expectNumbers(p, "#degree", t);
       await expectNumbers(p, "#projection", Math.round(bc), Math.round(wm));
+      const other = data.scenario[region].find(
+        ([level]) => level === (t === 1 ? 1.5 : t - 0.5),
+      );
+      await expectNumbers(p, "#actionCase", t, other[0]);
+      await expectNumbers(p, "#actionDays", Math.round(Math.abs(bc - other[2])));
+      assert((await read(p, "#actionCase")).includes(region === 42 ? "西部" : "南部"));
       await expectNumbers(p, "#modelNote", n);
       await expectNumbers(p, "#period", Math.round(bc));
       await expectNumbers(p, "#wheel", Math.round(bc));
@@ -1265,16 +1271,43 @@ async function storyFlow(browser) {
     await expectNumbers(p, "#seasonGain", +edges.toFixed(1), +total.toFixed(1));
   }
   await snapshot(p, "seasonal");
-  for (const [from, to] of [["calendar","analysis"], ["analysis","survey"], ["survey","future"]]) {
+  for (const [from, to] of [
+    ["calendar", "analysis"],
+    ["analysis", "survey"],
+    ["survey", "future"],
+    ["future", "action"],
+  ]) {
     await p.locator("#" + from + " .storyNext").click();
     await p.waitForFunction(id => location.hash === "#" + id, to);
   }
+  await p.locator("#actionResult").click();
+  await p.waitForFunction(() => location.hash === "#future");
   await p.close();
   console.log("Regional selection, observed 3D entry, monthly contributions and chapter links passed.");
 }
 
+async function dailyActions(p, touch) {
+  const previous = await read(p, "#projection");
+  for (const [time, id, hour] of [
+    ["noon", "lunch", "12:00"],
+    ["evening", "study", "21:00"],
+    ["morning", "commute", "08:00"],
+  ]) {
+    const button = p.locator('#dayChoices [aria-controls="' + id + '"]');
+    if (touch) await button.tap();
+    else await button.press("Enter");
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    assert.equal(await p.locator('#dayChoices [aria-pressed="true"]').count(), 1);
+    assert.equal(await p.locator(".dayIdeas > div:visible").getAttribute("id"), id);
+    assert.equal(await p.locator(".campus").getAttribute("data-time"), time);
+    assert.equal(await read(p, ".campusClock time"), hour);
+    assert.equal(await read(p, "#projection"), previous);
+  }
+  console.log("Campus scenes, clock and unchanged warming data passed.");
+}
+
 async function anchors(p, touch) {
-  const order = ["ice", "bay", "polar", "bear", "calendar", "analysis", "survey", "future"];
+  const order = ["ice", "bay", "polar", "bear", "calendar", "analysis", "survey", "future", "action"];
   assert.deepEqual(
     await p.locator("main > section").evaluateAll(nodes => nodes.map(n => n.id)),
     order,
@@ -1306,6 +1339,7 @@ async function anchors(p, touch) {
       "Header overlap or gap at #" + id + " (" + top + " vs " + bottom + ")",
     );
     if (id !== "ice") await snapshot(p, (touch ? "phone-" : "desktop-") + id);
+    if (id === "action") await dailyActions(p, touch);
   }
   console.log("Chapter anchors and scroll state passed.");
 }

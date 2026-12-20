@@ -756,6 +756,14 @@ function future() {
   rangePaint("temp");
   press("ticks", t);
   $("degree").textContent = "+" + t + "°C";
+  // Compare adjacent simulated groups, including the lowest slider position.
+  const higher = a[Math.max(idx, 1)];
+  const lower = a[Math.max(idx - 1, 0)];
+  $("actionCase").textContent =
+    "模型中，全球升温幅度从 " + lower[0] + "°C 增至 " + higher[0] +
+    "°C，哈德逊湾" + regionName() + "的连续薄冰或无冰期";
+  $("actionDays").textContent =
+    "延长约 " + Math.round(higher[2] - lower[2]) + " 天";
   $("projection").innerHTML =
     "连续薄冰或无冰期　<span>偏差校正 <b>" +
     Math.round(bc) +
