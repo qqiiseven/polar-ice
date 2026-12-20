@@ -719,7 +719,10 @@ window.addEventListener("atlas-observe", () => {
 });
 
 new IntersectionObserver(
-  ([entry]) => {
+  (entries) => {
+    // One resize can queue both an exit and a re-entry. Only the last
+    // observation describes whether the resized WebGL canvas needs drawing.
+    const entry = entries[entries.length - 1];
     active = entry.isIntersecting && entry.intersectionRatio >= 0.01;
     if (active) {
       launch();

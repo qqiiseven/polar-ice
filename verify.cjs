@@ -1516,7 +1516,19 @@ async function mobile(browser) {
     .locator("#polar")
     .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await polarLayout(p, "phone-polar-landscape");
-  console.log("Touch controls passed.");
+  // A resize and a scroll can enqueue exit and re-entry in one callback.
+  // The date advances on the 3D render loop, even after rotating back.
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.locator("#polar").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await settle(p);
+  await p.locator('[data-stop="7"]').tap();
+  await p.locator("#playYear").tap();
+  await p.waitForFunction(() => {
+    const day = +document.getElementById("bearDay").value;
+    return day > 2 && day < 186;
+  });
+  await p.locator("#playYear").tap();
+  console.log("Touch controls and post-rotation playback passed.");
   await p.close();
 }
 
