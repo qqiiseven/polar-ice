@@ -14,7 +14,7 @@ import zipfile
 from openpyxl import load_workbook
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from fetch import ROOT
+from fetch import MISSING_MONTHS, ROOT, raster_name
 
 years = list(range(1979, 2026))
 
@@ -125,6 +125,28 @@ for y in years:
         ice.append(runs(im))
 
 
+def bay_maps():
+    """Pack native 25 km cells covering 98–74°W, 53–65°N, with a small margin."""
+    left, top, width, height = 18, 298, 88, 84
+    frames = []
+    for year in years:
+        row = []
+        for month in range(1, 13):
+            if (year, month) in MISSING_MONTHS:
+                row.append(None)
+                continue
+            with Image.open(ROOT / raster_name(year, month)) as im:
+                assert im.size == (304, 448)
+                assert im.tag_v2[33922][3:5] == (-3850000.0, 5850000.0)
+                assert im.tag_v2[33550][:2] == (25000.0, 25000.0)
+                crop = im.crop((left, top, left + width, top + height))
+                assert set(crop.tobytes()) <= {0, 1, 253, 254}
+                mask = crop.point(lambda value: 255 if value == 1 else 0, "1")
+                row.append(base64.b64encode(mask.tobytes()).decode("ascii"))
+        frames.append(row)
+    return dict(left=left, top=top, width=width, height=height, frames=frames)
+
+
 # Natural Earth 1:50m land polygons in equirectangular coordinates for the globe.
 def land():
     with zipfile.ZipFile(ROOT / "land.zip") as z:
@@ -188,6 +210,7 @@ payload = dict(
     daily=daily,
     peak=maximum,
     ice=ice,
+    bay=bay_maps(),
     land=land_uri,
     relief=terrain_texture(coast),
     scenario=scenario,

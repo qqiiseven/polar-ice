@@ -28,6 +28,107 @@
       .join("")}
     <b></b>`;
   const cursor = $("bayCurve").querySelector("b");
+  // The map uses monthly satellite grids. Its readout and bars are means
+  // of the same daily bay series as the July comparison below.
+  const monthSlider = $("bayMonth"), mapYear = $("bayMapYear");
+  const play = $("bayPlay");
+  const months = Array.from({ length: 12 }, (_, i) => i + 1);
+  const compareMonths = [...document.querySelectorAll(".bayCompare button")];
+  let month = 9, averages, clock = null, resume = false;
+  for (const yr of years) mapYear.add(new Option(yr + " 年", yr));
+  const ticks = months.map((m) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = m;
+    button.onclick = () => selectMonth(m);
+    $("bayTicks").append(button);
+    $("bayBars").append(document.createElement("i"));
+    return button;
+  });
+  const bars = [...$("bayBars").children];
+  const monthPct = (m) => averages[m - 1] == null ? "缺测" : averages[m - 1].toFixed(1) + "%";
+  function monthReading(m) {
+    const value = averages[m - 1], prior = averages[m - 2];
+    if (value == null) return "这个月缺少记录";
+    if (value >= 95) return "海冰接近冬季峰值";
+    if (value < 5) return "海湾几乎都是开阔水面";
+    if (prior != null && prior - value > 2) return "海冰消退，水面扩大";
+    if (prior != null && value - prior > 2) return "海冰正在扩展";
+    return value >= 50 ? "大部分海湾仍有冰" : "海湾以开阔水面为主";
+  }
+  function showMonth(m) {
+    month = m;
+    monthSlider.value = m;
+    rangePaint("bayMonth");
+    const label = m + " 月";
+    monthSlider.setAttribute("aria-valuetext", years[ix] + " 年 " + label + "，" + monthPct(m));
+    $("bayMonthLabel").textContent = label;
+    $("bayPhase").textContent = monthReading(m);
+    $("bayMonthUnit").textContent = label + "平均海冰范围占冬季峰值的比例";
+    $("bayMonthPct").textContent = monthPct(m);
+    $("bayMissing").hidden = POLAR.bay.frames[ix][m - 1] != null;
+    ticks.forEach((t, i) => {
+      t.setAttribute("aria-pressed", i + 1 === m);
+      bars[i].classList.toggle("current", i + 1 === m);
+    });
+    for (const b of compareMonths) b.setAttribute("aria-pressed", +b.dataset.month === m);
+    Globe.setBayMonth(ix, m);
+  }
+  function pauseMonths(keep = false) {
+    clearInterval(clock);
+    clock = null;
+    resume = keep && month < 12;
+    play.innerHTML = icon("play");
+    play.setAttribute("aria-pressed", "false");
+    play.title = resume ? "继续播放" : "从 1 月播放全年";
+    play.setAttribute("aria-label", play.title);
+  }
+  function selectMonth(m) {
+    stop();
+    pauseMonths();
+    showMonth(m);
+  }
+  function renderMonths() {
+    pauseMonths();
+    mapYear.value = years[ix];
+    averages = months.map((m) => {
+      const days = daily[years[ix]].slice(cal[m - 1], cal[m]);
+      return days.includes(null) ? null : mean(days);
+    });
+    for (const m of months) {
+      const i = m - 1;
+      bars[i].style.height = (averages[i] ?? 0) + "%";
+      bars[i].style.visibility = averages[i] == null ? "hidden" : "visible";
+      ticks[i].title = m + " 月 · " + monthPct(m);
+      ticks[i].setAttribute("aria-label", ticks[i].title);
+    }
+    for (const b of compareMonths)
+      b.textContent = b.dataset.month + " 月　" + monthPct(+b.dataset.month);
+    showMonth(month);
+  }
+  play.onclick = () => {
+    if (clock !== null) return pauseMonths(true);
+    stop();
+    if (!resume) showMonth(1);
+    play.innerHTML = icon("pause");
+    play.setAttribute("aria-pressed", "true");
+    play.title = "暂停逐月播放";
+    play.setAttribute("aria-label", play.title);
+    clock = setInterval(() => {
+      showMonth(month + 1);
+      if (month === 12) pauseMonths();
+    }, 1000);
+  };
+  monthSlider.oninput = () => selectMonth(+monthSlider.value);
+  for (const b of compareMonths) b.onclick = () => selectMonth(+b.dataset.month);
+  mapYear.onchange = () => chooseYear(+mapYear.value);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && clock !== null) pauseMonths(true);
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && clock !== null) pauseMonths(true);
+  }).observe($("bayTerrain"));
+  $("sameYear").addEventListener("click", () => selectMonth(9));
   function annualCount() {
     const year = years[ix];
     const n = count(year);
@@ -36,16 +137,24 @@
         ? year + " 年有缺测，不计全年总数"
         : year + " 年有 " + n + " 个少冰日";
     $("bayRule").textContent =
-      "当天海冰范围低于历史冬季峰值的 " + cut + "% 就算一天。";
+      "低于冬季峰值的 " + cut + "% 计为少冰日。";
   }
   function render() {
+    renderMonths();
     slider.value = years[ix];
     slider.setAttribute(
       "aria-valuetext",
       years[ix] + " 年 7 月 6 日，" + pct(ix),
     );
-    $("bayYearLabel").textContent = years[ix] + " 年";
+    $("bayYearLabel").textContent = years[ix] + " 年 7 月 6 日";
     $("bayPct").textContent = pct(ix);
+    const base = ix === 0 ? years.length - 1 : 0;
+    const earlier = Math.min(ix, base), later = Math.max(ix, base);
+    const diff = readings[later] - readings[earlier];
+    const change = Math.abs(diff) < 0.05 ? "几乎不变"
+      : (diff < 0 ? "下降了 " : "上升了 ") + Math.abs(diff).toFixed(1) + " 个百分点";
+    $("bayFinding").textContent = "与 " + years[earlier] + " 年同日相比，" +
+      years[later] + " 年的海冰占比" + change + "。";
     cursor.style.left = x(ix) + "%";
     cursor.style.top = y(ix) + "%";
     for (const button of presets)
@@ -54,6 +163,7 @@
   }
   const syncScene = () => window.dispatchEvent(new Event("atlas-observe"));
   function selectJuly(year) {
+    selectMonth(7);
     chooseDay(year, julySixth);
     if ($("polar").dataset.source === "manual") syncScene();
   }

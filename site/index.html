@@ -15,19 +15,19 @@
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
     <link rel="stylesheet" href="style.css?v=12" />
-    <script defer fetchpriority="high" src="polar.js?v=6"></script>
-    <script defer src="globe.js?v=8"></script>
-    <script defer src="app.js?v=11"></script>
+    <script defer fetchpriority="high" src="polar.js?v=7"></script>
+    <script defer src="globe.js?v=9"></script>
+    <script defer src="app.js?v=12"></script>
     <link rel="stylesheet" href="explore.css?v=8" />
     <link rel="stylesheet" href="wildlife.css?v=7" />
     <script defer src="explore.js?v=9"></script>
     <script defer src="wildlife.js?v=9"></script>
     <link rel="stylesheet" href="polar.css?v=8" />
-    <link rel="stylesheet" href="story.css?v=11" />
+    <link rel="stylesheet" href="story.css?v=12" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
     <link rel="stylesheet" href="action.css?v=1" />
-    <script defer src="story.js?v=9"></script>
+    <script defer src="story.js?v=10"></script>
     <script defer src="seasonal.js?v=9"></script>
     <script defer src="ecosystem.js?v=9"></script>
   </head>
@@ -246,10 +246,10 @@
           <div class="intro">
             <div class="kicker">01 <b></b> ARCTIC SEA ICE　1979 — 2025</div>
             <h1 id="title"><span>消失的冰原</span></h1>
-            <p class="dek">47 年间，北极熊脚下的海冰发生了什么变化？</p>
+            <p class="dek">北极海冰通常在 9 月最少。夏末还剩多少冰？</p>
             <div class="readings">
               <div>
-                <div class="cap" id="stamp">2025 年 9 月海冰范围</div>
+                <div class="cap" id="stamp">2025 年 9 月平均海冰范围</div>
                 <div class="measure">
                   <strong id="amount">475</strong><span>万 km²</span>
                 </div>
@@ -262,7 +262,7 @@
             <button class="jump" id="sameYear" title="走进哈德逊湾，查看这一年的冰况">
               <svg aria-hidden="true" class="icon i-calendar">
                 <use href="#i-calendar" /></svg
-              ><span></span
+              ><span>哈德逊湾冬天也没冰吗？</span
               ><svg aria-hidden="true" class="icon i-arrow">
                 <use href="#i-arrow" />
               </svg>
@@ -446,28 +446,50 @@
         <div class="wrap bayStory">
           <div class="bayHeading">
             <div class="kicker">02 <b></b> HUDSON BAY</div>
-            <h2 id="bayTitle">走进<span>哈德逊湾</span></h2>
-            <p>加拿大的哈德逊湾冬季结冰、夏季退冰。沿着 47 年的逐日记录，我们可以比较不同年份的同一天。</p>
+            <h2 id="bayTitle">哈德逊湾的<span>一年</span></h2>
+            <p>刚才看到的是 47 个九月。哈德逊湾冬季结冰，夏季退冰。拖动月份，看看同一年的 3 月和 9 月相差多大。</p>
           </div>
           <figure class="bayLocator">
             <div id="bayTerrain">
+              <div class="bayMapDate">
+                <select id="bayMapYear" aria-label="选择海湾地图年份"></select>
+                <strong id="bayMonthLabel"></strong>
+              </div>
+              <div class="bayKey"><i></i>海冰<i></i>海水</div>
               <span class="bayCanada">加拿大</span>
               <span class="bayWater">哈德逊湾</span>
+              <span id="bayMissing" hidden>当月海冰网格缺测</span>
               <button id="bayLocate" type="button">
                 <svg class="icon i-target" aria-hidden="true"><use href="#i-target" /></svg>
                 在地球上定位
               </button>
             </div>
             <figcaption>
-              <b id="bayYearCount"></b>
-              <span id="bayRule"></span>
+              <div class="monthReading">
+                <div><b id="bayPhase"></b><span id="bayMonthUnit"></span></div>
+                <output id="bayMonthPct" for="bayMonth bayMapYear"></output>
+              </div>
+              <div class="monthControl">
+                <button id="bayPlay" type="button" aria-label="从 1 月播放全年" title="播放全年" aria-pressed="false">
+                  <svg class="icon i-play" aria-hidden="true"><use href="#i-play" /></svg>
+                </button>
+                <div class="monthTrack">
+                  <div id="bayBars" aria-hidden="true"></div>
+                  <input id="bayMonth" type="range" min="1" max="12" value="9" step="1" aria-label="拖动切换海冰月份" />
+                  <div id="bayTicks" aria-label="选择月份"></div>
+                </div>
+              </div>
+              <div class="bayCompare">
+                <button type="button" data-month="3"></button>
+                <button type="button" data-month="9"></button>
+              </div>
             </figcaption>
           </figure>
           <div class="bayFocus">
             <div class="bayReading">
               <div>
-                <h3>同样是 7 月 6 日，海冰还剩多少？</h3>
-                <label for="bayYear">海冰范围占历史冬季峰值的比例</label>
+                <h3>每年都退冰，变化在哪？</h3>
+                <label for="bayYear">固定在退冰期的 7 月 6 日，比较各年这一天的海冰占比。</label>
               </div>
               <output for="bayYear"><span id="bayYearLabel"></span><b id="bayPct"></b></output>
             </div>
@@ -481,11 +503,12 @@
               <span>拖动曲线或点选年份</span>
               <button data-july="2025" type="button">2025 年</button>
             </div>
+            <p id="bayFinding"></p>
             <div class="bayPrompt">
-              <p>这一天，北极熊能在冰上行走吗？</p>
+              <div class="bayAnnual"><b id="bayYearCount"></b><span id="bayRule"></span></div>
               <a href="#polar" id="bayEnter">
                 <svg class="icon i-cube" aria-hidden="true"><use href="#i-cube" /></svg>
-                <span>用这天的冰况进入 3D</span>
+                <span>看 7 月 6 日的 3D 冰况</span>
                 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
               </a>
             </div>
@@ -1303,6 +1326,7 @@
       </div>
       <div class="sourceText">
         <h4>01　北极九月海冰范围</h4>
+        <p>为什么选 9 月？北极海冰通常在 3 月达到最大范围，到<a href="https://nsidc.org/learn/parts-cryosphere/sea-ice/quick-facts-about-sea-ice">夏季融化结束的 9 月</a>降至全年最低。每年看同一个月，才能比较夏末还剩多少海冰。首页数字为 9 月的月平均值，全年最低那一天的数值会有所不同。</p>
         <p id="trend"></p>
         <p>
           <a href="https://nsidc.org/data/g02135/versions/4"
@@ -1319,9 +1343,10 @@
           “47 年冰频”以 47 个九月为分母，统计每个 25 千米网格里有冰的年份数。0
           年保留原底色。点选位置以网格为单位，不能据此判断当地某一天的实际冰况。
         </p>
-        <h4>02　哈德逊湾逐日记录</h4>
+        <h4>02　哈德逊湾逐月地图与逐日记录</h4>
+        <p>地图使用 <a href="https://noaadata.apps.nsidc.org/NOAA/G02135/north/monthly/geotiff/">NSIDC 逐月海冰网格</a>，白色为海冰。每帧取自对应年月，1987 年 12 月和 1988 年 1 月缺测，留空显示。播放时的过渡仅用于衔接相邻画面。</p>
         <p>
-          哈德逊湾的海冰范围每天都有变化。以 1979 至 2025 年记录中的单日最大值（约 123.16 万平方千米）为共同分母，折线比较各年 7 月 6 日的比例。它与北极九月的月均范围在时间和空间上都不同。区域图只用于定位。
+          读数取自哈德逊湾逐日记录，以 1979 至 2025 年记录中的单日最大值（约 123.16 万平方千米）为共同分母。月均值对当月逐日比例求平均，沿用全站的 365 天日历，略去 2 月 29 日，缺测月份不计算。月均读数与网格的统计方式不同，地图上未标冰时，全湾月均比例仍可能略大于零。折线另取退冰季的 7 月 6 日，比较相同日期在各年的冰况。
         </p>
         <h4>03　极地生态世界</h4>
         <p>

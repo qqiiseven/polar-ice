@@ -235,7 +235,7 @@ function selectYear(yr) {
   $("year").value = $("hy").value = yr;
   rangePaint("year");
   rangePaint("hy");
-  $("stamp").textContent = yr + " 年 9 月海冰范围";
+  $("stamp").textContent = yr + " 年 9 月平均海冰范围";
   $("amount").textContent = Math.round(extent[ix] * 100);
   $("current").textContent = yr;
   const base = compare ? ref : 0,
@@ -253,9 +253,6 @@ function selectYear(yr) {
   $("diff").innerHTML = compare
     ? "<i></i>仅 " + years[ref] + " 年有冰<i></i>仅 " + yr + " 年有冰"
     : "轻点海面查冰况";
-  $("sameYear").querySelector("span").textContent =
-    "哈德逊湾 · " +
-    (count(yr) === null ? "当年有缺测" : count(yr) + " 个少冰日");
   Globe.set(ix, ref, compare);
   press("snap", yr);
   historyPlot();
@@ -528,11 +525,6 @@ group(
     press("cuts", cut);
     heat();
     season();
-    $("sameYear").querySelector("span").textContent =
-      "哈德逊湾 · " +
-      (count(years[ix]) === null
-        ? "当年有缺测"
-        : count(years[ix]) + " 个少冰日");
   },
 );
 function chooseDay(y, d = dayIndex) {

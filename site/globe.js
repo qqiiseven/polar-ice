@@ -863,6 +863,13 @@ const Globe = (() => {
     }
     if (e.key === "Enter") sample(0.5, 0.5);
   };
+  // The chapter can choose a month before the shared terrain texture is ready.
+  let baySelection = null, drawBay = null;
+  function setBayMonth(yearIndex, month) {
+    const frame = POLAR.bay.frames[yearIndex][month - 1];
+    baySelection = { frame, label: POLAR.years[yearIndex] + " 年 " + month + " 月" };
+    if (drawBay) drawBay(baySelection);
+  }
   function bay() {
     const host = document.getElementById("baymap");
     if (!host) return;
@@ -871,7 +878,11 @@ const Globe = (() => {
     c.width = 900;
     c.height = 676;
     const d = g.createImageData(c.width, c.height),
-      a = d.data;
+      a = d.data,
+      { left, top, width } = POLAR.bay,
+      cells = new Int16Array(c.width * c.height).fill(-1),
+      baseMap = g.createImageData(c.width, c.height),
+      base = baseMap.data;
     for (let j = 0; j < c.height; j++)
       for (let i = 0; i < c.width; i++) {
         const idx = (j * c.width + i) * 4;
@@ -899,14 +910,54 @@ const Globe = (() => {
         a[idx + 1] = m * (230 + 0.33 * h) + (1 - m) * (109 + 0.54 * tone);
         a[idx + 2] = m * (240 + 0.21 * h) + (1 - m) * (184 + 0.26 * tone);
         a[idx + 3] = 255;
+        // On the monthly map keep land darker than the white observation layer.
+        base[idx] = m * (151 + 0.8 * h) + (1 - m) * (4 + 0.2 * tone);
+        base[idx + 1] = m * (187 + 0.65 * h) + (1 - m) * (72 + 0.58 * tone);
+        base[idx + 2] = m * (207 + 0.5 * h) + (1 - m) * (156 + 0.34 * tone);
+        base[idx + 3] = 255;
+        if (m < 0.5) {
+          const id = gridAt(tx / 12 - 180, 90 - ty / 12);
+          cells[idx / 4] = (Math.floor(id / 304) - top) * width + id % 304 - left;
+        }
       }
     g.putImageData(d, 0, 0);
     host.prepend(c);
-    // Both chapters use the same geographical extent, without survey pins here.
     const locator = document.getElementById("bayTerrain");
     const detail = c.cloneNode();
-    detail.getContext("2d").drawImage(c, 0, 0);
-    locator.prepend(detail);
+    const previous = c.cloneNode();
+    detail.id = "bayIce";
+    detail.setAttribute("role", "img");
+    previous.setAttribute("aria-hidden", "true");
+    previous.style.opacity = "0";
+    locator.prepend(detail, previous);
+    const map = detail.getContext("2d"), overlay = previous.getContext("2d");
+    const pixels = map.createImageData(c.width, c.height);
+    let lastLabel, hadGrid = false, fade;
+    drawBay = ({ frame, label }) => {
+      if (lastLabel === label) return;
+      const mask = frame && atob(frame);
+      const transition = mask && hadGrid && !reduced && previous.animate;
+      fade?.cancel();
+      if (transition) overlay.drawImage(detail, 0, 0);
+      const dst = pixels.data;
+      dst.set(base);
+      if (mask) {
+        for (let k = 0; k < cells.length; k++) {
+          const cell = cells[k];
+          if (cell < 0 || !(mask.charCodeAt(cell >> 3) & (128 >> (cell & 7)))) continue;
+          const noise = grain[((Math.floor(k / c.width) & 511) * 512) + ((k % c.width) & 511)];
+          dst[k * 4] = 232 + noise * 2;
+          dst[k * 4 + 1] = 248 + noise;
+          dst[k * 4 + 2] = 255;
+        }
+      }
+      map.putImageData(pixels, 0, 0);
+      if (transition) fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], 260);
+      lastLabel = label;
+      hadGrid = Boolean(mask);
+      detail.setAttribute("aria-label", label + "哈德逊湾" + (mask ? "海冰分布，白色为海冰" : "海冰网格缺测"));
+    };
+    if (baySelection) drawBay(baySelection);
   }
   async function load() {
     const land = new Image(),
@@ -947,6 +998,7 @@ const Globe = (() => {
   }
   load();
   return {
+    setBayMonth,
     set: (...s) => {
       selection = s;
       paint();

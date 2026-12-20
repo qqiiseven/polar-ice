@@ -1,12 +1,13 @@
 """Audit the visual encodings and reproduce the paper's sensitivity checks."""
 
+import base64
 import hashlib
 import json
 from statistics import mean, median
 
 from PIL import Image
 
-from fetch import ROOT
+from fetch import MISSING_MONTHS, ROOT, raster_name
 
 src = (ROOT.parent / "site" / "polar.js").read_text().strip()
 data = json.loads(src.removeprefix("window.POLAR=").removesuffix(";"))
@@ -28,6 +29,21 @@ for year, mask in zip(data["years"], data["ice"], strict=True):
     with Image.open(ROOT / f"{year}.tif") as im:
         assert decoded == bytes(v == 1 for v in im.tobytes()), year
 print("Raster masks passed exact source round-trip.")
+bay = data["bay"]
+left, top, w, h = (bay[k] for k in ("left", "top", "width", "height"))
+for y, frames in zip(data["years"], bay["frames"], strict=True):
+    assert len(frames) == 12
+    for m, encoded in enumerate(frames, 1):
+        assert (encoded is None) == ((y, m) in MISSING_MONTHS)
+        if encoded is None:
+            continue
+        unpacked = Image.frombytes("1", (w, h), base64.b64decode(encoded))
+        with Image.open(ROOT / raster_name(y, m)) as src:
+            expected = src.crop((left, top, left + w, top + h))
+            assert unpacked.convert("L").tobytes() == bytes(
+                255 if cell == 1 else 0 for cell in expected.tobytes()
+            ), (y, m)
+print("Monthly Hudson Bay crops match all available NSIDC grids.")
 daily = data["daily"]
 assert all(len(row) == 365 for row in daily.values())
 print("Missing", {y: v.count(None) for y, v in daily.items() if None in v})

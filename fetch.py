@@ -20,12 +20,22 @@ URLS = {
 }
 URLS["land.zip"] = "https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_land.zip"
 URLS["relief.zip"] = "https://naturalearth.s3.amazonaws.com/50m_raster/SR_50M.zip"
-URLS.update(
-    {
-        str(y) + ".tif": BASE + f"north/monthly/geotiff/09_Sep/N_{y}09_extent_v4.0.tif"
-        for y in range(1979, 2026)
-    }
-)
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+# The NSIDC monthly archive omits these two months.
+MISSING_MONTHS = {(1987, 12), (1988, 1)}
+
+
+def raster_name(year, month):
+    # Share the existing September files with the globe.
+    return f"{year}.tif" if month == 9 else f"bay/{year}-{month:02}.tif"
+
+
+for y in range(1979, 2026):
+    for m, name in enumerate(MONTHS, 1):
+        if (y, m) not in MISSING_MONTHS:
+            URLS[raster_name(y, m)] = (
+                BASE + f"north/monthly/geotiff/{m:02}_{name}/N_{y}{m:02}_extent_v4.0.tif"
+            )
 
 
 def fetch(k):
@@ -38,6 +48,8 @@ def fetch(k):
             "curl",
             "--fail",
             "-sSL",
+            "--connect-timeout",
+            "12",
             "--max-time",
             "65",
             "--retry",
@@ -54,7 +66,7 @@ def fetch(k):
 
 
 if __name__ == "__main__":
-    ROOT.mkdir(exist_ok=True)
+    (ROOT / "bay").mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
         list(pool.map(fetch, URLS))
     # A new clone can recover the six manually transcribed survey records from

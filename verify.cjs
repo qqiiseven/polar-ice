@@ -103,6 +103,7 @@ async function open(browser, touch = false) {
     "daily",
     "peak",
     "ice",
+    "bay",
     "scenario",
     "surveys",
   ];
@@ -137,6 +138,8 @@ async function viewport(p, width, height, name) {
   for (const id of [
     "#globe",
     "#history",
+    "#bayIce",
+    "#bayMonth",
     "#bayCurve",
     "#seasonBars",
     "#heat",
@@ -417,7 +420,8 @@ async function timeline(p) {
   const year = p.locator("#year");
   await saveMap(p, last);
   await linkedYear(p, last);
-  await expectNumbers(p, "#sameYear", low(last, 30));
+  assert.match(await read(p, "#sameYear"), /哈德逊湾.*冬天/);
+  await expectNumbers(p, "#bayYearCount", last, low(last, 30));
   const initial = await globe(p);
   // At the default view this pixel lies within the 1979 ice edge but outside 2025.
   const canvas = p.locator("#globe");
@@ -436,7 +440,7 @@ async function timeline(p) {
   await p.locator("#compare").click();
   await p.locator(option("#snap", minimum)).click();
   await linkedYear(p, minimum);
-  await expectNumbers(p, "#sameYear", low(minimum, 30));
+  await expectNumbers(p, "#bayYearCount", minimum, low(minimum, 30));
   const ice = await globe(p);
   assert(initial !== ice, "Switching years did not update the globe");
   const ref = p.locator("#reference");
@@ -1255,12 +1259,56 @@ async function polarWorld(p, touch) {
   console.log("3D animals, ice, playback, viewpoints and observations passed.");
 }
 
+async function baySeasons(p, touch = false) {
+  const action = touch ? "tap" : "click";
+  const months = p.locator("#bayMonth"), play = p.locator("#bayPlay");
+  const year = +await p.locator("#bayMapYear").inputValue();
+  const ice = () => p.locator("#bayIce").evaluate(canvas => {
+    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let n = 0;
+    for (let i = 0; i < pixels.length; i += 4)
+      if (pixels[i] > 205 && pixels[i + 2] === 255) n++;
+    return n;
+  });
+  assert.equal(await months.inputValue(), "9");
+  const september = await ice();
+  await p.locator('.bayCompare [data-month="3"]')[action]();
+  assert((await ice()) > september + 50000, "The March map should show substantially more ice.");
+  if (!touch) {
+    for (let m = 1; m <= 12; m++) {
+      await months.fill(String(m));
+      const start = (Date.UTC(2001, m - 1, 1) - Date.UTC(2001, 0, 1)) / 86400000;
+      const days = data.daily[year].slice(start, start + new Date(Date.UTC(2001, m, 0)).getUTCDate());
+      const pct = days.reduce((a,b) => a+b) / days.length;
+      await expectNumbers(p, "#bayMonthPct", +pct.toFixed(1));
+      await expectNumbers(p, "#bayMonthLabel", m);
+      await expectNumbers(p, "#bayPct", +data.daily[year][186].toFixed(1));
+    }
+    await play.click();
+    await p.waitForFunction(() => document.getElementById("bayMonth").value === "2");
+    await play.click();
+    assert.equal(await play.getAttribute("aria-pressed"), "false");
+    for (const [yr, m] of [[1987,12],[1988,1]]) {
+      await p.locator("#bayMapYear").selectOption(String(yr));
+      await months.fill(String(m));
+      assert(await p.locator("#bayMissing").isVisible());
+      assert.match(await read(p, "#bayMonthPct"), /缺测/);
+    }
+    await p.locator("#bayMapYear").selectOption(String(year));
+    assert(await p.locator("#bayMissing").isHidden());
+  }
+  await p.locator('.bayCompare [data-month="9"]')[action]();
+  assert.equal(await ice(), september);
+  console.log("Hudson Bay month controls and rendered ice passed for", year);
+}
+
 // Check the real anchors, including the fixed header and active section state.
 async function storyFlow(browser) {
   // Enter via the region before the 3D scene has initialized, then revisit it.
   const p = await open(browser);
   await p.locator("#sameYear").click();
   await p.waitForFunction(() => location.hash === "#bay");
+  await baySeasons(p);
   await p.locator("#bayYear").fill("1987");
   await linkedYear(p, 1987);
   assert.match(await read(p, "#bayYearCount"), /缺测/);
@@ -1406,6 +1454,7 @@ async function mobile(browser) {
   await linkedYear(p, minimum);
   await p.locator("#sameYear").tap();
   await p.waitForFunction(() => location.hash === "#bay");
+  await baySeasons(p, true);
   await expectNumbers(p, "#bayYearCount", minimum, low(minimum, 30));
   await p.locator(option("#cuts", 40)).tap();
   await expectNumbers(p, "#season", low(minimum, 40));
