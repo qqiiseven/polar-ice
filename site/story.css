@@ -324,7 +324,10 @@ header nav a {
   }
 }
 #dayPair {
-  padding-bottom: clamp(40px, 6vw, 90px);
+  padding-bottom: clamp(12px, 1.5vw, 22px);
+}
+#calendar {
+  padding-top: clamp(32px, 3vw, 42px);
 }
 .wildHead {
   margin-bottom: 13px;
