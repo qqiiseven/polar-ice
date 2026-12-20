@@ -136,18 +136,10 @@ header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 12;
-  transition:
-    background-color 0.32s,
-    box-shadow 0.3s;
-  border-bottom: 1px solid #558dc126;
-}
-header.frost {
-  background: #f7fcffe8;
-  backdrop-filter: blur(22px);
-  box-shadow: 0 5px 30px #1862a00b;
+  pointer-events: none;
 }
 .bar {
-  height: 100%;
+  pointer-events: auto;
 }
 .brand {
   gap: 10px;
@@ -177,21 +169,6 @@ nav a {
   letter-spacing: 0.2px;
   height: 100%;
   white-space: nowrap;
-}
-nav a:after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: var(--blue);
-  transform: scaleX(0);
-  transition: transform 0.3s;
-  border-radius: 4px 4px 0 0;
-}
-nav a.active:after {
-  transform: scaleX(1);
 }
 nav a.active,
 nav a:hover,
@@ -1849,9 +1826,6 @@ dialog > .row {
   nav .icon {
     width: 15px;
     height: 15px;
-  }
-  nav a:after {
-    height: 2px;
   }
   .brand img {
     width: 34px;

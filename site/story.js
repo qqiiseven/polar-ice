@@ -78,3 +78,26 @@
   window.addEventListener("atlas-cut", annualCount);
   render();
 })();
+
+// Each part of the day pairs a personal choice with a campus-wide suggestion.
+(() => {
+  const scene = $("action").querySelector(".campus");
+  const buttons = $("dayChoices").querySelectorAll("button");
+  const clock = scene.querySelector("time");
+  const moments = {
+    morning: ["08:00", "去地铁站"],
+    noon: ["12:00", "食堂午餐"],
+    evening: ["21:00", "晚自习后"],
+  };
+  for (const button of buttons) {
+    button.onclick = () => {
+      const time = button.dataset.time;
+      scene.dataset.time = time;
+      [clock.textContent, clock.nextElementSibling.textContent] = moments[time];
+      for (const option of buttons) {
+        option.setAttribute("aria-pressed", option === button);
+        $(option.getAttribute("aria-controls")).setAttribute("aria-hidden", option !== button);
+      }
+    };
+  }
+})();

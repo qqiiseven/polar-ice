@@ -1,0 +1,340 @@
+/* A day on campus closes the story in the same blue as the warming lab. */
+#action {
+  min-height: calc(100vh - var(--bar));
+  min-height: calc(100dvh - var(--bar));
+  padding: clamp(30px, 4.4vh, 72px) 0;
+  display: grid;
+  align-items: center;
+  background: linear-gradient(#e4f3ff, #f8fcff 28%, #e4f3ff);
+}
+#action .kicker {
+  justify-content: center;
+}
+#actionTitle {
+  margin: 16px auto 18px;
+  font-size: clamp(35px, 3.65vw, 58px);
+  text-align: center;
+}
+.actionLead,
+.actionEnd {
+  text-align: center;
+  text-wrap: pretty;
+}
+.actionLead {
+  font-size: clamp(15px, 1.18vw, 18px);
+}
+#actionResult {
+  color: var(--ink);
+}
+#actionResult strong {
+  color: #0064ce;
+  white-space: nowrap;
+}
+#actionResult:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#actionResult svg {
+  width: 0.94em;
+  height: 0.94em;
+  vertical-align: -0.08em;
+  margin-left: 0.3em;
+  color: #0064ce;
+}
+.actionEnd {
+  margin-top: clamp(20px, 3.6vh, 40px);
+  font-size: clamp(18px, 1.48vw, 23px);
+  color: var(--ink);
+  font-weight: 620;
+  letter-spacing: 0.045em;
+}
+.campus {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(23px, 3.75vh, 42px);
+  min-height: clamp(408px, 34vw, 470px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: 34px;
+  padding: clamp(20px, 2.35vw, 38px);
+  background: #bce6ff;
+  box-shadow: 0 18px 55px -24px #1461a052;
+  overflow: hidden;
+}
+.campusScene,
+.campusShore,
+.campusSky {
+  position: absolute;
+  inset: 0;
+}
+.campusScene {
+  z-index: -1;
+  container-type: inline-size;
+  background: linear-gradient(#69bdf4, #bce9ff 29%, #ffeecc 55%, #76c1df 85%);
+}
+.campusSky {
+  background: linear-gradient(#168ce5, #97deff 46%, #eefffe 68%);
+  opacity: 0;
+  transition: opacity 0.55s;
+}
+.campusSun {
+  position: absolute;
+  width: 6.7%;
+  aspect-ratio: 1;
+  left: 14%;
+  bottom: 23cqw;
+  border-radius: 50%;
+  background: #fffde5;
+  box-shadow: 0 0 0 11px #fffde52b, 0 0 62px 27px #ffeba29c;
+  transition: left 0.7s, bottom 0.7s, box-shadow 0.5s;
+}
+.campusShore {
+  background: url("campus.svg") left bottom / 120% auto no-repeat;
+  transition: filter 0.65s;
+}
+.campus[data-time="noon"] .campusSky,
+.campus[data-time="evening"] .campusSky {
+  opacity: 1;
+}
+.campus[data-time="noon"] .campusSun {
+  left: 38%;
+  bottom: min(79%, 32cqw);
+  box-shadow: 0 0 55px 24px #ffffff99;
+}
+.campus[data-time="noon"] .campusShore {
+  filter: saturate(1.12);
+}
+.campus[data-time="evening"] .campusSky {
+  background:
+    radial-gradient(circle at 31% 12%, #fffe 1px, transparent 1.5px) 0 0 / 127px 83px,
+    radial-gradient(circle at 65% 15%, #fffa 0.7px, transparent 1px) 0 0 / 83px 53px,
+    linear-gradient(#102e69, #2f68a8 32%, #99abdf 55%, #6682ba);
+}
+.campus[data-time="evening"] .campusSun {
+  left: 49%;
+  bottom: 27cqw;
+  width: 4.4%;
+  box-shadow: 0 0 29px 8px #fffde566;
+}
+.campus[data-time="evening"] .campusShore {
+  background-image: url("campus.svg#evening");
+}
+.campusClock,
+.dayPlan {
+  background: linear-gradient(122deg, #ffffff78, #ffffff29), var(--ice-panel);
+  border: 1px solid #ffffffd9;
+  box-shadow: var(--ice-rim), 0 8px 28px #1250811a;
+  -webkit-backdrop-filter: var(--ice-blur);
+  backdrop-filter: var(--ice-blur);
+}
+.campusClock {
+  position: absolute;
+  left: clamp(14px, 2.35vw, 38px);
+  top: clamp(14px, 2.35vw, 38px);
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  padding: 7px 16px;
+  gap: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.campusClock time {
+  font-size: 18px;
+  line-height: 1.4;
+}
+.campusClock span {
+  padding-left: 11px;
+  line-height: 1.2;
+  border-left: 1px solid #1756933b;
+}
+.dayPlan {
+  width: 42.5%;
+  padding: clamp(23px, 2.25vw, 36px);
+  border-radius: 25px;
+  background-color: color-mix(in srgb, var(--ice-panel), #f6fbff 48%);
+}
+#dayChoices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
+}
+#dayChoices button {
+  gap: 8px;
+  padding: 9px 4px;
+  font-weight: 620;
+}
+.dayIdeas {
+  display: grid;
+}
+.dayIdeas > div {
+  grid-area: 1 / 1;
+}
+/* Let the tallest message set the size so the controls stay still between choices. */
+.dayIdeas > [aria-hidden="true"] {
+  visibility: hidden;
+}
+.dayIdeas h3 {
+  margin: 0.95em 0 0.42em;
+  color: var(--ink);
+  font-size: clamp(21px, 1.9vw, 29px);
+  letter-spacing: -0.035em;
+  line-height: 1.38;
+}
+.dayIdeas p {
+  color: #284e70;
+  font-size: clamp(15px, 1.13vw, 17px);
+  line-height: 1.76;
+  text-wrap: pretty;
+}
+.dayIdeas h4 {
+  font-size: 15px;
+  margin: 1.1em 0 0.3em;
+  padding-top: 1em;
+  border-top: 1px solid #17569326;
+  color: #005dac;
+}
+@media (min-width: 901px) and (max-width: 1090px) {
+  #action .wrap {
+    width: 94%;
+  }
+  .dayPlan {
+    width: 45%;
+  }
+}
+@media (max-width: 900px) {
+  #action .wrap {
+    max-width: 680px;
+  }
+  #actionTitle {
+    font-size: clamp(23px, 7vw, 40px);
+  }
+  #action .kicker {
+    font-size: 11px;
+    gap: 10px;
+  }
+  .actionLead {
+    font-size: 15px;
+    line-height: 1.73;
+    text-align: left;
+  }
+  .actionLead + .actionLead {
+    margin-top: 7px;
+  }
+  .campus {
+    display: block;
+    padding: 0 0 10px;
+    border-radius: 24px;
+  }
+  .campusScene {
+    position: relative;
+    aspect-ratio: 1.57;
+  }
+  .campusShore {
+    background-size: 213% auto;
+  }
+  .campusSun {
+    width: 10%;
+    left: 25%;
+    bottom: 40cqw;
+  }
+  .campus[data-time="noon"] .campusSun {
+    left: 72%;
+    bottom: 50cqw;
+  }
+  .campus[data-time="evening"] .campusSun {
+    left: 75%;
+    bottom: 48cqw;
+    width: 7%;
+  }
+  .campusClock {
+    font-size: 12px;
+    padding: 5px 11px;
+    gap: 7px;
+  }
+  .campusClock span {
+    padding-left: 7px;
+  }
+  .campusClock time {
+    font-size: 14px;
+  }
+  .dayPlan {
+    position: relative;
+    margin: -4% 10px 0;
+    width: auto;
+    border-radius: 19px;
+    padding: clamp(15px, 4vw, 26px);
+  }
+  #dayChoices button {
+    font-size: 14px;
+    gap: 5px;
+    padding-block: 8px;
+  }
+  #dayChoices .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .dayIdeas h3 {
+    margin-top: 16px;
+    font-size: clamp(18px, 5.1vw, 24px);
+  }
+  .dayIdeas h4 {
+    margin-top: 0.8em;
+    padding-top: 0.8em;
+  }
+  .dayIdeas p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 575px) {
+  #action {
+    padding: 24px 0;
+  }
+  #actionTitle {
+    margin: 10px auto 13px;
+  }
+  .campus {
+    margin-top: 19px;
+  }
+  .actionEnd {
+    margin-top: 18px;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  #action {
+    padding: 27px 0;
+  }
+  #actionTitle {
+    margin: 9px 0 10px;
+    font-size: 40px;
+  }
+  .campus {
+    margin-top: 18px;
+    min-height: 386px;
+    padding-block: 20px;
+  }
+  .dayPlan {
+    padding-block: 22px;
+  }
+  .actionEnd {
+    margin-top: 13px;
+  }
+}
+/* Leave sky above the dome on short, wide projectors. */
+@media (min-width: 1250px) and (max-height: 800px) {
+  .campusShore {
+    background-size: 105% auto;
+  }
+  .campusSun {
+    left: 11%;
+    bottom: 20cqw;
+  }
+  .campus[data-time="evening"] .campusSun {
+    bottom: 23cqw;
+  }
+  .campusClock {
+    top: 16px;
+    left: 16px;
+  }
+}

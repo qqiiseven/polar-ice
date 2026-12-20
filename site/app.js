@@ -756,6 +756,14 @@ function future() {
   rangePaint("temp");
   press("ticks", t);
   $("degree").textContent = "+" + t + "°C";
+  // Compare adjacent simulated groups, including the lowest slider position.
+  const higher = a[Math.max(idx, 1)];
+  const lower = a[Math.max(idx - 1, 0)];
+  $("actionCase").textContent =
+    "模型中，全球升温幅度从 " + lower[0] + "°C 增至 " + higher[0] +
+    "°C，哈德逊湾" + regionName() + "的连续薄冰或无冰期";
+  $("actionDays").textContent =
+    "延长约 " + Math.round(higher[2] - lower[2]) + " 天";
   $("projection").innerHTML =
     "连续薄冰或无冰期　<span>偏差校正 <b>" +
     Math.round(bc) +
@@ -881,7 +889,14 @@ $("wheel").addEventListener("pointerdown", wheelRead);
 $("wheel").addEventListener("pointerleave", clearTip);
 
 const navbar = document.querySelector("header"),
-  links = [...document.querySelectorAll("header nav a")];
+  chapters = navbar.querySelector("nav"),
+  links = [...chapters.querySelectorAll("a")];
+let currentChapter;
+function positionChapter() {
+  if (!currentChapter || !currentChapter.offsetWidth) return;
+  chapters.style.setProperty("--tab-x", currentChapter.offsetLeft + "px");
+  chapters.style.setProperty("--tab-width", currentChapter.offsetWidth + "px");
+}
 function follow() {
   const target =
     links
@@ -892,14 +907,20 @@ function follow() {
       )
       .at(-1) || links[0];
   navbar.classList.toggle("frost", scrollY > 15);
+  if (target !== links[0] && timer) stop();
+  if (target === currentChapter) return;
+  currentChapter = target;
   links.forEach((a) => {
     a.classList.toggle("active", a === target);
     if (a === target) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
   });
-  if (target !== links[0] && timer) stop();
+  positionChapter();
 }
 follow();
+const chapterLayout = new ResizeObserver(positionChapter);
+chapterLayout.observe(chapters);
+links.forEach((link) => chapterLayout.observe(link));
 window.addEventListener("scroll", follow, { passive: true });
 const sources = $("sources");
 function info() {

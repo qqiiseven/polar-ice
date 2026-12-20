@@ -14,18 +14,20 @@
     <meta name="theme-color" content="#e3f4ff" />
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
-    <link rel="stylesheet" href="style.css?v=11" />
+    <link rel="stylesheet" href="style.css?v=12" />
     <script defer fetchpriority="high" src="polar.js?v=6"></script>
     <script defer src="globe.js?v=8"></script>
-    <script defer src="app.js?v=8"></script>
+    <script defer src="app.js?v=10"></script>
     <link rel="stylesheet" href="explore.css?v=7" />
     <link rel="stylesheet" href="wildlife.css?v=6" />
     <script defer src="explore.js?v=8"></script>
     <script defer src="wildlife.js?v=8"></script>
     <link rel="stylesheet" href="polar.css?v=7" />
-    <link rel="stylesheet" href="story.css?v=10" />
+    <link rel="stylesheet" href="story.css?v=11" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
-    <script defer src="story.js?v=8"></script>
+    <link rel="stylesheet" href="glass.css?v=2" />
+    <link rel="stylesheet" href="action.css?v=1" />
+    <script defer src="story.js?v=9"></script>
     <script defer src="seasonal.js?v=8"></script>
     <script defer src="ecosystem.js?v=8"></script>
   </head>
@@ -164,6 +166,19 @@
         <symbol id="i-rise" viewBox="0 0 24 24">
           <path d="M4 18l6-6 4 4 7-8m-6 0h6v6" />
         </symbol>
+        <symbol id="i-leaf" viewBox="0 0 24 24">
+          <path d="M5 18C-1 5 15 7 20.5 3 22 14 17 23 5 18Zm-2 3c3-5 7-8 12-10" />
+        </symbol>
+        <symbol id="i-bike" viewBox="0 0 24 24">
+          <circle cx="5" cy="16.5" r="4" /><circle cx="19" cy="16.5" r="4" />
+          <path d="m5 16.5 4-8h7l-4.5 8H5m6.5 0L7 5H5m2 0h2m10 11.5L15 4h3" />
+        </symbol>
+        <symbol id="i-meal" viewBox="0 0 24 24">
+          <path d="M2 11h20a10 10 0 0 1-20 0Zm6 10h8M6 8c-2-2 2-3 0-5m5 5c-2-2 2-3 0-6m3 9 5-8m-2 8 6-6" />
+        </symbol>
+        <symbol id="i-bulb" viewBox="0 0 24 24">
+          <path d="M9 16c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8H9Zm0 3h6m-5 3h4m-2-6V11L9.5 9m2.5 2 2.5-2" />
+        </symbol>
         <symbol id="i-snow" viewBox="0 0 24 24">
           <path
             d="M12 2v20m-3-17 3 3 3-3M9 19l3-3 3 3M3 7l18 10M3 17 21 7M4 11l4-1-1-4m10 12-1-4 4-1M4 13l4 1-1 4m10-12-1 4 4 1"
@@ -202,6 +217,9 @@
           <a href="#future" aria-label="升温实验" data-short="升温">
             <svg class="icon i-temp" aria-hidden="true"><use href="#i-temp" /></svg><span>升温实验</span>
           </a>
+          <a href="#action" aria-label="日常行动" data-short="行动">
+            <svg class="icon" aria-hidden="true"><use href="#i-leaf" /></svg><span>日常行动</span>
+          </a>
         </nav>
         <div class="tools">
           <button
@@ -213,7 +231,7 @@
             <svg aria-hidden="true" class="icon i-sound">
               <use href="#i-sound" />
             </svg></button
-          ><button class="source" data-info>
+          ><button class="source" aria-label="数据与方法" data-info>
             <svg aria-hidden="true" class="icon i-info">
               <use href="#i-info" /></svg
             ><span>数据与方法</span>
@@ -1175,6 +1193,61 @@
             CMIP6 历史及 SSP5-8.5
             模拟按升温水平分组。这里看的是区域冰厚，前面的少冰日历用的是海冰范围。模型没有预测北极熊数量或消失年份。
           </p>
+          <a class="storyNext" href="#action">回到校园，看看我们能做什么 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </div>
+      </section>
+      <section id="action" aria-labelledby="actionTitle">
+        <div class="wrap">
+          <div class="kicker">09 <b></b> BACK TO CAMPUS</div>
+          <h2 id="actionTitle">回到日常，<span>我们能做什么？</span></h2>
+          <p class="actionLead">
+            <a href="#future" id="actionResult" title="回到升温实验调整情景">
+              <span id="actionCase"></span><strong id="actionDays"></strong><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>
+            </a>
+          </p>
+          <p class="actionLead">二氧化碳在大气中累积，推动全球变暖，北极也随之失去更多海冰。减排可以从校园里的一天开始。</p>
+          <div class="campus" data-time="morning">
+            <div class="campusScene" aria-hidden="true">
+              <div class="campusSky"></div>
+              <div class="campusSun"></div>
+              <div class="campusShore"></div>
+              <div class="campusClock"><time>08:00</time><span>去地铁站</span></div>
+            </div>
+            <div class="dayPlan">
+              <div class="segments" id="dayChoices" role="group" aria-label="选择校园生活场景">
+                <button type="button" data-time="morning" aria-controls="commute" aria-pressed="true">
+                  <svg class="icon" aria-hidden="true"><use href="#i-bike" /></svg>出行
+                </button>
+                <button type="button" data-time="noon" aria-controls="lunch" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-meal" /></svg>用餐
+                </button>
+                <button type="button" data-time="evening" aria-controls="study" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-bulb" /></svg>用电
+                </button>
+              </div>
+              <div class="dayIdeas" aria-live="polite" aria-atomic="true">
+                <div id="commute">
+                  <h3>把一次短途打车换成骑行</h3>
+                  <p>下次去地铁站，提前十分钟出门，试着骑车过去。少坐一段燃油车，就少烧一些汽油，也少排一些二氧化碳。</p>
+                  <h4>和同学一起</h4>
+                  <p>在地图上标出校门口最难停自行车的地方，向学校建议增设车架。</p>
+                </div>
+                <div id="lunch" aria-hidden="true">
+                  <h3>拿不准吃多少，先点小份</h3>
+                  <p>午饭先少盛一点，不够再添。倒掉半碗饭，种稻、运输和蒸饭时用掉的能源也跟着浪费了。</p>
+                  <h4>和同学一起</h4>
+                  <p>问问大家最常剩下哪道菜，建议食堂给它加一个半份选项。</p>
+                </div>
+                <div id="study" aria-hidden="true">
+                  <h3>最后离开，顺手关灯</h3>
+                  <p>晚自习结束，确认教室里没人了，再关掉能手动控制的灯。如果电力来自燃煤或燃气机组，节电也能减少碳排放。</p>
+                  <h4>和同学一起</h4>
+                  <p>如果空教室经常整夜亮灯，记下教室号和时段，请后勤调整照明定时。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="actionEnd">这周，你愿意先试哪一件？</p>
         </div>
       </section>
     </main>
@@ -1316,6 +1389,16 @@
           蓝条和年轮位置取自平均退冰日与结冰日，时长单独取连续薄冰或无冰期的均值，结冰时间可能跨年。数字为模拟均值，无法指定实际发生年份。12
           月 10 日的插画根据这一天与偏差校正组平均结冰日的先后关系切换。冰厚 10
           厘米是模型指标，不能据此判断北极熊能否上冰。
+        </p>
+        <h4>09　日常行动</h4>
+        <p>
+          沿用升温实验选定的地区和偏差校正结果，与低 0.5°C 的组比较。选中最低的 +1°C 时，与 +1.5°C 组比较。
+          先求两组连续薄冰或无冰期均值之差，再取整。这个差值描述两种全球升温情景，不用于估算个人行动能保留多少海冰。
+        </p>
+        <p>
+          北极海冰面积与累计二氧化碳排放的关系见
+          <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/">IPCC 第六次评估报告第一工作组第九章</a>。
+          校园场景参考联合国<a href="https://www.un.org/zh/actnow/ten-actions">《为健康的地球采取行动》</a>，插画为校园生活示意。
         </p>
         <a href="https://github.com/qqiiseven/polar-ice" class="code"
           >查看源代码
