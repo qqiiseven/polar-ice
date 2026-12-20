@@ -1,4 +1,5 @@
 import { stage } from "./stage.js";
+import { mountGuide } from "./guide.js";
 import { names } from "./actors.js";
 import { clamp } from "./pack.js";
 const by = (id) => document.getElementById(id),
@@ -42,32 +43,8 @@ let sim,
   dirty = true,
   coast = 0,
   toastTimer;
-// Each row describes one activity in the illustrated scene, not a survival score.
-// Match the five animation bands in actors.js. Other animals stay comparable
-// when the camera follows just one animal or the underwater view hides pins.
-const content = {
-  bear: [
-    ["岸边休息", "limited", "捕猎受限", "海冰退远了，熊在岸上难以伏击海豹。"],
-    ["入水游泳", "limited", "捕猎受限", "冰上猎场变少，游到下一块冰也更耗能。"],
-    ["观察冰缘", "mixed", "猎场零散", "浮冰可供落脚，但冰缝阻隔了猎场。"],
-    ["冰面行走", "favorable", "利于捕猎", "大块浮冰让熊能在冰上搜寻海豹。"],
-    ["俯身守候", "favorable", "利于捕猎", "有了稳定冰面，熊可以守在海豹呼吸孔旁。"],
-  ],
-  seal: [
-    ["水中游动", "limited", "休息受限", "离水休息难。春季冰雪早融还可能破坏育幼雪穴。"],
-    ["探头换气", "limited", "休息受限", "探头换气容易，但能上去休息的浮冰少。"],
-    ["冰缘探头", "mixed", "需找浮冰", "冰隙方便换气，休息还得找稳固的浮冰。"],
-    ["浮冰休息", "favorable", "利于休息", "浮冰能让海豹离开水面，休息和换毛。"],
-    ["冰上警戒", "favorable", "利于休息", "稳固的冰面可供休息，春季挖育幼雪穴还需厚雪。"],
-  ],
-  beluga: [
-    ["畅游海湾", "favorable", "换气方便", "白鲸用肺呼吸，水面开阔就不必找冰隙。"],
-    ["浅水巡游", "favorable", "换气方便", "浮冰之间有大片水面，白鲸容易上浮呼吸。"],
-    ["浮出换气", "favorable", "换气方便", "冰间水道畅通，白鲸可沿途上浮呼吸。"],
-    ["穿行冰道", "mixed", "依赖冰隙", "水道相连时能上浮，冰缝合拢就可能受困。"],
-    ["冰下潜游", "limited", "换气受限", "连片海冰挡住水面，白鲸要找到开口才能呼吸。"],
-  ],
-};
+const trial = window.iceTrial;
+const currentScene = () => window.iceScene(s.ice * 100);
 const signs = { limited: "!", mixed: "≈", favorable: "✓" };
 const indicators = [...tabs, ...pins].map((button) => {
   const species = button.dataset.who || button.dataset.pin;
@@ -87,21 +64,11 @@ const indicators = [...tabs, ...pins].map((button) => {
   }
   return { button, species, icon, text };
 });
-// This extra scenario assumes both stable floes and an open lead. It is
-// an illustration, not a threshold inferred from the daily extent record.
-const openLead = ["穿行冰道", "favorable", "换气方便", "示意场景中水道相连，白鲸可以沿途上浮换气。"];
-const balanced = () => {
-  const tenths = Math.round(s.ice * 1000); // Same precision as the slider.
-  return tenths >= 600 && tenths <= 750;
-};
-const activity = (id, band) =>
-  id === "beluga" && balanced() ? openLead : content[id][band];
-let shownLevel = -1;
-function showEffects(band) {
-  const success = balanced();
-  const key = success ? 5 : band;
-  if (shownLevel === key) return;
-  shownLevel = key;
+let shownScene;
+function showEffects(scene) {
+  if (shownScene === scene) return;
+  shownScene = scene;
+  const success = scene.balanced;
   const challenge = by("iceChallenge");
   challenge.dataset.solved = String(success);
   challenge.querySelector("b").textContent = success ? "三种活动条件均满足" : "情景挑战";
@@ -109,7 +76,7 @@ function showEffects(band) {
     ? "示意中浮冰稳固，水道相连"
     : "拖动滑块，试着点亮三个绿勾";
   for (const { button, species, icon, text } of indicators) {
-    const [, effect, impact, cause] = activity(species, band);
+    const [, effect, impact, cause] = scene[species];
     button.dataset.effect = effect;
     icon.textContent = signs[effect];
     text.data = impact;
@@ -117,8 +84,7 @@ function showEffects(band) {
     button.setAttribute("aria-label", "跟随" + names[species] + "，" + impact);
   }
 }
-const level = () =>
-  s.ice < 0.15 ? 0 : s.ice < 0.36 ? 1 : s.ice < 0.56 ? 2 : s.ice < 0.8 ? 3 : 4;
+const level = () => currentScene().band;
 const obs = () => {
   const y = by("bearYear").value || 2025,
     d = Number(by("bearDay").value);
@@ -137,9 +103,9 @@ function toast(msg, ms = 2300) {
 }
 function updateUI() {
   const id = s.selected,
-    band = level(),
-    [name, , impact, desc] = activity(id, band);
-  showEffects(band);
+    scene = currentScene(),
+    [name, , impact, desc] = scene[id];
+  showEffects(scene);
   const actor = sim?.actors.props[id];
   const guided = !!actor?.goal;
   let status = name,
@@ -246,6 +212,7 @@ function setIce(value, fromRecord = false) {
   observing = fromRecord;
   s.pointing = false;
   s.ice = clamp(value / 100);
+  trial.set(fromRecord ? null : value, "polar");
   sim?.actors.cancel();
   updateUI();
 }
@@ -482,6 +449,7 @@ function bind() {
     yearState("idle");
     if (observing) {
       observing = false;
+      trial.set(s.ice * 100, "polar");
       updateUI();
     } else observed();
   };
@@ -669,12 +637,13 @@ function launch() {
     return;
   }
   try {
-    const { amount } = obs();
+    const amount = trial.value ?? obs().amount;
     if (amount != null) s.ice = clamp(amount / 100);
     sim = stage(canvas, pins, s);
     pause(paused);
     bind();
-    observed();
+    if (trial.value == null) observed();
+    else setIce(trial.value);
     sim.render(0, 1, 0.01, true);
     lastIce = s.ice;
     el.dataset.ready = true;
@@ -710,9 +679,15 @@ function launch() {
     resume();
   });
 }
-// First launch already reads the shared date. A return from another chapter
-// also ends any manual experiment and brings the full scene back into view.
+// The guide may be used before the 3D canvas has entered the viewport.
+window.addEventListener("atlas-trial", ({ detail }) => {
+  if (detail === "polar" || failed || !sim) return;
+  if (melting) melt(false);
+  if (trial.value == null) observed();
+  else setIce(trial.value);
+});
 window.addEventListener("atlas-observe", () => {
+  trial.set(null, "polar");
   if (failed || !sim) return;
   overview();
   observed();
@@ -734,3 +709,4 @@ new IntersectionObserver(
   },
   { rootMargin: "0px", threshold: 0.01 },
 ).observe(el);
+mountGuide();

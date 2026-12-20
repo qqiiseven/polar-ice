@@ -428,13 +428,14 @@ export function makeBear() {
   function update({
     time = 0,
     dt = 1 / 60,
+    sample = false,
     mode = "stand",
     action = "",
     phase = 0,
     speed = 0,
     look = 0,
   } = {}) {
-    const transition = initialized && dt < 0.25 ? 1 - Math.exp(-15 * dt) : 1;
+    const transition = initialized && !sample && dt < 0.25 ? 1 - Math.exp(-15 * dt) : 1;
     for (const key of states)
       weight[key] = mix(weight[key] ?? 0, mode === key ? 1 : 0, transition);
     gaze = mix(gaze, clamp(look, -1, 1), transition);
@@ -442,7 +443,7 @@ export function makeBear() {
     const { walk, rest, hunt, swim, jump } = weight;
     const strideLength = 1.06;
     const pace = clamp(Math.abs(speed) / strideLength, 0.22, 2.1);
-    stride = (stride + tau * pace * dt * walk) % tau;
+    stride = sample ? time * tau * pace : (stride + tau * pace * dt * walk) % tau;
     const a = clamp(phase);
     const pulse = smooth(a / 0.27) * smooth((1 - a) / 0.23);
     const wave = action === "wave" ? pulse : 0;
@@ -450,7 +451,7 @@ export function makeBear() {
     const splash = action === "splash" ? pulse : 0;
     // Integrate the extra stroke speed. Multiplying absolute time by a
     // changing frequency would make a late click jump several cycles.
-    stroke = (stroke + dt * (4.1 + 2.9 * splash)) % tau;
+    stroke = sample ? time * 4.1 : (stroke + dt * (4.1 + 2.9 * splash)) % tau;
     surface.material.roughness = 0.91 - 0.34 * swim;
     surface.material.color.setRGB(
       1 - 0.18 * swim,

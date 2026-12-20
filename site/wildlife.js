@@ -1,5 +1,5 @@
 "use strict";
-// Only the regional ice series is measured. The four illustrated situations
+// Only the regional ice series is measured. The five illustrated situations
 // are examples of how each species uses ice and open water.
 (() => {
   const animals = {
@@ -7,32 +7,24 @@
       name: "北极熊",
       poses: [
         [
-          "上岸等待",
-          "岸边休息",
-          "岸边休息的北极熊",
           "北极熊在岸上很难接近海豹。若海湾迟迟不结冰，它就得靠储存的脂肪再撑一段时间。",
-          { label: "捕猎受限", tone: "limited", headline: "冰上捕猎的机会少了" },
+          "冰上捕猎的机会少了",
         ],
         [
-          "游过海面",
-          "入水游泳",
-          "在开阔水域游泳的北极熊",
           "当浮冰相隔很远，北极熊可能得游到下一块冰上去找猎物。游过同样的距离比在冰上走更耗能。",
-          { label: "游泳耗能", tone: "limited", headline: "游得越远，消耗越大" },
+          "游得越远，消耗越大",
         ],
         [
-          "跨越浮冰",
-          "跨越浮冰",
-          "跃过两块浮冰间隙的北极熊",
+          "一小块冰能让北极熊暂时停下来观察。要沿着冰面追踪海豹，它还需要相互靠近、能连成一片的浮冰。",
+          "有冰可站，猎场却很零散",
+        ],
+        [
           "大块浮冰能让北极熊落脚、搜寻海豹。冰块之间的水道如果太宽，它就得绕路或下水。",
-          { label: "有冰可站", tone: "good", headline: "能上冰寻找海豹，但要跨过冰缝" },
+          "能上冰寻找海豹，但要跨过冰缝",
         ],
         [
-          "守候猎物",
-          "冰上伏猎",
-          "俯身守在海豹呼吸孔旁的北极熊",
           "稳固的冰面让北极熊能守在海豹的呼吸孔旁。海豹上浮换气时，北极熊就有机会捕猎、补充脂肪。",
-          { label: "利于捕猎", tone: "good", headline: "有了伏击海豹的平台" },
+          "有了伏击海豹的平台",
         ],
       ],
     },
@@ -40,32 +32,24 @@
       name: "环斑海豹",
       poses: [
         [
-          "水下游动",
-          "潜入水中",
-          "开阔水面下游动的环斑海豹",
           "海豹仍能下水觅食，但缺少能爬上去休息的冰面。若春季育幼时就已融冰，幼崽还可能失去雪穴的庇护。",
-          { label: "冰上休息难", tone: "limited", headline: "难找休息的冰面" },
+          "难找休息的冰面",
         ],
         [
-          "浮出水面",
-          "水面换气",
-          "在碎冰间探出头的环斑海豹",
           "开阔水面方便海豹探头换气。可如果只剩小块碎冰，能让它们爬上去休息的地方就少了。",
-          { label: "休息地少", tone: "limited", headline: "换气容易，上冰休息难" },
+          "换气容易，上冰休息难",
         ],
         [
-          "冰上换毛",
-          "冰上休息",
-          "趴在浮冰上晒太阳的环斑海豹",
+          "海豹可以从冰缝里探出头呼吸。要爬出水面休息，还得找到能承受身体重量的浮冰。",
+          "换气容易，休息还得找浮冰",
+        ],
+        [
           "较大的浮冰能让海豹离水休息。到了换毛季，它们还会长时间趴在冰上晒太阳。",
-          { label: "能上冰休息", tone: "good", headline: "能上冰休息、换毛" },
+          "能上冰休息、换毛",
         ],
         [
-          "雪穴育幼",
-          "冰上栖息",
-          "环斑海豹与白色幼崽躲在雪穴中",
           "春季育幼时，稳定的冰面上还要有足够厚的积雪，母海豹才能挖出雪穴，让幼崽避寒、躲避天敌。",
-          { label: "利于休息", tone: "good", headline: "能上冰休息，育幼还得有雪" },
+          "能上冰休息，育幼还得有雪",
         ],
       ],
     },
@@ -73,44 +57,35 @@
       name: "白鲸",
       poses: [
         [
-          "河口活动",
-          "河口伴游",
-          "在浅水河口游动的白鲸母子",
           "夏季白鲸常在西哈德逊湾的河口聚集。开阔水面方便换气，但仅凭这一点，无法判断白鲸能否找到足够的食物。",
-          { label: "换气方便", tone: "good", headline: "开阔水面方便换气" },
+          "开阔水面方便换气",
         ],
         [
-          "浮出换气",
-          "浮出换气",
-          "在零散浮冰间上浮喷气的白鲸",
-          "白鲸用肺呼吸，必须定期回到水面。浮冰稀疏时，它能就近上浮换气，不必专门寻找冰层上的开口。",
-          { label: "容易上浮", tone: "good", headline: "浮冰之间就能上浮呼吸" },
+          "浮冰稀疏时，白鲸能在大片开阔水域巡游，沿途都有浮出水面换气的机会。",
+          "巡游途中随时能换气",
         ],
         [
-          "穿行冰道",
-          "穿行冰道",
-          "沿浮冰之间的水道游动的白鲸",
+          "白鲸要定期上浮呼吸。浮冰间有足够的开口时，它能就近换气，再回到水下。",
+          "浮冰之间就能上浮呼吸",
+        ],
+        [
           "只要冰间的水道相连，白鲸就能沿途游动、换气。全湾冰量相同，附近的水道也可能一条通畅、一条封闭。",
-          { label: "需通畅水道", tone: "mixed", headline: "能否换气，要看水道" },
+          "能否换气，要看水道",
         ],
         [
-          "寻找冰隙",
-          "冰下寻隙",
-          "游向冰层上方透光裂口的白鲸",
           "白鲸能在冰下游动，却不能穿过整块冰呼吸。若风把冰缝合拢，白鲸就可能因找不到换气口而受困。",
-          { label: "换气受限", tone: "limited", headline: "冰缝一合，换气就难了" },
+          "冰缝一合，换气就难了",
         ],
       ],
     },
   };
   const lab = $("habitat"),
     slider = $("iceShare"),
-    frame = $("wildFrame");
+    shot = $("activeShot");
+  const trial = window.iceTrial;
   let animal = "bear",
-    manual = null,
     meltTimer = null,
-    lastObservation = null,
-    previousSlide = "";
+    lastObservation = null;
   const observed = () => daily[years[ix]][dayIndex];
   const selectedDate = () => {
     const m = cal.findIndex((end) => end > dayIndex);
@@ -118,25 +93,23 @@
       years[ix] + " 年 " + m + " 月 " + (dayIndex + 1 - cal[m - 1]) + " 日"
     );
   };
-  const boundaries = () => [0, cut, 55, 80, 100];
-  // Describe the task in this illustration, not the animal's survival odds.
-  function outcome(node, pose) {
-    node.dataset.tone = pose ? pose[4].tone : "missing";
-    node.textContent = pose ? pose[4].label : "无法判断";
+  function outcome(node, activity) {
+    const tone = activity?.[1] ?? "missing";
+    node.dataset.tone = tone === "favorable" ? "good" : tone;
+    node.textContent = activity?.[2] ?? "无法判断";
   }
-  const poses = Array.from({ length: 4 }, (_, i) => {
+  const examples = [0, 23, 40, 68, 100];
+  const poses = examples.map((percent) => {
     const b = document.createElement("button");
     b.innerHTML =
-      '<span class="wildShot" data-pose="' + i + '"></span><span class="iceEffect"></span>';
-    b.onclick = () => {
-      const edges = boundaries();
-      manualValue([0, Math.round((edges[1] + edges[2]) / 2), 67, 100][i]);
-    };
+      '<span class="wildShot" data-pose="' + iceScene(percent).pose + '"></span><span class="iceEffect"></span>';
+    b.firstElementChild.dataset.ice = percent;
+    b.onclick = () => manualValue(percent);
     $("poseOptions").append(b);
     return b;
   });
   // A section through an illustrative ice edge. The extent of the ice strip
-  // follows the slider at every input event, independently of the photo changes.
+  // follows the slider at every input event, independently of the animation.
   const strip = $("iceStrip");
   function sea(v) {
     const w = strip.clientWidth,
@@ -244,7 +217,7 @@
     });
   }
   function updatePair() {
-    const idx = iceLevel(observed());
+    const idx = iceScene(observed())?.pose ?? -1;
     $("homeShot").dataset.animal = animal;
     $("homeShot").dataset.pose = idx;
     $("homeShot").hidden = idx < 0;
@@ -254,24 +227,26 @@
     ]) {
       const root = $(id),
         img = root.querySelector(".bearArt"),
-        k = iceLevel(daily[years[j]][dayIndex]);
-      const pose = animals[animal].poses[k];
+        value = daily[years[j]][dayIndex],
+        scene = iceScene(value),
+        k = scene?.pose ?? -1;
       root.dataset.animal = animal;
       img.dataset.pose = k;
+      img.dataset.ice = value ?? "";
       img.setAttribute(
         "aria-label",
-        pose ? pose[2] + "，场景示意" : "当日海冰缺测",
+        scene ? animals[animal].name + " · " + scene[animal][0] + "，场景示意" : "当日海冰缺测",
       );
-      root.querySelector(".stateLabel").textContent = pose
-        ? pose[1]
-        : "当日缺测";
+      root.querySelector(".stateLabel").textContent = scene?.[animal][0] ?? "当日缺测";
       const impact = root.querySelector(".pairImpact");
-      if (impact) outcome(impact, pose);
+      if (impact) outcome(impact, scene?.[animal]);
     }
   }
   function draw() {
-    const value = manual ?? observed(),
-      k = iceLevel(value),
+    const manual = trial.value,
+      value = manual ?? observed(),
+      scene = iceScene(value),
+      k = scene?.band ?? -1,
       species = animals[animal];
     const mode =
       manual != null ? "manual" : value == null ? "missing" : "observed";
@@ -301,38 +276,35 @@
       (observed() == null ? " · 缺测" : " · " + observed().toFixed(1) + "%");
     $("resetHabitat").disabled = manual == null;
     const pose = species.poses[k];
-    const edges = boundaries();
+    const activity = scene?.[animal];
+    const caption = document.querySelector("#habitat .dragCaption b");
+    caption.textContent = scene?.balanced ? "✓ 三种活动条件均满足" : "← 拖动看变化 →";
+    caption.style.color = scene?.balanced ? "var(--mint)" : "";
     poses.forEach((button, i) => {
-      const option = species.poses[i];
+      const example = iceScene(examples[i])[animal];
       button.setAttribute("aria-pressed", i === k);
-      outcome(button.lastElementChild, option);
-      button.title = option[0] + " · " + edges[i] + "% 至 " + edges[i + 1] + "%";
-      button.setAttribute("aria-label", button.title + "，" + option[4].label);
+      outcome(button.lastElementChild, i === k ? activity : example);
+      button.title = examples[i] + "% · " + example[0];
+      button.setAttribute("aria-label", button.title + "，" + example[2]);
     });
     for (const button of buttons) {
-      outcome(button.querySelector(".iceEffect"), animals[button.dataset.animal].poses[k]);
+      outcome(button.querySelector(".iceEffect"), scene?.[button.dataset.animal]);
     }
-    $("wildName").textContent = pose ? species.name + " · " + pose[0] : species.name;
-    $("animalState").textContent = pose ? pose[4].headline : "当天缺少记录";
-    $("photoIndex").textContent = pose ? "0" + (k + 1) + " / 04" : "";
+    const channel = scene?.balanced && animal === "beluga";
+    const headline = channel ? "水道相连，沿途都能换气" : pose?.[1] ?? "当天缺少记录";
+    $("wildName").textContent = activity ? species.name + " · " + activity[0] : species.name;
+    $("animalState").textContent = headline;
+    $("photoIndex").textContent = pose ? "0" + (k + 1) + " / 05" : "";
     $("animalImpact").textContent = pose
-      ? pose[3]
+      ? (channel ? activity[3] : pose[0])
       : "这一天没有海冰记录。可以拖动滑块试验不同冰况，或在下方改选日期。";
-    frame.setAttribute(
+    shot.setAttribute(
       "aria-label",
-      pose ? pose[2] + "，" + pose[4].headline + "，生态示意" : "当日冰况缺测",
+      pose ? species.name + " · " + activity[0] + "，" + headline + "，生态示意" : "当日冰况缺测",
     );
-    const key = animal + k;
-    if (previousSlide !== key) {
-      const shot = $("activeShot");
-      shot.dataset.pose = k;
-      if (!reduce.matches && previousSlide && k >= 0)
-        shot.animate([{ opacity: 0.32 }, { opacity: 1 }], {
-          duration: 185,
-          easing: "ease-out",
-        });
-      previousSlide = key;
-    }
+    shot.dataset.pose = scene?.pose ?? -1;
+    shot.dataset.ice = value ?? "";
+    window.dispatchEvent(new Event("atlas-wildlife"));
     sea(value);
   }
   function stopMelt() {
@@ -344,8 +316,7 @@
   function manualValue(v) {
     stopMelt();
     stop();
-    manual = clamp(v, 0, 100);
-    draw();
+    trial.set(clamp(v, 0, 100), "habitat");
   }
   slider.addEventListener("input", () => manualValue(+slider.value));
   slider.addEventListener("pointerdown", stopMelt);
@@ -355,20 +326,17 @@
       return;
     }
     stop();
-    manual = 100;
-    draw();
+    trial.set(100, "habitat");
     $("playMelt").innerHTML = icon("pause") + "暂停退冰";
     $("playMelt").setAttribute("aria-pressed", "true");
     meltTimer = setInterval(() => {
-      manual = Math.max(0, manual - 1);
-      draw();
-      if (manual === 0) stopMelt();
+      trial.set(Math.max(0, trial.value - 1), "habitat");
+      if (trial.value === 0) stopMelt();
     }, 100);
   };
   $("resetHabitat").onclick = () => {
     stopMelt();
-    manual = null;
-    draw();
+    trial.set(null, "habitat");
   };
   const buttons = [...$("animalTabs").children];
   for (const button of buttons) {
@@ -376,35 +344,116 @@
     effect.className = "iceEffect";
     button.append(effect);
   }
+
+  // The comparison reads #pairAnimal. Keep it in sync whichever chapter
+  // selected the animal, including the link from the 3D world.
+  const select = $("pairAnimal"), picker = $("pairPicker"), menu = $("pairChoices");
+  const portrait = picker.querySelector(".wildShot");
+  const choices = Array.from(select.options, option => {
+    const item = document.createElement("div");
+    item.setAttribute("role", "option");
+    item.dataset.animal = option.value;
+    item.id = "pairChoice-" + option.value;
+    const avatar = document.createElement("span");
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.className = "wildShot";
+    avatar.dataset.pose = { bear: 1, seal: 2, beluga: 0 }[option.value];
+    item.append(avatar, option.text);
+    item.onclick = () => changeAnimal(option.value);
+    menu.append(item);
+    return item;
+  });
+  let cursor;
+  function closePicker() {
+    menu.hidden = true;
+    picker.setAttribute("aria-expanded", "false");
+    picker.removeAttribute("aria-activedescendant");
+  }
+  function syncPicker() {
+    closePicker();
+    select.value = animal;
+    const name = select.selectedOptions[0].text;
+    picker.querySelector(".pickerName").textContent = name;
+    picker.setAttribute("aria-label", "选择同日对照动物，当前为" + name);
+    portrait.dataset.animal = animal;
+    portrait.dataset.pose = choices[select.selectedIndex].firstElementChild.dataset.pose;
+    for (const item of choices)
+      item.setAttribute("aria-selected", item.dataset.animal === animal);
+  }
+  function highlight(index, keyboard) {
+    cursor = (index + choices.length) % choices.length;
+    picker.setAttribute("aria-activedescendant", choices[cursor].id);
+    choices.forEach((item, i) => item.classList.toggle("keyFocus", keyboard && cursor === i));
+  }
+  function openPicker() {
+    picker.focus({ preventScroll: true });
+    picker.setAttribute("aria-expanded", "true");
+    menu.hidden = false;
+    highlight(select.selectedIndex, false);
+    const box = picker.getBoundingClientRect();
+    const head = menu.offsetParent.getBoundingClientRect();
+    const left = box.left - head.left + (box.width - menu.offsetWidth) / 2;
+    menu.style.left = Math.max(0, Math.min(left, head.width - menu.offsetWidth)) + "px";
+    menu.classList.toggle("above", head.bottom + menu.offsetHeight + 10 > innerHeight);
+  }
+  picker.onclick = () => menu.hidden ? openPicker() : closePicker();
+  picker.onkeydown = (e) => {
+    const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (delta || e.key === "Home" || e.key === "End") {
+      if (menu.hidden) openPicker();
+      highlight(delta ? cursor + delta : e.key === "Home" ? 0 : choices.length - 1, true);
+    } else if (!menu.hidden && (e.key === "Enter" || e.key === " ")) {
+      changeAnimal(choices[cursor].dataset.animal);
+    } else if (!menu.hidden && e.key === "Escape") {
+      closePicker();
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  // Keep keyboard focus on the trigger while clicking an option.
+  menu.onmousedown = e => e.preventDefault();
+  picker.onblur = closePicker;
+  document.addEventListener("pointerdown", e => {
+    if (!menu.hidden && !picker.contains(e.target) && !menu.contains(e.target)) closePicker();
+  });
+  window.addEventListener("resize", () => {
+    if (!menu.hidden) closePicker();
+  });
+  syncPicker();
+  select.hidden = true;
+  picker.hidden = false;
   function changeAnimal(id) {
     animal = id;
     for (const btn of buttons)
       btn.setAttribute("aria-pressed", btn.dataset.animal === animal);
-    $("pairAnimal").value = animal;
+    syncPicker();
     updatePair();
     draw();
     window.dispatchEvent(new Event("atlas-animal"));
   }
   for (const button of buttons)
     button.onclick = () => changeAnimal(button.dataset.animal);
-  $("pairAnimal").onchange = (e) => changeAnimal(e.target.value);
+  select.onchange = (e) => changeAnimal(e.target.value);
   $("guideLink").onclick = () => {
     stopMelt();
-    manual = null;
     changeAnimal($("polar").dataset.selected);
   };
   function syncObserved() {
     const point = years[ix] + "-" + dayIndex;
     if (point !== lastObservation) {
-      manual = null;
       stopMelt();
       lastObservation = point;
+      trial.set(null, "habitat");
     }
     updatePair();
     draw();
   }
   window.addEventListener("atlas-scene", syncObserved);
-  new ResizeObserver(() => sea(manual ?? observed())).observe(strip);
+  window.addEventListener("atlas-trial", ({ detail }) => {
+    if (detail === "polar" && meltTimer !== null) stopMelt();
+    draw();
+  });
+  new ResizeObserver(() => sea(trial.value ?? observed())).observe(strip);
   new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting && meltTimer !== null) stopMelt();
   }).observe(slider);

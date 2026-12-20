@@ -338,9 +338,60 @@ $("sameYear").onclick = () => {
 };
 new ResizeObserver(historyPlot).observe($("history"));
 
-// Both illustrated comparisons use the same bins, not biological thresholds.
-const iceLevel = (v) =>
-  v == null ? -1 : v < cut ? 0 : v < 55 ? 1 : v < 80 ? 2 : 3;
+// Each row describes one activity in the illustrated scene, not a survival score.
+// The two views share labels, even when two 3D actions use the same illustration.
+const iceActivities = {
+  bear: [
+    ["岸边休息", "limited", "捕猎受限", "海冰退远了，熊在岸上难以伏击海豹。"],
+    ["入水游泳", "limited", "捕猎受限", "冰上猎场变少，游到下一块冰也更耗能。"],
+    ["观察冰缘", "mixed", "猎场零散", "浮冰可供落脚，但冰缝阻隔了猎场。"],
+    ["冰面行走", "favorable", "利于捕猎", "大块浮冰让熊能在冰上搜寻海豹。"],
+    ["俯身守候", "favorable", "利于捕猎", "有了稳定冰面，熊可以守在海豹呼吸孔旁。"],
+  ],
+  seal: [
+    ["水中游动", "limited", "休息受限", "离水休息难。春季冰雪早融还可能破坏育幼雪穴。"],
+    ["探头换气", "limited", "休息受限", "探头换气容易，但能上去休息的浮冰少。"],
+    ["冰缘探头", "mixed", "需找浮冰", "冰隙方便换气，休息还得找稳固的浮冰。"],
+    ["浮冰休息", "favorable", "利于休息", "浮冰能让海豹离开水面，休息和换毛。"],
+    ["冰上警戒", "favorable", "利于休息", "稳固的冰面可供休息，春季挖育幼雪穴还需厚雪。"],
+  ],
+  beluga: [
+    ["畅游海湾", "favorable", "换气方便", "白鲸用肺呼吸，水面开阔就不必找冰隙。"],
+    ["浅水巡游", "favorable", "换气方便", "浮冰之间有大片水面，白鲸容易上浮呼吸。"],
+    ["浮出换气", "favorable", "换气方便", "冰间水道畅通，白鲸可沿途上浮呼吸。"],
+    ["穿行冰道", "mixed", "依赖冰隙", "水道相连时能上浮，冰缝合拢就可能受困。"],
+    ["冰下潜游", "limited", "换气受限", "连片海冰挡住水面，白鲸要找到开口才能呼吸。"],
+  ],
+};
+const iceScenes = [0, 1, 1, 2, 3].map((pose, band) => ({
+  pose, band, balanced: false,
+  bear: iceActivities.bear[band],
+  seal: iceActivities.seal[band],
+  beluga: iceActivities.beluga[band],
+}));
+const openWaterScene = {
+  ...iceScenes[3], balanced: true,
+  beluga: ["穿行冰道", "favorable", "换气方便", "示意场景中水道相连，白鲸可以沿途上浮换气。"],
+};
+// Match the displayed tenths. The calendar cutoff counts days independently.
+function iceScene(percent) {
+  if (percent == null) return null;
+  const n = Math.round(percent * 10);
+  if (n >= 600 && n <= 750) return openWaterScene;
+  return iceScenes[n < 150 ? 0 : n < 360 ? 1 : n < 560 ? 2 : n < 800 ? 3 : 4];
+}
+
+// Both sliders edit the same hypothetical percentage. Null follows the date.
+window.iceTrial = {
+  value: null,
+  set(percent, source) {
+    const next = percent == null ? null : Math.round(percent * 10) / 10;
+    if (this.value === next) return;
+    this.value = next;
+    window.dispatchEvent(new CustomEvent("atlas-trial", { detail: source }));
+  },
+};
+
 function count(y) {
   let d = daily[y];
   return d.includes(null) ? null : d.filter((x) => x < cut).length;

@@ -779,8 +779,10 @@ input[type="range"]:hover::-webkit-slider-thumb {
 }
 
 /* The following chapters share the same axes and interaction palette. */
+/* Split the gap between the previous link and the next chapter heading.
+   Anchor jumps retain only the larger, upper part below the fixed header. */
 .section {
-  padding: clamp(76px, 8vw, 136px) 0;
+  padding-block: clamp(32px, 3vw, 42px) clamp(12px, 1.5vw, 22px);
 }
 h2 {
   font-size: clamp(42px, 4.2vw, 72px);
@@ -1032,9 +1034,6 @@ h3 {
   max-width: min(40%, 455px);
   color: #264e72;
   font-weight: 500;
-}
-.census {
-  padding-top: clamp(50px, 6vw, 105px);
 }
 .pair {
   display: grid;
@@ -2062,9 +2061,6 @@ dialog > .row {
     font-size: clamp(35px, 8.4vw, 49px);
     margin: 15px 0;
   }
-  .section {
-    padding: 61px 0;
-  }
   .pair,
   .lab {
     display: flex;
@@ -2200,9 +2196,6 @@ dialog > .row {
   }
   .bearcover h2 {
     font-size: clamp(25px, 6.9vw, 36px);
-  }
-  .census {
-    padding-top: 30px;
   }
   .census .map {
     aspect-ratio: 1.42;

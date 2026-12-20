@@ -9,7 +9,6 @@ export function random(seed) {
   return () =>
     (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 }
-const rand = random(983);
 const iceMaterial = new T.MeshStandardMaterial({
   vertexColors: true,
   flatShading: true,
@@ -64,7 +63,7 @@ function cell(points, j) {
   }
   return v.map(([a, b]) => [a - x, b - z]);
 }
-function slab(poly, thickness) {
+function slab(poly, thickness, rand) {
   const { tri, mesh } = geometry(),
     top = [],
     bevel = [],
@@ -105,7 +104,7 @@ function slab(poly, thickness) {
   });
   return mesh();
 }
-function beach() {
+function beach(rand) {
   const { tri, mesh } = geometry(),
     n = 27,
     upper = [],
@@ -168,6 +167,8 @@ function beach() {
   return m;
 }
 export function pack(scene) {
+  // Both the full world and the guide use the same coastline and floes.
+  const rand = random(983);
   const points = [
     [-1.84, -0.38],
     [2.58, -0.95],
@@ -197,14 +198,14 @@ export function pack(scene) {
   }
   const group = new T.Group();
   scene.add(group);
-  const island = beach();
+  const island = beach(rand);
   group.add(island);
   const blocks = [];
   points.forEach(([x, z], j) => {
     if (j === 2 || (j >= 3 && j <= 5) || Math.hypot(x, z) > 16.25) return;
     const main = j < 2;
     const poly = cell(points, j);
-    const m = slab(poly, main ? 1.22 : 0.74 + rand() * 0.67);
+    const m = slab(poly, main ? 1.22 : 0.74 + rand() * 0.67, rand);
     const gate = j === 0 ? 0.36 : j === 1 ? 0.56 : rand() * 0.67;
     const height = j === 0 ? 0.32 : j === 1 ? 0.245 : 0.12 + rand() * 0.26;
     m.position.set(x, height, z);
@@ -237,7 +238,7 @@ export function pack(scene) {
       Math.sin(-i * PI * 0.4) * (0.7 + rand() * 0.42),
       Math.cos(i * PI * 0.4) * (0.55 + rand() * 0.32),
     ]);
-    const m = slab(pts, 0.49);
+    const m = slab(pts, 0.49, rand);
     m.position.set(x, 0.063, z);
     m.castShadow = false;
     group.add(m);

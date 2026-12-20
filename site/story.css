@@ -49,52 +49,90 @@ header nav a {
 
 /* The seasonal map and the fixed July date share the selected year. */
 #bay {
+  --bay-pad: clamp(16px, 3.2svh, 42px);
+  --bay-inset: clamp(18px, 2.1vw, 34px);
   background:
     linear-gradient(var(--shallows), transparent min(30%, 240px)),
     linear-gradient(to top, var(--polar-sky), transparent 30%),
     linear-gradient(152deg, #e2f4ff, #f8fcff 48%, #e2f5ff);
-  padding: clamp(48px, 4.5vw, 88px) 0;
+  padding-block: var(--bay-pad);
 }
 .bayStory {
   display: grid;
-  grid-template-columns: minmax(0, 43fr) minmax(0, 51fr);
-  column-gap: 6%;
-  align-content: center;
-  grid-template-areas: "locator lead" "locator plot";
-  align-items: center;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr;
+  gap: clamp(14px, 2.4svh, 26px) 24px;
+  min-height: min(calc(100svh - var(--bar) - 2 * var(--bay-pad)), max(62vw, 645px), 890px);
 }
-.bayHeading {
-  grid-area: lead;
+#bay .kicker {
+  justify-content: flex-start;
+}
+.bayViews {
+  display: none;
 }
 #bayTitle {
-  margin: 13px 0 16px;
+  font-size: clamp(36px, min(4vw, 6svh), 60px);
+  margin: 0.16em 0 0.1em;
 }
 .bayHeading p {
   text-wrap: pretty;
+  line-height: 1.55;
+  font-size: clamp(14px, 1.17vw, 17px);
 }
-.bayLocator {
-  grid-area: locator;
+.bayAnnual {
   align-self: center;
-  margin: 0;
-  background: linear-gradient(152deg, #fffffff2, #f1faffbb);
+  padding-left: var(--bay-inset);
+  border-left: 2px solid #80bdf3;
+  color: var(--text);
+  line-height: 1.6;
+}
+#bayYearCount {
+  font-size: clamp(18px, 1.7vw, 25px);
+  color: #075eb6;
+}
+/* The two interactive panels share a row. Their controls and the
+   full-width link stay inside the same frame as the map and chart resize. */
+.bayBoard {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: clamp(39%, 61svh, 45%) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  background: linear-gradient(152deg, #fffffff2, #f8fcffee);
   border: 1px solid #fff;
   border-radius: var(--radius);
   box-shadow: 0 16px 46px -24px #1666aa63;
   overflow: hidden;
 }
+.bayLocator {
+  margin: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  border-right: 1px solid var(--line);
+  background: #eef8ff8c;
+}
 #bayTerrain {
+  container: bay / size;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  aspect-ratio: 1.36;
-  background: #b9e4fa;
+  min-height: 208px;
+  background: #d6edfc;
 }
-#bayTerrain canvas {
-  width: 100%;
+.bayViewport {
+  position: absolute;
+  inset: 0 0 0 var(--tools, 0px);
+  overflow: hidden;
+  z-index: -1;
+}
+/* Keep the north and south coasts in view. Only the extra terrain to
+   the east and west changes with the available panel width. */
+.bayViewport canvas {
+  width: auto;
   height: 100%;
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
 }
 .bayCanada,
 .bayWater {
@@ -110,9 +148,9 @@ header nav a {
   color: #316483;
 }
 .bayWater {
-  top: 44%;
-  left: 47%;
-  font-size: clamp(18px, 1.65vw, 26px);
+  top: 47%;
+  left: 50%;
+  font-size: clamp(15px, 2.2svh, 23px);
   color: #fff;
   text-shadow: 0 1px 3px #07406d, 0 2px 9px #073564;
 }
@@ -201,8 +239,8 @@ header nav a {
 }
 .bayLocator figcaption {
   display: grid;
-  padding: 15px 5% 18px;
-  gap: 12px;
+  padding: clamp(10px, 1.5svh, 16px) var(--bay-inset) clamp(13px, 2svh, 22px);
+  gap: clamp(6px, 1.1svh, 12px);
   color: var(--text);
   font-size: 15px;
 }
@@ -304,12 +342,11 @@ header nav a {
   background: #066bcc;
   color: #fff;
 }
-#bayYearCount {
-  font-size: clamp(16px, 1.3vw, 20px);
-  color: var(--ink);
-}
 .bayFocus {
-  grid-area: plot;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 3svh, 36px) var(--bay-inset);
 }
 .bayReading,
 .bayPresets,
@@ -318,9 +355,6 @@ header nav a {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-}
-.bayReading {
-  margin-top: clamp(22px, 3vw, 40px);
 }
 .bayReading h3 {
   font-size: clamp(19px, 1.65vw, 25px);
@@ -345,9 +379,9 @@ header nav a {
   letter-spacing: -0.04em;
 }
 .baySeries {
-  margin: 22px 18px 36px 48px;
+  margin: clamp(17px, 2.8svh, 32px) 18px 36px 48px;
   position: relative;
-  height: clamp(125px, 13vw, 174px);
+  flex: 1 0 106px;
   background: linear-gradient(#287bba2b, #287bba2b) center / 100% 1px no-repeat;
   border-block: 1px solid #287bba2b;
 }
@@ -413,17 +447,11 @@ header nav a {
   background: var(--blue);
 }
 .bayPrompt {
-  margin-top: 14px;
+  grid-column: 1 / -1;
   border-top: 1px solid var(--line);
-  padding-top: 15px;
+  background: #e5f3ffad;
+  padding: clamp(10px, 1.8svh, 18px) var(--bay-inset);
   flex-wrap: wrap;
-}
-.bayAnnual {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 1px 12px;
-  margin-top: 9px;
 }
 .bayQuestion {
   flex: 1;
@@ -441,10 +469,14 @@ header nav a {
   color: #416786;
 }
 .bayFocus #bayFinding {
-  margin-top: 15px;
+  margin-top: clamp(12px, 2.3svh, 25px);
   font-size: 15px;
   font-weight: 550;
   color: var(--ink);
+  background: #e9f5ff;
+  padding: 0.78em 1em;
+  border-radius: 14px;
+  line-height: 1.55;
 }
 #bayEnter {
   display: inline-flex;
@@ -509,12 +541,6 @@ header nav a {
     gap: 1px;
   }
 }
-#dayPair {
-  padding-bottom: clamp(12px, 1.5vw, 22px);
-}
-#calendar {
-  padding-top: clamp(32px, 3vw, 42px);
-}
 .wildHead {
   margin-bottom: 13px;
 }
@@ -535,29 +561,67 @@ header nav a {
 #analysis h2 span {
   display: inline-block;
 }
-@media (min-width: 960px) and (max-height: 825px) {
-  #bay {
-    padding: clamp(30px, 5vh, 48px) 0;
+@media (min-width: 760px) and (max-height: 785px) {
+  .bayLocator figcaption {
+    padding-block: 10px 12px;
+    gap: 6px;
   }
-  .bayReading {
-    margin-top: 21px;
+  #bayBars {
+    height: 23px;
   }
-  .baySeries {
-    height: clamp(110px, 18vh, 142px);
+  .bayCompare button {
+    padding-block: 4px;
+  }
+  .bayFocus {
+    padding-block: 18px;
+  }
+  .bayFocus #bayFinding {
+    padding-block: 0.6em;
+    margin-top: 12px;
   }
   .bayPrompt {
-    margin-top: 17px;
-    padding-top: 14px;
+    padding-block: 10px;
+  }
+  #bayEnter {
+    padding-block: 10px;
+  }
+}
+@media (min-width: 760px) and (max-height: 680px) {
+  #bay {
+    --bay-pad: 12px;
+  }
+  #bayTitle {
+    font-size: 34px;
+    margin-block: 3px;
+  }
+  .bayHeading p {
+    font-size: 14px;
   }
   #bayTerrain {
-    aspect-ratio: 1.43;
+    min-height: 156px;
+  }
+  .bayCanada {
+    top: 56%;
+    left: 11%;
+    font-size: 12px;
+  }
+  #bayLocate {
+    font-size: 12px;
+    padding: 6px 10px;
+    left: 4%;
+  }
+  .bayFocus {
+    padding-block: 12px;
+  }
+  .baySeries {
+    flex-basis: 82px;
+    margin-block: 14px 30px;
+  }
+  .bayPrompt {
+    padding-block: 7px;
   }
 }
 @media (max-width: 1080px) {
-  .bayStory {
-    column-gap: 4%;
-    grid-template-columns: minmax(0, 41fr) minmax(0, 54fr);
-  }
   .bayFocus #bayFinding,
   .bayReading label {
     font-size: 14px;
@@ -568,27 +632,17 @@ header nav a {
   .bayPresets button {
     padding: 6px 10px;
   }
-  .bayHeading p {
-    font-size: 15px;
-  }
 }
 @media (max-width: 960px) {
-  .bayPrompt {
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 16px;
-    padding-top: 13px;
+  .bayStory {
+    column-gap: 16px;
   }
   .bayPresets span {
     display: none;
   }
   .bayLocator figcaption {
-    font-size: 14px;
-  }
-}
-@media (max-width: 960px) {
-  .bayLocator figcaption {
     padding: 12px;
+    font-size: 14px;
   }
   .bayMapDate, .bayKey, #bayMapYear, .bayCompare button {
     font-size: 12px;
@@ -611,26 +665,71 @@ header nav a {
   #bayTicks button {
     font-size: 12px;
   }
-  .bayAnnual,
-  .bayQuestion {
-    justify-content: center;
-    text-align: center;
+  .bayReading label {
+    display: block;
+    line-height: 1.45;
   }
 }
 @media (max-width: 759px) {
   #bay {
-    padding: 26px 0;
+    padding-block: clamp(10px, 1.8svh, 22px);
   }
   .bayStory {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    min-height: min(calc(100svh - var(--bar) - 3.6svh), 850px);
     max-width: 580px;
+    gap: 9px;
+  }
+  .bayAnnual {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1px 6px;
+    padding-left: 7px;
+    line-height: 1.35;
+  }
+  #bayYearCount {
+    font-size: 14px;
+  }
+  .bayAnnual span {
+    font-size: 11px;
+  }
+  .bayBoard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+  }
+  .bayViews {
+    display: flex;
+    margin: 7px;
+    padding: 3px;
+    border-radius: 20px;
+    background: #dfedfc;
+  }
+  .bayViews button {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: inherit;
+    padding: 5px 0;
+  }
+  .bayViews button[aria-pressed="true"] {
+    background: var(--blue);
+    color: white;
+  }
+  /* Occupy one common grid cell so toggling never moves the 3D link. */
+  .bayLocator, .bayFocus {
+    grid-area: 2 / 1;
+  }
+  .bayViews:has([aria-controls="bayMonthly"][aria-pressed="true"]) ~ .bayFocus,
+  .bayViews:has([aria-controls="bayHistory"][aria-pressed="true"]) ~ .bayLocator {
+    visibility: hidden;
   }
   #bayTitle {
-    font-size: 34px;
-    margin: 10px 0;
+    font-size: clamp(27px, 3.8svh, 34px);
+    margin: 5px 0;
   }
-  #bay .kicker,
   #survey .kicker {
     justify-content: flex-start;
   }
@@ -641,14 +740,10 @@ header nav a {
     line-height: 1.7;
   }
   .bayLocator {
-    width: 100%;
-    margin: 12px 0 0;
+    border: 0;
   }
   #bayTerrain {
-    aspect-ratio: 1.4;
-  }
-  #bayTerrain canvas {
-    object-fit: cover;
+    min-height: 168px;
   }
   .bayCanada {
     left: 12%;
@@ -660,14 +755,14 @@ header nav a {
     padding: 6px 10px;
   }
   .bayLocator figcaption {
-    gap: 9px;
+    gap: 6px;
     font-size: 12px;
   }
-  #bayYearCount {
-    font-size: 18px;
+  #bayBars {
+    height: 22px;
   }
-  .bayReading {
-    margin-top: 30px;
+  .bayFocus {
+    padding: 18px 14px;
   }
   .bayReading h3 {
     font-size: 17px;
@@ -681,20 +776,24 @@ header nav a {
     font-size: 12px;
   }
   .baySeries {
-    height: 106px;
+    flex-basis: 80px;
     margin: 17px 16px 34px 42px;
   }
   .bayPresets button {
     font-size: 13px;
   }
   .bayPrompt {
-    margin-top: 14px;
-    padding-top: 11px;
-    gap: 10px;
+    flex-direction: column;
+    padding: 10px 8px;
+    text-align: center;
+    gap: 6px;
+  }
+  .bayQuestion p {
+    font-size: 13px;
   }
   #bayEnter {
-    font-size: 14px;
-    padding: 10px 18px;
+    font-size: 13px;
+    padding: 8px 12px;
   }
   #analysis h2 span {
     display: block;
@@ -706,6 +805,200 @@ header nav a {
   .storyNext {
     font-size: 14px;
     margin-top: 21px;
+  }
+}
+@media (max-width: 759px) and (max-height: 800px) {
+  #bay {
+    padding-block: 8px;
+  }
+  .bayStory {
+    min-height: calc(100svh - var(--bar) - 16px);
+    gap: 6px;
+  }
+  #bayTitle {
+    margin: 3px 0;
+  }
+  .bayHeading p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .bayViews {
+    margin-block: 5px;
+    padding: 2px;
+  }
+  #bayTerrain {
+    min-height: 132px;
+  }
+  .bayLocator figcaption {
+    padding-block: 7px;
+    gap: 4px;
+  }
+  #bayBars {
+    height: 17px;
+  }
+  #bayTicks button {
+    line-height: 22px;
+  }
+  .bayCompare button {
+    padding-block: 4px;
+  }
+  .bayFocus {
+    padding-block: 9px;
+  }
+  .baySeries {
+    flex-basis: 75px;
+    margin-block: 13px 29px;
+  }
+  .bayFocus #bayFinding {
+    margin-top: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .bayPrompt {
+    padding-block: 6px;
+    gap: 4px;
+  }
+  .bayQuestion p {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  #bayEnter {
+    padding-block: 6px;
+  }
+}
+/* Leave the northern coastline clear of the date control on narrow maps. */
+@container bay (max-width: 410px) {
+  .bayMapDate {
+    left: 3%;
+    flex-direction: column;
+    border-radius: 14px;
+    padding: 2px 5px 4px;
+  }
+  #bayMapYear, #bayMonthLabel {
+    font-size: 12px;
+    padding: 2px;
+    margin: 0;
+    border: 0;
+  }
+  .bayKey {
+    right: 3%;
+    font-size: 11px;
+    gap: 4px;
+    padding: 5px 8px;
+  }
+  #bayLocate {
+    left: 3%;
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+}
+@media (min-width: 760px) and (max-height: 570px) {
+  #bay {
+    --bay-pad: 6px;
+    --bay-inset: 12px;
+  }
+  .bayStory {
+    gap: 7px 12px;
+  }
+  .bayHeading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #bay .kicker, .bayCanada, .bayPresets span {
+    display: none;
+  }
+  #bayTitle {
+    flex-shrink: 0;
+    font-size: 24px;
+    margin: 0;
+  }
+  .bayHeading p, .bayQuestion p, .bayReading label, .bayReading output span,
+  .bayAnnual span, #bayCurve i, #bayCurve span, .monthReading span {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  #bayYearCount, .bayReading h3, .monthReading b {
+    font-size: 14px;
+  }
+  .bayBoard {
+    grid-template-columns: 44% minmax(0, 1fr);
+    border-radius: 18px;
+  }
+  #bayTerrain {
+    min-height: 93px;
+  }
+}
+/* On wide, shallow maps use the left edge for tools instead of zooming
+   in on the coast. Measure the map panel, not the browser window. */
+@container bay (min-aspect-ratio: 23 / 10) or (max-height: 150px) {
+  #bayTerrain > * {
+    --tools: clamp(122px, 32cqw, 158px);
+  }
+  .bayCanada {
+    display: none;
+  }
+  .bayWater {
+    font-size: 14px;
+    top: 50%;
+    left: calc(50% + var(--tools) / 2);
+  }
+  .bayMapDate, .bayKey, #bayLocate {
+    flex-direction: row;
+    left: 6px;
+    right: auto;
+    padding: 2px 4px;
+    width: calc(var(--tools) - 12px);
+    justify-content: center;
+    font-size: 11px;
+  }
+  #bayMapYear, #bayMonthLabel {
+    font-size: 11px;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+  .bayKey {
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    box-shadow: none;
+    border: none;
+  }
+}
+@media (min-width: 760px) and (max-height: 570px) {
+  .bayLocator figcaption, .bayFocus, .bayPrompt {
+    padding-block: 5px;
+    gap: 2px;
+  }
+  .monthReading span {
+    display: block;
+  }
+  #bayMonthPct, #bayPct {
+    font-size: 21px;
+  }
+  #bayBars {
+    height: 14px;
+  }
+  #bayTicks button {
+    line-height: 19px;
+    font-size: 11px;
+  }
+  .bayCompare button, .bayPresets button, .bayFocus #bayFinding {
+    font-size: 11px;
+    padding: 3px 7px;
+    margin-top: 0;
+  }
+  .baySeries {
+    margin: 9px 15px 22px 40px;
+    flex-basis: 65px;
+  }
+  #bayEnter {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .bayQuestion {
+    line-height: 1.2;
   }
 }
 @media (max-width: 355px) {

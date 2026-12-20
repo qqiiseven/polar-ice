@@ -583,6 +583,7 @@ function makeRig(whale) {
   function update({
     time: t = 0,
     dt = 0.016,
+    sample = false,
     mode = whale ? "swim" : "rest",
     action = "",
     phase = 0,
@@ -591,7 +592,7 @@ function makeRig(whale) {
     waveSide = -1,
   } = {}) {
     const step = clamp(dt, 0, 0.12),
-      blend = ready ? 1 - Math.exp(-step * 6.6) : 1;
+      blend = ready && !sample ? 1 - Math.exp(-step * 6.6) : 1;
     ready = true;
     wet = lerp(wet, mode !== "rest" ? 1 : 0, blend);
     peek = lerp(peek, mode === "peek" ? 1 : 0, blend);
@@ -605,7 +606,8 @@ function makeRig(whale) {
     const splash = action === "splash" ? pulse : 0;
     const roll = action === "roll" ? a * a * (3 - 2 * a) : 0;
     const reach = clamp(speed, 0, 1.8);
-    waveTime += step * (1.92 + 1.75 * reach + 4.5 * splash);
+    const frequency = 1.92 + 1.75 * reach + 4.5 * splash;
+    waveTime = sample ? t * frequency : waveTime + step * frequency;
     if (whale) {
       const power = 0.4 + reach * 0.29 + 0.36 * dive;
       swivel.position.y =

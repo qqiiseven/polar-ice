@@ -4,7 +4,7 @@ import { ocean } from "./ocean.js";
 import { pack, clamp } from "./pack.js";
 import { cast } from "./actors.js";
 const V = T.Vector3;
-export function stage(canvas, pins, s) {
+export function environment(canvas, shadowSize) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -21,7 +21,7 @@ export function stage(canvas, pins, s) {
   const key = new T.DirectionalLight(0xfff6df, 2.05);
   key.position.set(-7, 11, 5);
   key.castShadow = true;
-  key.shadow.mapSize.set(1536, 1536);
+  key.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(key.shadow.camera, {
     left: -9,
     right: 9,
@@ -35,11 +35,27 @@ export function stage(canvas, pins, s) {
   const rim = new T.DirectionalLight(0xa2e4ff, 0.65);
   rim.position.set(4, 3, -6);
   scene.add(key, rim, skyLight);
-  const water = ocean(scene, renderer),
-    terrain = pack(scene),
-    castaway = cast(scene, terrain, camera);
+  const water = ocean(scene, renderer), terrain = pack(scene);
   const horizon = makeHorizon();
   scene.add(horizon.root);
+  let submerged = false;
+  function lighting(sub) {
+    if (submerged === sub) return;
+    submerged = sub;
+    scene.fog.color.set(sub ? 0x097cab : 0xbde7ff);
+    scene.fog.density = sub ? 0.053 : 0.023;
+    skyLight.color.set(sub ? 0x96f6ff : 0xe8faff);
+    key.color.set(sub ? 0xc8f6ff : 0xfff6df);
+    skyLight.intensity = sub ? 2.52 : 1.75;
+    horizon.root.visible = !sub;
+  }
+  return { scene, camera, renderer, water, terrain, horizon, lighting };
+}
+
+export function stage(canvas, pins, s) {
+  const { scene, camera, renderer, water, terrain, horizon, lighting } =
+    environment(canvas, 1536);
+  const castaway = cast(scene, terrain, camera);
   const center = new V(),
     desired = new V(),
     dir = new V();
@@ -49,8 +65,7 @@ export function stage(canvas, pins, s) {
     landscape,
     pitch = 0,
     yaw = 0,
-    radius = 12,
-    submerged = false;
+    radius = 12;
   const ray = new T.Raycaster();
   const controls = s.el.querySelectorAll(
     ".polarTitle, .polarTools, .polarZoom, #polarDates",
@@ -166,16 +181,8 @@ export function stage(canvas, pins, s) {
     else camera.position.y = Math.max(0.36, camera.position.y);
     camera.lookAt(center);
     camera.updateMatrixWorld();
-    if (submerged !== sub) {
-      submerged = sub;
-      scene.fog.color.set(sub ? 0x097cab : 0xbde7ff);
-      scene.fog.density = sub ? 0.053 : 0.023;
-      skyLight.color.set(sub ? 0x96f6ff : 0xe8faff);
-      key.color.set(sub ? 0xc8f6ff : 0xfff6df);
-      skyLight.intensity = sub ? 2.52 : 1.75;
-    }
+    lighting(sub);
     // Under the ice, cut away only the slabs between the lens and the whale.
-    horizon.root.visible = !sub;
     terrain.island.visible = true;
     if (close) {
       const boat = castaway.props[s.selected];

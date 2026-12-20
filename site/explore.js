@@ -521,12 +521,18 @@
     summary.textContent = equal
       ? "两年海冰占比相近"
       : less + " 年比 " + more + " 年低 " + gap.toFixed(1) + " 个百分点";
+    const left = iceScene(a), right = iceScene(b);
+    if (species === "beluga" && (left.balanced || right.balanced)) {
+      const location = left.balanced && right.balanced ? "两幅图" :
+        (left.balanced ? years[ref] : years[ix]) + " 年的图";
+      finding.textContent = location + "假设水道连通，白鲸可以沿途换气。当天真实的冰隙分布还需局地观测。";
+      return;
+    }
     const bothLow = Math.max(a, b) < cut;
-    const bothHigh = Math.min(a, b) >= 80;
-    const similar = equal || iceLevel(a) === iceLevel(b);
-    if (bothLow || bothHigh || similar) {
+    const bothHigh = left.band === 4 && right.band === 4;
+    if (left[species][1] === right[species][1]) {
       const shared = bothLow ? "这两天都属于少冰日。" : bothHigh
-        ? "两年这一天的冰都很多。" : "两年落在相同的示意场景。";
+        ? "两年这一天的冰都很多。" : "两年这项活动的便利程度相近。";
       const reason = {
         bear: bothLow ? "熊可能都缺少能守候海豹的冰面。" : "能否伏击海豹，还要看当地冰面和海豹呼吸孔。",
         seal: bothLow ? "海豹上冰休息的地方可能都很少。" : "海豹需要稳固的冰面，春季育幼还需要积雪。",
@@ -536,9 +542,7 @@
       return;
     }
     const contrast = {
-      bear: Math.min(a, b) >= 55
-        ? "两年都有较多海冰。" + more + " 年冰面更广，但能否捕猎还取决于附近的冰缝和海豹分布。"
-        : more + " 年海冰范围更大。" + less + " 年可供落脚的浮冰可能更少，北极熊也更难在冰上捕猎海豹。",
+      bear: more + " 年海冰范围更大。" + less + " 年可供落脚的浮冰可能更少，北极熊也更难在冰上捕猎海豹。",
       seal: less + " 年能爬上去休息的浮冰可能更少。能否在冰上育幼还取决于季节、冰的稳定性和积雪。",
       beluga: less + " 年开阔水面可能更多，白鲸上浮换气更方便。" + more + " 年则更依赖畅通的冰隙。",
     };

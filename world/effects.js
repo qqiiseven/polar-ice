@@ -1,6 +1,5 @@
 import * as T from "three";
 import { random } from "./pack.js";
-const rand = random(3693);
 const flat = (geometry, color, opacity = 1) => {
   const m = new T.Mesh(
     geometry.rotateX(-Math.PI / 2),
@@ -16,6 +15,7 @@ const flat = (geometry, color, opacity = 1) => {
   return m;
 };
 export function effects(scene, animals) {
+  const rand = random(3693);
   const object = new T.Object3D(),
     dot = new T.OctahedronGeometry(1);
   const droplets = new T.InstancedMesh(
@@ -153,7 +153,7 @@ export function effects(scene, animals) {
     });
   function update(time, dt, under, goal, ice) {
     const bear = animals[0];
-    hole.visible = !under && bear.mode === "hunt" && bear.ground?.key === 0;
+    hole.visible = bear.root.visible && !under && bear.mode === "hunt" && bear.ground?.key === 0;
     if (hole.visible) {
       hole.position.set(-0.88, bear.ground.height + 0.014, 0.45);
       ripple.rotation.y = time;
@@ -182,12 +182,12 @@ export function effects(scene, animals) {
     }
     for (const a of animals) {
       const pos = a.root.position;
-      a.shade.visible = !!a.ground;
+      a.shade.visible = a.root.visible && !!a.ground;
       a.shade.position.set(pos.x, (a.ground?.height ?? 0) + 0.014, pos.z);
       a.shade.rotation.order = "YXZ";
       a.shade.rotation.y = a.root.rotation.y;
       a.rings.forEach((m, j) => {
-        m.visible = !a.ground && pos.y > -0.64 && !under && !a.diving;
+        m.visible = a.root.visible && !a.ground && pos.y > -0.64 && !under && !a.diving;
         if (!m.visible) return;
         const u = (time * 0.48 + j / 3) % 1;
         m.position.set(pos.x, 0.039 + Math.sin(time * 1.3 + j) * 0.014, pos.z);

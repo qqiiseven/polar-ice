@@ -126,8 +126,10 @@ for y in years:
 
 
 def bay_maps():
-    """Pack native 25 km cells covering 98–74°W, 53–65°N, with a small margin."""
-    left, top, width, height = 18, 298, 88, 84
+    """Include James Bay, the northern shore and the context on wide screens."""
+    # Water pixels in the monthly view sample columns 46–143 and rows 266–418.
+    # Keep a margin and align each packed row to a whole number of bytes.
+    left, top, width, height = 42, 264, 104, 156
     frames = []
     for year in years:
         row = []

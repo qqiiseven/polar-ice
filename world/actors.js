@@ -7,7 +7,7 @@ const V = T.Vector3,
   { sin, cos, PI } = Math;
 const shortest = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 export const names = { bear: "北极熊", seal: "环斑海豹", beluga: "白鲸" };
-export function cast(scene, terrain, camera) {
+export function ensemble(scene) {
   const props = { bear: makeBear(), seal: makeSeal(), beluga: makeBeluga() };
   const animals = Object.entries(props).map(([name, a]) => {
     a.name = name;
@@ -26,6 +26,10 @@ export function cast(scene, terrain, camera) {
     return a;
   });
   const fx = effects(scene, animals);
+  return { props, animals, fx };
+}
+export function cast(scene, terrain, camera) {
+  const { props, animals, fx } = ensemble(scene);
   const apply = (a, action) => {
     a.action = action;
     a.elapsed = 0;

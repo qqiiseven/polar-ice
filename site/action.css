@@ -2,9 +2,6 @@
 #action {
   min-height: calc(100vh - var(--bar));
   min-height: calc(100dvh - var(--bar));
-  padding: clamp(30px, 4.4vh, 72px) 0;
-  display: grid;
-  align-items: center;
   background: linear-gradient(#e4f3ff, #f8fcff 28%, #e4f3ff);
 }
 #action .kicker {
@@ -203,9 +200,11 @@
     width: 45%;
   }
 }
-@media (max-width: 900px) {
+/* Stack the scene on tall tablets so the chapter can start at the same
+   inset as the others without moving all the extra space above the footer. */
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
   #action .wrap {
-    max-width: 680px;
+    max-width: clamp(680px, 68vh, 920px);
   }
   #actionTitle {
     font-size: clamp(23px, 7vw, 40px);
@@ -288,9 +287,6 @@
   }
 }
 @media (max-width: 575px) {
-  #action {
-    padding: 24px 0;
-  }
   #actionTitle {
     margin: 10px auto 13px;
   }
@@ -302,9 +298,6 @@
   }
 }
 @media (min-width: 901px) and (max-height: 800px) {
-  #action {
-    padding: 27px 0;
-  }
   #actionTitle {
     margin: 9px 0 10px;
     font-size: 40px;

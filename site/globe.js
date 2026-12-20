@@ -870,24 +870,17 @@ const Globe = (() => {
     baySelection = { frame, label: POLAR.years[yearIndex] + " 年 " + month + " 月" };
     if (drawBay) drawBay(baySelection);
   }
-  function bay() {
-    const host = document.getElementById("baymap");
-    if (!host) return;
-    const c = document.createElement("canvas"),
-      g = c.getContext("2d");
-    c.width = 900;
-    c.height = 676;
-    const d = g.createImageData(c.width, c.height),
-      a = d.data,
-      { left, top, width } = POLAR.bay,
-      cells = new Int16Array(c.width * c.height).fill(-1),
-      baseMap = g.createImageData(c.width, c.height),
-      base = baseMap.data;
+  // Both maps sample the same terrain. The survey markers use the original
+  // extent. The monthly map keeps the whole bay inside its central area.
+  function bayRaster(c, west, east, south, north, cells) {
+    const image = c.getContext("2d").createImageData(c.width, c.height),
+      a = image.data,
+      { left, top, width, height } = POLAR.bay;
     for (let j = 0; j < c.height; j++)
       for (let i = 0; i < c.width; i++) {
         const idx = (j * c.width + i) * 4;
-        const tx = 984 + (i / c.width) * 288,
-          ty = 300 + (j / c.height) * 144;
+        const tx = (west + 180) * 12 + (i / c.width) * ((east - west) * 12),
+          ty = (90 - north) * 12 + (j / c.height) * ((north - south) * 12);
         const x = tx | 0,
           y = ty | 0,
           dx = tx - x,
@@ -906,32 +899,47 @@ const Globe = (() => {
         const tone = t - 256 * cover,
           h = tone - 128;
         const m = clamp(cover * 1.44 - 0.22, 0, 1);
-        a[idx] = m * (204 + 0.56 * h) + (1 - m) * (23 + tone * 0.35);
-        a[idx + 1] = m * (230 + 0.33 * h) + (1 - m) * (109 + 0.54 * tone);
-        a[idx + 2] = m * (240 + 0.21 * h) + (1 - m) * (184 + 0.26 * tone);
         a[idx + 3] = 255;
+        if (!cells) {
+          a[idx] = m * (204 + 0.56 * h) + (1 - m) * (23 + tone * 0.35);
+          a[idx + 1] = m * (230 + 0.33 * h) + (1 - m) * (109 + 0.54 * tone);
+          a[idx + 2] = m * (240 + 0.21 * h) + (1 - m) * (184 + 0.26 * tone);
+          continue;
+        }
         // On the monthly map keep land darker than the white observation layer.
-        base[idx] = m * (151 + 0.8 * h) + (1 - m) * (4 + 0.2 * tone);
-        base[idx + 1] = m * (187 + 0.65 * h) + (1 - m) * (72 + 0.58 * tone);
-        base[idx + 2] = m * (207 + 0.5 * h) + (1 - m) * (156 + 0.34 * tone);
-        base[idx + 3] = 255;
+        a[idx] = m * (151 + 0.8 * h) + (1 - m) * (4 + 0.2 * tone);
+        a[idx + 1] = m * (187 + 0.65 * h) + (1 - m) * (72 + 0.58 * tone);
+        a[idx + 2] = m * (207 + 0.5 * h) + (1 - m) * (156 + 0.34 * tone);
         if (m < 0.5) {
           const id = gridAt(tx / 12 - 180, 90 - ty / 12);
-          cells[idx / 4] = (Math.floor(id / 304) - top) * width + id % 304 - left;
+          const col = id % 304 - left, row = Math.floor(id / 304) - top;
+          if (id >= 0 && col >= 0 && col < width && row >= 0 && row < height)
+            cells[idx / 4] = row * width + col;
         }
       }
-    g.putImageData(d, 0, 0);
-    host.prepend(c);
-    const locator = document.getElementById("bayTerrain");
-    const detail = c.cloneNode();
-    const previous = c.cloneNode();
+    return image;
+  }
+  function bay() {
+    const survey = document.createElement("canvas");
+    survey.width = 900;
+    survey.height = 676;
+    survey.getContext("2d").putImageData(bayRaster(survey, -98, -74, 53, 65), 0, 0);
+    document.getElementById("baymap").prepend(survey);
+
+    const locator = document.querySelector("#bayTerrain .bayViewport");
+    const detail = document.createElement("canvas");
+    detail.width = 1872;
+    detail.height = 768;
+    const previous = detail.cloneNode();
     detail.id = "bayIce";
     detail.setAttribute("role", "img");
     previous.setAttribute("aria-hidden", "true");
     previous.style.opacity = "0";
     locator.prepend(detail, previous);
     const map = detail.getContext("2d"), overlay = previous.getContext("2d");
-    const pixels = map.createImageData(c.width, c.height);
+    const cells = new Int16Array(detail.width * detail.height).fill(-1);
+    const base = bayRaster(detail, -122, -50, 49, 68.5, cells).data;
+    const pixels = map.createImageData(detail.width, detail.height);
     let lastLabel, hadGrid = false, fade;
     drawBay = ({ frame, label }) => {
       if (lastLabel === label) return;
@@ -945,7 +953,7 @@ const Globe = (() => {
         for (let k = 0; k < cells.length; k++) {
           const cell = cells[k];
           if (cell < 0 || !(mask.charCodeAt(cell >> 3) & (128 >> (cell & 7)))) continue;
-          const noise = grain[((Math.floor(k / c.width) & 511) * 512) + ((k % c.width) & 511)];
+          const noise = grain[((Math.floor(k / detail.width) & 511) * 512) + ((k % detail.width) & 511)];
           dst[k * 4] = 232 + noise * 2;
           dst[k * 4 + 1] = 248 + noise;
           dst[k * 4 + 2] = 255;

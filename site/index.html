@@ -14,22 +14,22 @@
     <meta name="theme-color" content="#e3f4ff" />
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
-    <link rel="stylesheet" href="style.css?v=14" />
-    <script defer fetchpriority="high" src="polar.js?v=7"></script>
-    <script defer src="globe.js?v=9"></script>
-    <script defer src="app.js?v=13"></script>
-    <link rel="stylesheet" href="explore.css?v=8" />
-    <link rel="stylesheet" href="wildlife.css?v=7" />
-    <script defer src="explore.js?v=9"></script>
-    <script defer src="wildlife.js?v=9"></script>
+    <link rel="stylesheet" href="style.css?v=15" />
+    <script defer fetchpriority="high" src="polar.js?v=8"></script>
+    <script defer src="globe.js?v=10"></script>
+    <script defer src="app.js?v=14"></script>
+    <link rel="stylesheet" href="explore.css?v=10" />
+    <link rel="stylesheet" href="wildlife.css?v=10" />
+    <script defer src="explore.js?v=10"></script>
+    <script defer src="wildlife.js?v=12"></script>
     <link rel="stylesheet" href="polar.css?v=9" />
-    <link rel="stylesheet" href="story.css?v=13" />
+    <link rel="stylesheet" href="story.css?v=16" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
-    <link rel="stylesheet" href="action.css?v=1" />
-    <script defer src="story.js?v=11"></script>
+    <link rel="stylesheet" href="action.css?v=2" />
+    <script defer src="story.js?v=12"></script>
     <script defer src="seasonal.js?v=9"></script>
-    <script defer src="ecosystem.js?v=10"></script>
+    <script defer src="ecosystem.js?v=13"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
@@ -447,64 +447,71 @@
           <div class="bayHeading">
             <div class="kicker">02 <b></b> HUDSON BAY</div>
             <h2 id="bayTitle">哈德逊湾的<span>一年</span></h2>
-            <p>刚才看到的是 47 个九月。哈德逊湾冬季结冰，夏季退冰。拖动月份，看看同一年的 3 月和 9 月相差多大。</p>
+            <p>加拿大的哈德逊湾冬季结冰，夏季退冰。拖动月份，看看同一年的 3 月和 9 月相差多大。</p>
           </div>
-          <figure class="bayLocator">
-            <div id="bayTerrain">
-              <div class="bayMapDate">
-                <select id="bayMapYear" aria-label="选择海湾地图年份"></select>
-                <strong id="bayMonthLabel"></strong>
-              </div>
-              <div class="bayKey"><i></i>海冰<i></i>海水</div>
-              <span class="bayCanada">加拿大</span>
-              <span class="bayWater">哈德逊湾</span>
-              <span id="bayMissing" hidden>当月海冰网格缺测</span>
-              <button id="bayLocate" type="button">
-                <svg class="icon i-target" aria-hidden="true"><use href="#i-target" /></svg>
-                在地球上定位
-              </button>
+          <div class="bayAnnual"><b id="bayYearCount"></b><span id="bayRule"></span></div>
+          <div class="bayBoard">
+            <div class="bayViews" role="group" aria-label="切换海湾图表">
+              <button type="button" aria-controls="bayMonthly" aria-pressed="true">逐月看海冰</button>
+              <button type="button" aria-controls="bayHistory" aria-pressed="false">逐年比同一天</button>
             </div>
-            <figcaption>
-              <div class="monthReading">
-                <div><b id="bayPhase"></b><span id="bayMonthUnit"></span></div>
-                <output id="bayMonthPct" for="bayMonth bayMapYear"></output>
-              </div>
-              <div class="monthControl">
-                <button id="bayPlay" type="button" aria-label="从 1 月播放全年" title="播放全年" aria-pressed="false">
-                  <svg class="icon i-play" aria-hidden="true"><use href="#i-play" /></svg>
-                </button>
-                <div class="monthTrack">
-                  <div id="bayBars" aria-hidden="true"></div>
-                  <input id="bayMonth" type="range" min="1" max="12" value="9" step="1" aria-label="拖动切换海冰月份" />
-                  <div id="bayTicks" aria-label="选择月份"></div>
+            <figure id="bayMonthly" class="bayLocator">
+              <div id="bayTerrain">
+                <div class="bayViewport"></div>
+                <div class="bayMapDate">
+                  <select id="bayMapYear" aria-label="选择海湾地图年份"></select>
+                  <strong id="bayMonthLabel"></strong>
                 </div>
+                <div class="bayKey"><i></i>海冰<i></i>海水</div>
+                <span class="bayCanada">加拿大</span>
+                <span class="bayWater">哈德逊湾</span>
+                <span id="bayMissing" hidden>当月海冰网格缺测</span>
+                <button id="bayLocate" type="button">
+                  <svg class="icon i-target" aria-hidden="true"><use href="#i-target" /></svg>
+                  在地球上定位
+                </button>
               </div>
-              <div class="bayCompare">
-                <button type="button" data-month="3"></button>
-                <button type="button" data-month="9"></button>
+              <figcaption>
+                <div class="monthReading">
+                  <div><b id="bayPhase"></b><span id="bayMonthUnit"></span></div>
+                  <output id="bayMonthPct" for="bayMonth bayMapYear"></output>
+                </div>
+                <div class="monthControl">
+                  <button id="bayPlay" type="button" aria-label="从 1 月播放全年" title="播放全年" aria-pressed="false">
+                    <svg class="icon i-play" aria-hidden="true"><use href="#i-play" /></svg>
+                  </button>
+                  <div class="monthTrack">
+                    <div id="bayBars" aria-hidden="true"></div>
+                    <input id="bayMonth" type="range" min="1" max="12" value="9" step="1" aria-label="拖动切换海冰月份" />
+                    <div id="bayTicks" aria-label="选择月份"></div>
+                  </div>
+                </div>
+                <div class="bayCompare">
+                  <button type="button" data-month="3"></button>
+                  <button type="button" data-month="9"></button>
+                </div>
+              </figcaption>
+            </figure>
+            <div id="bayHistory" class="bayFocus">
+              <div class="bayReading">
+                <div>
+                  <h3>每年都退冰，变化在哪？</h3>
+                  <label for="bayYear">固定在退冰期的 7 月 6 日，比较各年这一天的海冰占比。</label>
+                </div>
+                <output for="bayYear"><span id="bayYearLabel"></span><b id="bayPct"></b></output>
               </div>
-            </figcaption>
-          </figure>
-          <div class="bayFocus">
-            <div class="bayReading">
-              <div>
-                <h3>每年都退冰，变化在哪？</h3>
-                <label for="bayYear">固定在退冰期的 7 月 6 日，比较各年这一天的海冰占比。</label>
+              <div class="baySeries">
+                <div id="bayCurve" aria-hidden="true"></div>
+                <input type="range" min="1979" max="2025" value="2025" step="1"
+                  id="bayYear" aria-label="拖动选择 7 月 6 日的年份" />
               </div>
-              <output for="bayYear"><span id="bayYearLabel"></span><b id="bayPct"></b></output>
+              <div class="bayPresets">
+                <button data-july="1979" type="button">1979 年</button>
+                <span>拖动曲线或点选年份</span>
+                <button data-july="2025" type="button">2025 年</button>
+              </div>
+              <p id="bayFinding"></p>
             </div>
-            <div class="baySeries">
-              <div id="bayCurve" aria-hidden="true"></div>
-              <input type="range" min="1979" max="2025" value="2025" step="1"
-                id="bayYear" aria-label="拖动选择 7 月 6 日的年份" />
-            </div>
-            <div class="bayPresets">
-              <button data-july="1979" type="button">1979 年</button>
-              <span>拖动曲线或点选年份</span>
-              <button data-july="2025" type="button">2025 年</button>
-            </div>
-            <p id="bayFinding"></p>
-            <div class="bayAnnual"><b id="bayYearCount"></b><span id="bayRule"></span></div>
             <div class="bayPrompt">
               <div class="bayQuestion">
                 <p>一年四季，海冰的消长如何影响动物们的生活？</p>
@@ -744,7 +751,7 @@
         </div>
       </section>
       <section id="bear">
-        <div id="habitat" class="wrap" data-animal="bear" data-mode="observed">
+        <div id="habitat" class="wrap section" data-animal="bear" data-mode="observed">
           <div class="kicker">04 <b></b> WILDLIFE</div>
           <div class="wildHead">
             <h2>海冰越多，<span>动物就越好吗？</span></h2>
@@ -767,9 +774,12 @@
           </div>
           <p class="habitatLead">要看它们在做什么。北极熊借冰面捕猎，环斑海豹爬上浮冰休息，白鲸却得找到开阔水面或冰隙才能呼吸。</p>
           <div class="wildDesk">
-            <div id="wildFrame" role="img">
-              <div class="wildShot" id="activeShot"></div>
-              <span class="artTag">AI 场景示意</span>
+            <div id="wildFrame">
+              <div class="wildShot" id="activeShot" role="img"></div>
+              <span class="artTag">场景示意</span>
+              <button id="portraitMotion" type="button" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg>
+              </button>
               <div class="photoInfo">
                 <div>
                   <span id="wildName">北极熊</span><b id="animalState"></b>
@@ -844,7 +854,7 @@
             ></a>
           </div>
         </div>
-        <div id="dayPair" class="wrap bearIntro">
+        <div id="dayPair" class="wrap section">
           <div class="kicker">ON THE SAME DAY</div>
           <div class="row bearHead">
             <h2>
@@ -852,8 +862,17 @@
                 <option value="bear">北极熊</option>
                 <option value="seal">环斑海豹</option>
                 <option value="beluga">白鲸</option></select
-              ><span id="pairQuestion"></span>
+              ><button id="pairPicker" type="button" role="combobox"
+                aria-controls="pairChoices" aria-expanded="false" hidden>
+                <span class="wildShot" aria-hidden="true"></span>
+                <span class="pickerName"></span>
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m3 6 5 5 5-5" />
+                </svg>
+              </button><span id="pairQuestion"></span>
             </h2>
+            <div id="pairChoices" role="listbox" aria-label="同日对照动物"
+              aria-orientation="horizontal" hidden></div>
             <div class="row choose">
               <span>少冰阈值</span>
               <div class="segments" id="bearCuts"></div>
@@ -1258,7 +1277,7 @@
           <a class="storyNext" href="#action">回到校园，看看我们能做什么 <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
         </div>
       </section>
-      <section id="action" aria-labelledby="actionTitle">
+      <section id="action" class="section" aria-labelledby="actionTitle">
         <div class="wrap">
           <div class="kicker">09 <b></b> BACK TO CAMPUS</div>
           <h2 id="actionTitle">回到日常，<span>我们能做什么？</span></h2>
@@ -1388,11 +1407,10 @@
         </p>
         <h4>04　动物图鉴</h4>
         <p>
-          动物场景以哈德逊湾海冰范围占历史冬季峰值的比例为索引。拖动海冰滑块进入假设模式，可手动恢复当天数据。选择另一天或另一年也会回到观测模式。缺测时不推算冰况。
+          图鉴和 3D 世界共用海冰滑块和动物活动提示。在任一页试验冰量，另一页会同步变化。点「恢复观测」或选择另一天、另一年，两页都会回到当天记录。同日对照始终使用实测冰量，缺测时不推算。
         </p>
         <p>
-          四组插画的分界依次为当前少冰阈值（默认 30%）、55% 和
-          80%，等于分界值时归入海冰更多的一组。这些分界只用于切换插画。它们无法确定动物何时上岸、迁徙或育幼。对照图中的季节阶段参考前后各七日的平均海冰范围。
+          图鉴和同日对照沿用 3D 世界的动物和冰海场景。五个缩略图可快速切换冰况，拖动滑块还能看到中间的变化。设备不支持 WebGL 2 时显示插画。60% 至 75% 时，和 3D 挑战一样，示意中假设浮冰稳固、水道相连，三项活动都打勾。少冰阈值用于统计天数，不改变动物提示。对照图中的季节阶段参考前后各七日的平均海冰范围。
         </p>
         <p>
           海湾整体冰量无法反映一块浮冰的位置、积雪厚度或冰缝是否连通。雪穴育幼与河口活动有各自的季节条件，画面仅用来解释栖息地的作用。海冰条和退冰播放均为示意，播放速度没有实际时间单位。

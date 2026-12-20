@@ -111,7 +111,7 @@
     for (const m of months) {
       const i = m - 1;
       bars[i].style.height = (averages[i] ?? 0) + "%";
-      bars[i].style.visibility = averages[i] == null ? "hidden" : "visible";
+      bars[i].style.visibility = averages[i] == null ? "hidden" : "";
       ticks[i].title = m + " 月 · " + monthPct(m);
       ticks[i].setAttribute("aria-label", ticks[i].title);
     }
@@ -141,7 +141,16 @@
   new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting && clock !== null) pauseMonths(true);
   }).observe($("bayTerrain"));
-  $("sameYear").addEventListener("click", () => selectMonth(9));
+  const views = [...document.querySelectorAll(".bayViews button")];
+  function selectView(selected) {
+    for (const button of views) button.setAttribute("aria-pressed", button === selected);
+    if (clock !== null) pauseMonths(true);
+  }
+  for (const button of views) button.onclick = () => selectView(button);
+  $("sameYear").addEventListener("click", () => {
+    selectView(views[0]);
+    selectMonth(9);
+  });
   function annualCount() {
     const year = years[ix];
     const n = count(year);

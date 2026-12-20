@@ -138,7 +138,7 @@ async function viewport(p, width, height, name) {
   for (const id of [
     "#globe",
     "#history",
-    "#bayIce",
+    ".bayViewport",
     "#bayMonth",
     "#bayCurve",
     "#seasonBars",
@@ -161,6 +161,21 @@ async function viewport(p, width, height, name) {
         box.x + box.width <= width + 1,
       id + " outside " + width + "px screen " + JSON.stringify(box),
     );
+  }
+  // The extra terrain can extend sideways, but the viewport must retain
+  // the entire north–south span and the coasts on both sides of the bay.
+  const frame = await p.locator(".bayViewport").boundingBox();
+  const layer = await p.locator("#bayIce").boundingBox();
+  assert(
+    Math.abs(layer.y - frame.y) < 1 &&
+      Math.abs(layer.height - frame.height) < 1 &&
+      layer.x <= frame.x + 1 &&
+      layer.x + layer.width >= frame.x + frame.width - 1,
+    "Hudson Bay layer cropped vertically or not filling its frame",
+  );
+  for (const lon of [-97, -75]) {
+    const x = layer.x + ((lon + 122) / 72) * layer.width;
+    assert(x > frame.x && x < frame.x + frame.width, "Bay coast cropped at " + lon);
   }
   if (name) await snapshot(p, name);
   console.log("Layout", width, height);
@@ -717,6 +732,17 @@ async function animalFrame(p, name, selector = "#wildFrame") {
   );
 }
 
+async function pickSpecies(p, species, touch) {
+  const act = touch ? "tap" : "click";
+  const trigger = p.locator("#pairPicker");
+  await trigger[act]();
+  assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+  await p.locator("#pairChoice-" + species)[act]();
+  assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+  assert.equal(await p.locator("#pairAnimal").inputValue(), species);
+  assert.equal(await trigger.locator(".wildShot").getAttribute("data-animal"), species);
+}
+
 async function wildlife(p, touch) {
   const root = p.locator("#habitat");
   const slider = p.locator("#iceShare");
@@ -768,7 +794,7 @@ async function wildlife(p, touch) {
 
   const scenes = [];
   const labels = new Set();
-  const shares = [0, 40, 65, 100];
+  const shares = [0, 23, 40, 65, 100];
   for (const species of ["bear", "seal", "beluga"]) {
     await tab(species)[act]();
     assert.equal(await root.getAttribute("data-animal"), species);
@@ -785,9 +811,9 @@ async function wildlife(p, touch) {
       const status = tab(species).locator(".iceEffect");
       const pose = p.locator('#poseOptions [aria-pressed="true"] .iceEffect');
       const expected = {
-        bear: ["limited", "limited", "good", "good"],
-        seal: ["limited", "limited", "good", "good"],
-        beluga: ["good", "good", "mixed", "limited"],
+        bear: ["limited", "limited", "mixed", "good", "good"],
+        seal: ["limited", "limited", "mixed", "good", "good"],
+        beluga: ["good", "good", "good", "good", "limited"],
       }[species][shares.indexOf(share)];
       assert.equal(await status.getAttribute("data-tone"), expected);
       assert.equal(await pose.getAttribute("data-tone"), expected);
@@ -796,6 +822,7 @@ async function wildlife(p, touch) {
       impacts.add((await p.locator("#animalImpact").innerText()).trim());
       const name = (touch ? "phone-" : "desktop-") + species + "-" + share;
       const pixels = await animalFrame(p, name);
+      assert.equal(await p.locator("#activeShot").getAttribute("data-rendered"), "3d");
       for (const previous of scenes) {
         const changed = pixels.filter(
           (v, i) => Math.abs(v - previous.pixels[i]) > 12,
@@ -809,7 +836,7 @@ async function wildlife(p, touch) {
     }
     assert(
       !states.has("") && states.size === shares.length,
-      species + " needs four distinct states",
+      species + " needs five distinct states",
     );
     assert(
       !impacts.has("") && impacts.size === shares.length,
@@ -836,13 +863,13 @@ async function wildlife(p, touch) {
   await p.locator("#resetHabitat")[act]();
   await observedHabitat(p, last, 186);
   await tab("bear")[act]();
-  await p.locator("#pairAnimal").selectOption("seal");
+  await pickSpecies(p, "seal", touch);
   assert.equal(await root.getAttribute("data-animal"), "seal");
-  await p.locator("#pairAnimal").selectOption("bear");
-  await p.locator("#poseOptions button").nth(3)[act]();
+  await pickSpecies(p, "bear", touch);
+  await p.locator("#poseOptions button").last()[act]();
   assert.equal(await slider.inputValue(), "100");
   const observedThumb = await p.locator("#homeShot").getAttribute("data-pose");
-  assert.equal(observedThumb, "0");
+  assert.equal(observedThumb, "1");
   // A day or year selection must also release a manual override.
   await slider.fill("0");
   await p.locator("#bearDay").fill("15");
@@ -855,18 +882,36 @@ async function wildlife(p, touch) {
   await p.locator("#bearDay").fill("186");
   await observedHabitat(p, last, 186);
   console.log(
-    "Ice melt playback, twelve wildlife scenes and observation reset passed.",
+    "Ice melt playback, fifteen 3D wildlife scenes and observation reset passed.",
   );
 }
 
 async function impactStory(p, touch) {
   const act = touch ? "tap" : "click";
   await expectNumbers(p, "#sceneAnswer", 49.1);
+  const day = p.locator("#bearDay");
+  await day.fill("22");
+  await p.locator("#dayPair").evaluate(el =>
+    el.scrollIntoView({ block: "start", behavior: "instant" }));
+  await p.waitForFunction(() =>
+    document.querySelectorAll('#dayPair canvas[data-mode="hunt"]').length === 2);
+  assert.match(await read(p, "#pairWhen"), /1 月 23 日/);
+  const inView = () => p.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    return box("#dayPair h2").top >= box("header").bottom - 1 &&
+      box("#dayPair .storyNext").bottom <= innerHeight + 1;
+  });
+  assert(await inView(), "January 23 comparison should fit in one screen");
+  await day.fill("186");
+  await p.waitForFunction(() =>
+    document.querySelector('#referenceBear canvas[data-mode="walk"]') &&
+    document.querySelector('#currentBear canvas[data-mode="swim"]'));
   for (const [animal, effect] of [
     ["seal", /休息/], ["beluga", /换气/], ["bear", /捕猎/],
   ]) {
-    await p.locator("#pairAnimal").selectOption(animal);
+    await pickSpecies(p, animal, touch);
     assert.match(await read(p, "#pairFinding"), effect);
+    assert(await inView(), "Species switch moved comparison out of view");
   }
   await expectNumbers(p, "#windowTitle", 47);
   await expectNumbers(p, "#windowLinks", 17, 30);
@@ -874,9 +919,9 @@ async function impactStory(p, touch) {
   await expectNumbers(p, "#yearFinding", 2025, 20);
   await expectNumbers(p, "#windowLinks", 5, 15);
   await p.locator("#windowLinks button").last()[act]();
-  const day = Number(await p.locator("#bearDay").inputValue());
-  assert(day >= 243 && day < 365);
-  assert.notEqual(data.daily[2012][day] < 30, data.daily[2025][day] < 30);
+  const selected = Number(await day.inputValue());
+  assert(selected >= 243 && selected < 365);
+  assert.notEqual(data.daily[2012][selected] < 30, data.daily[2025][selected] < 30);
   await p.locator("#pairExample")[act]();
   assert.equal(await p.locator("#bearDay").inputValue(), "186");
   await linkedYear(p, last);
@@ -931,6 +976,7 @@ async function habitat(p, touch = false) {
   await day.fill("356");
   await states("missing", "snow");
   await observedHabitat(p, 1987, 356);
+  assert(await p.locator("#currentBear .bearArt canvas").isHidden());
   assert(await p.locator("#iceWindow").isHidden());
   assert.equal(await p.locator("#currentBear .pairImpact").getAttribute("data-tone"), "missing");
   await linkedYear(p, 1987);
@@ -1155,6 +1201,8 @@ async function polarWorld(p, touch) {
     for (const group of ["#pod", "#animalPins"]) {
       assert.equal(await p.locator(group + ' [data-effect="favorable"]').count(), solved ? 3 : 2);
     }
+    assert.equal(await p.locator("#iceShare").inputValue(), String(amount));
+    assert.equal(await p.locator('#animalTabs [data-tone="good"]').count(), solved ? 3 : 2);
     if (solved) assert.match(await read(p, "#iceChallenge"), /三种活动条件均满足/);
   }
   await toggle("#playYear");
@@ -1379,6 +1427,21 @@ async function storyFlow(browser) {
   await p.locator("#guideLink").click();
   await p.waitForFunction(() => location.hash === "#bear");
   assert.equal(await p.locator("#pairAnimal").inputValue(), "beluga");
+  assert.equal(await p.locator("#habitat").getAttribute("data-mode"), "manual");
+  await expectNumbers(p, "#habitatValue", 68);
+  for (const share of [0, 14.9, 15, 35.9, 36, 55.9, 56, 59.9, 60, 68, 75, 75.1, 79.9, 80, 100]) {
+    await p.locator("#iceShare").fill(String(share));
+    assert.equal(await p.locator("#floes").inputValue(), String(share));
+    for (const animal of ["bear", "seal", "beluga"]) {
+      const card = p.locator('#animalTabs [data-animal="' + animal + '"] .iceEffect');
+      const pod = p.locator('#pod [data-who="' + animal + '"]');
+      const tone = await pod.getAttribute("data-effect");
+      assert.equal(await card.getAttribute("data-tone"), tone === "favorable" ? "good" : tone);
+      assert.equal(await card.textContent(), (await pod.locator(".iceOutcome").textContent()).slice(1));
+    }
+  }
+  await p.locator("#resetHabitat").click();
+  assert.equal(await p.locator("#polar").getAttribute("data-source"), "observed");
   assert.equal(await p.locator("#habitat").getAttribute("data-mode"), "observed");
   await p.locator('#bear .storyNext').click();
   await p.waitForFunction(() => location.hash === "#calendar");
