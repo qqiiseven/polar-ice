@@ -286,7 +286,7 @@ body .maphint {
 
 /* Two coordinated projections of the same complete-year sample. */
 #analysis {
-  background: linear-gradient(150deg, #e9f6ff, #f8fcff 75%);
+  background: linear-gradient(var(--calendar-end), #e9f6ff 20%, #f8fcff 75%, white);
   padding: clamp(60px, 6vw, 100px) 0;
 }
 #analysis h2,
@@ -491,7 +491,7 @@ body .maphint {
 
 /* Compare the same calendar day. The four still illustrations form a 2x2 sheet. */
 #bear {
-  background: linear-gradient(172deg, #ecf8ff, #f8fcff 50%, white 74%);
+  background: linear-gradient(var(--shallows), #ecf8ff min(16%, 220px), #f8fcff 50%, white 74%);
 }
 .bearIntro {
   padding-top: clamp(30px, 4vh, 64px);

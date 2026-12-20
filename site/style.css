@@ -236,6 +236,12 @@ nav a:hover,
   width: 18px;
 }
 /* A single full-screen observatory. The horizon stays below the figures. */
+main {
+  /* Adjacent sections share a color at the edge, even between two live scenes. */
+  --shallows: #c5e6f8;
+  --polar-sky: #e3f4ff;
+  --calendar-end: #eef8ff;
+}
 #ice {
   --panel: clamp(115px, 14.5svh, 149px);
   --gutter: clamp(23px, 3.8svh, 48px);
@@ -261,6 +267,29 @@ nav a:hover,
     radial-gradient(ellipse at 15% 32%, #f7fcffba, transparent 49%),
     url(ice-shelf.jpg) 20% bottom/max(100%, calc(var(--stage) * 1.84)) 100%
       no-repeat;
+}
+/* Let the two floating panels cast their shadows into the next section. */
+body:not(.immersive) #ice,
+body:not(.polarCinema) #polar {
+  overflow: clip visible;
+}
+/* Blend the water into the next section without fading any controls. */
+body:not(.immersive) .scape::after,
+body:not(.polarCinema) #polar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+  background: linear-gradient(
+    transparent,
+    #c5e6f811 17%,
+    #c5e6f866 45%,
+    #c5e6f8dd 74%,
+    var(--shallows) 99%
+  );
+}
+body:not(.immersive) .scape::after {
+  height: calc(var(--panel) + var(--gutter));
 }
 .observatory {
   height: var(--stage);
@@ -801,7 +830,7 @@ p {
   max-width: 520px;
 }
 #calendar {
-  background: linear-gradient(165deg, #f9fdff 15%, #eaf6ff 73%, #f1faff);
+  background: linear-gradient(white, #f9fdff 15%, #eaf6ff 73%, var(--calendar-end));
 }
 .annual {
   padding: 0 0 10px 14%;
@@ -1114,8 +1143,8 @@ h3 {
 }
 #future {
   background:
-    radial-gradient(ellipse 86% 54% at 0% 35%, #c6e9ff96, transparent),
-    linear-gradient(#f2f9ff, #e4f3ff);
+    radial-gradient(ellipse 86% 35% at 0% 36%, #c6e9ff96, transparent),
+    linear-gradient(white, #f2f9ff 17%, #e4f3ff);
 }
 .warmtitle {
   align-items: center;
@@ -1241,7 +1270,6 @@ h3 {
 footer {
   padding: 42px 0;
   background: #e4f3ff;
-  border-top: 1px solid #cfdfef;
 }
 .footerlinks {
   gap: 32px;

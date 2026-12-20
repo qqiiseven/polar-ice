@@ -49,7 +49,10 @@ header nav a {
 
 /* The locator uses the same terrain as the later survey. Only the curve is data. */
 #bay {
-  background: linear-gradient(152deg, #e2f4ff, #f8fcff 48%, #e2f5ff);
+  background:
+    linear-gradient(var(--shallows), transparent min(30%, 240px)),
+    linear-gradient(to top, var(--polar-sky), transparent 30%),
+    linear-gradient(152deg, #e2f4ff, #f8fcff 48%, #e2f5ff);
   padding: clamp(52px, 6vw, 104px) 0;
 }
 .bayStory {

@@ -15,6 +15,24 @@ nav {
   background: linear-gradient(#bde9ff, #018fcf 72%, #007bc2);
   color: #0e3963;
 }
+/* Keep the fade over the canvas, below the labels and controls. */
+body:not(.polarCinema) #polar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(20%, 170px);
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(var(--polar-sky) 1%, transparent);
+}
+body:not(.polarCinema) #polar[data-submerged="true"]::before {
+  height: min(35%, 300px);
+  background: linear-gradient(var(--polar-sky) 1%, #e3f4ffdb 30%, #e3f4ff37 76%, transparent);
+}
+body:not(.polarCinema) #polar::after {
+  height: min(24%, 190px);
+  z-index: 1;
+}
 .polarStage,
 #polarView,
 #animalPins {
@@ -457,9 +475,7 @@ body.polarCinema {
 #polar[data-submerged="true"] .polarStage:after {
   background: linear-gradient(#00527b50, transparent 55%);
 }
-#polar[data-submerged="true"] .polarTitle,
-#polar[data-submerged="true"] #polarHint,
-#polar[data-submerged="true"] .kicker {
+.polarCinema #polar[data-submerged="true"] :is(.polarTitle, #polarHint, .kicker) {
   color: white;
   text-shadow: 0 1px 7px #00507d88;
 }
