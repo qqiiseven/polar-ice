@@ -68,6 +68,15 @@ export function cast(scene, terrain, camera) {
         seal = name === "seal",
         whale = name === "beluga",
         p = root.position;
+      const entering = whale && !root.visible;
+      if (whale) {
+        root.visible = !s.migration?.away;
+        if (!root.visible) {
+          a.action = "";
+          a.goal = null;
+          continue;
+        }
+      }
       a.elapsed += dt;
       if (a.elapsed > 2.25) a.action = "";
       const phase = clamp(a.elapsed / 2.25),
@@ -160,6 +169,20 @@ export function cast(scene, terrain, camera) {
         h = (ice < 0.36 ? -0.1 : -0.06) - dive * 0.88 + 0.042 * sin(t * 1.74);
         mode = dive > 0.33 ? "dive" : ice < 0.56 ? "swim" : "surface";
         speed = ice < 0.4 ? 0.85 : 0.45;
+        // Travel out along the open lead, then dive toward the far water.
+        // Reverse the same local passage on arrival. The offshore leg is
+        // shown on the route strip, outside this small 3D scene.
+        if (s.migration?.distance != null && !a.goal) {
+          const u = clamp(s.migration.distance);
+          const inbound = s.migration.phase === "return";
+          x = 0.55 + 5.95 * u;
+          z = 2.32 - 3.9 * u ** 3 + 0.12 * sin(q);
+          heading = Math.atan2(11.7 * u * u, 5.95) + (inbound ? PI : 0);
+          const depth = clamp((u - 0.42) / 0.46);
+          h = -0.09 + 0.075 * sin(t * 2) - 3.5 * depth ** 2 * (3 - 2 * depth);
+          mode = depth > 0.4 ? "dive" : "swim";
+          speed = 1.05;
+        }
         if (s.submerged && s.selected === name) {
           h = -1.96 + 0.14 * sin(0.73 * t);
           mode = "swim";
@@ -175,7 +198,7 @@ export function cast(scene, terrain, camera) {
         x = a.goal.x;
         z = a.goal.z;
       }
-      if (instant) {
+      if (instant || entering) {
         p.set(x, h, z);
         root.rotation.y = heading;
       }

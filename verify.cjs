@@ -1124,7 +1124,7 @@ async function polarLayout(p, name) {
     "#polarView",
     "#playYear",
     "#seasonStops",
-    "#iceChallenge",
+    "#polar :is(#whaleRoute, #iceChallenge):not([hidden])",
     "#floes",
     "#pod [data-who=bear]",
     "#pod [data-who=seal]",
@@ -1197,6 +1197,7 @@ async function polarWorld(p, touch) {
   for (const amount of [59.9, 60, 68, 75, 75.1]) {
     await iceAt(amount);
     const solved = amount >= 60 && amount <= 75;
+    assert.equal(await state("migration"), "trial");
     assert.equal(await p.locator("#iceChallenge").getAttribute("data-solved"), String(solved));
     for (const group of ["#pod", "#animalPins"]) {
       assert.equal(await p.locator(group + ' [data-effect="favorable"]').count(), solved ? 3 : 2);
@@ -1218,6 +1219,9 @@ async function polarWorld(p, touch) {
   for (const [month, index] of [[3, 64], [9, 248], [12, 339], [7, 186]]) {
     await toggle('#seasonStops [data-stop="' + month + '"]');
     assert.equal(await state("source"), "observed");
+    const local = month === 7 || month === 9;
+    assert.equal(await state("whale-local"), String(local));
+    assert.equal(await p.locator("#dive").isDisabled(), !local);
     assert.equal(await p.locator("#bearDay").inputValue(), String(index));
     await expectNumbers(p, "#polarValue", +data.daily[last][index].toFixed(1));
   }

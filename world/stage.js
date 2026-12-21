@@ -239,6 +239,7 @@ export function stage(canvas, pins, s) {
         else left = Math.max(left, box.right + 6);
       }
       const show =
+        actor.root.visible &&
         !s.pointing &&
         !sub &&
         !close &&
@@ -283,7 +284,7 @@ export function stage(canvas, pins, s) {
     );
     if (!goal) {
       const hits = ray.intersectObjects(
-        castaway.animals.map((a) => a.root),
+        castaway.animals.filter((a) => a.root.visible).map((a) => a.root),
         true,
       );
       for (const { object } of hits) {
@@ -317,7 +318,7 @@ export function stage(canvas, pins, s) {
       }
       return !castaway.animals.some(
         (a) =>
-          a.name !== id &&
+          a.root.visible && a.name !== id &&
           Math.hypot(x - a.root.position.x, z - a.root.position.z) <
             (a.name === "beluga" || id === "beluga" ? 2.45 : 2.05),
       );

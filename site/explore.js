@@ -522,6 +522,10 @@
       ? "两年海冰占比相近"
       : less + " 年比 " + more + " 年低 " + gap.toFixed(1) + " 个百分点";
     const left = iceScene(a), right = iceScene(b);
+    if (species === "beluga" && belugaSeason(dayIndex).away) {
+      finding.textContent = belugaSeason(dayIndex).note + " 两图只比较假设白鲸在场时的换气条件。";
+      return;
+    }
     if (species === "beluga" && (left.balanced || right.balanced)) {
       const location = left.balanced && right.balanced ? "两幅图" :
         (left.balanced ? years[ref] : years[ix]) + " 年的图";

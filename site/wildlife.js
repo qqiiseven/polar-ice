@@ -228,7 +228,7 @@
       const root = $(id),
         img = root.querySelector(".bearArt"),
         value = daily[years[j]][dayIndex],
-        scene = iceScene(value),
+        scene = estuaryScene(value, belugaSeason(dayIndex)),
         k = scene?.pose ?? -1;
       root.dataset.animal = animal;
       img.dataset.pose = k;
@@ -245,7 +245,8 @@
   function draw() {
     const manual = trial.value,
       value = manual ?? observed(),
-      scene = iceScene(value),
+      route = manual == null ? belugaSeason(dayIndex) : null,
+      scene = estuaryScene(value, route),
       k = scene?.band ?? -1,
       species = animals[animal];
     const mode =
@@ -291,12 +292,14 @@
       outcome(button.querySelector(".iceEffect"), scene?.[button.dataset.animal]);
     }
     const channel = scene?.balanced && animal === "beluga";
-    const headline = channel ? "水道相连，沿途都能换气" : pose?.[1] ?? "当天缺少记录";
+    const away = activity?.[1] === "away";
+    const headline = away ? "此时白鲸通常不在河口"
+      : channel ? "水道相连，沿途都能换气" : pose?.[1] ?? "当天缺少记录";
     $("wildName").textContent = activity ? species.name + " · " + activity[0] : species.name;
     $("animalState").textContent = headline;
     $("photoIndex").textContent = pose ? "0" + (k + 1) + " / 05" : "";
     $("animalImpact").textContent = pose
-      ? (channel ? activity[3] : pose[0])
+      ? (away ? route.note + " 图中仅示意这种冰况下的换气条件。" : channel ? activity[3] : pose[0])
       : "这一天没有海冰记录。可以拖动滑块试验不同冰况，或在下方改选日期。";
     shot.setAttribute(
       "aria-label",
