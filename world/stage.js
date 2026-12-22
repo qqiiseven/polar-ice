@@ -52,6 +52,37 @@ export function environment(canvas, shadowSize) {
   return { scene, camera, renderer, water, terrain, horizon, lighting };
 }
 
+// Find the closest free spot for a small marker when its anchor falls
+// behind the date bar. Prefer a sideways shift to covering the bear's face.
+function bearSpot(x, y, size, width, bottom, boxes) {
+  const xs = [clamp(x - size / 2, 6, width - size - 6)];
+  const ys = [clamp(y - size, 6, bottom - size - 16)];
+  for (const box of boxes) {
+    xs.push(box.left - size - 6, box.right + 6);
+    ys.push(box.bottom + 6);
+  }
+  let best = null,
+    distance = Infinity;
+  for (const left of xs) {
+    if (left < 6 || left + size > width - 6) continue;
+    for (const top of ys) {
+      if (top < 6 || top + size > bottom - 16) continue;
+      const dy = top + size - y;
+      const score = (left + size / 2 - x) ** 2 + (dy > 0 ? 4 : 1) * dy ** 2;
+      if (score >= distance) continue;
+      // Keep the short stem and the space between the pin and bear clear.
+      const blocked = boxes.some((box) =>
+        left < box.right + 5 && left + size > box.left - 5 &&
+        top < box.bottom + 5 && Math.max(y, top + size) + 11 > box.top
+      );
+      if (blocked) continue;
+      best = { left, top };
+      distance = score;
+    }
+  }
+  return best;
+}
+
 export function stage(canvas, pins, s) {
   const { scene, camera, renderer, water, terrain, horizon, lighting } =
     environment(canvas, 1536);
@@ -70,11 +101,13 @@ export function stage(canvas, pins, s) {
   const controls = s.el.querySelectorAll(
     ".polarTitle, .polarTools, .polarZoom, #polarDates, #sceneChoices",
   );
+  const bearMark = s.el.querySelector(".bearMark");
+  const bearInfo = s.el.querySelector(".bearInfo");
   let reserved;
   function pinExclusions() {
     const origin = canvas.getBoundingClientRect();
     return [...controls]
-      .filter((control) => !control.hidden)
+      .filter((control) => !control.hidden && getComputedStyle(control).visibility !== "hidden")
       .map((control) => {
         const r = control.getBoundingClientRect();
         return {
@@ -229,8 +262,15 @@ export function stage(canvas, pins, s) {
       p.project(camera);
       const x = (0.5 + p.x * 0.5) * w,
         y = (0.5 - p.y * 0.5) * h - 15;
-      const bw = btn.offsetWidth,
-        bh = btn.offsetHeight;
+      if (!actor.root.visible || s.pointing || sub || close || Math.abs(p.z) >= 1) {
+        btn.style.visibility = "hidden";
+        continue;
+      }
+      // The circle and text are measured independently of the current mode.
+      const bear = id === "bear";
+      const size = bear ? bearMark.offsetWidth + 2 : 0;
+      let bw = bear ? size + bearInfo.offsetWidth : btn.offsetWidth;
+      let bh = bear ? Math.max(size, bearInfo.offsetHeight + 2) : btn.offsetHeight;
       let left = 6,
         right = w - 6;
       for (const box of occupied) {
@@ -238,37 +278,33 @@ export function stage(canvas, pins, s) {
         if (box.left > x) right = Math.min(right, box.left - 6);
         else left = Math.max(left, box.right + 6);
       }
-      const show =
-        actor.root.visible &&
-        !s.pointing &&
-        !sub &&
-        !close &&
-        p.z < 1 &&
-        p.z > -1 &&
-        x >= left &&
-        x <= right &&
-        right - left >= bw &&
-        y - bh > 6 &&
-        y < h - deck - 16;
-      btn.style.visibility = show ? "visible" : "hidden";
-      if (show) {
-        const start = Math.round(clamp(x - bw / 2, left, right - bw));
+      const fits =
+        x >= left && x <= right && right - left >= bw &&
+        y - bh > 6 && y < h - deck - 16;
+      let spot = null;
+      if (fits) {
+        spot = { left: clamp(x - bw / 2, left, right - bw), top: y - bh };
+      } else if (bear && x >= 0 && x <= w && y < h - deck) {
+        // The head can project above the viewport while the body is still visible.
+        if (y >= 0 || p.copy(actor.root.position).project(camera).y <= 1)
+          spot = bearSpot(x, y, size, w, h - deck, occupied);
+        bw = bh = size;
+      }
+      btn.style.visibility = spot ? "visible" : "hidden";
+      if (spot) {
+        if (bear) btn.toggleAttribute("data-compact", !fits);
+        const start = Math.round(spot.left), top = Math.round(spot.top);
         occupied.push({
           left: start,
           right: start + bw,
-          top: y - bh,
-          bottom: y + 6,
+          top,
+          bottom: top + bh + 6,
         });
         btn.style.setProperty(
           "--pin-tip",
           Math.round(clamp(x - start, 10, bw - 10)) + "px",
         );
-        btn.style.transform =
-          "translate3d(" +
-          start +
-          "px," +
-          Math.round(y - bh) +
-          "px,0)";
+        btn.style.transform = `translate3d(${start}px,${top}px,0)`;
         btn.dataset.pick = String(s.selected === id);
       }
     }
