@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="wildlife.css?v=13" />
     <script defer src="explore.js?v=22"></script>
     <script defer src="wildlife.js?v=22"></script>
-    <link rel="stylesheet" href="polar.css?v=14" />
+    <link rel="stylesheet" href="polar.css?v=15" />
     <link rel="stylesheet" href="story.css?v=16" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
@@ -34,7 +34,7 @@
     <script defer src="seasonal.js?v=9"></script>
     <script defer src="half-degree.js?v=1"></script>
     <script defer src="chapters.js?v=1"></script>
-    <script defer src="ecosystem.js?v=24"></script>
+    <script defer src="ecosystem.js?v=25"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
@@ -661,14 +661,9 @@
             </button>
           </div>
           <div id="animalPins">
-            <button data-pin="bear" aria-label="跟随北极熊">
-              <span class="bearMark" aria-hidden="true">🐻‍❄️</span>
-              <span class="bearInfo">北极熊<i></i></span></button
-            ><button data-pin="seal" aria-label="跟随环斑海豹">
-              <i></i>环斑海豹</button
-            ><button data-pin="beluga" aria-label="跟随白鲸">
-              <i></i>白鲸
-            </button>
+            <button data-pin="bear" aria-label="跟随北极熊">北极熊</button>
+            <button data-pin="seal" aria-label="跟随环斑海豹">环斑海豹</button>
+            <button data-pin="beluga" aria-label="跟随白鲸">白鲸</button>
           </div>
           <div class="polarToast" id="polarToast" role="status" hidden></div>
         </div>
@@ -747,7 +742,7 @@
             </button>
           </div>
           <div class="polarSeasonRow">
-            <div id="observationNote">海冰来自观测 · 动物活动为示意</div>
+            <div id="observationNote">海冰来自观测 · 表情示意活动难易</div>
             <div id="iceChallenge" role="status" aria-atomic="true">
               <b>情景挑战</b><span></span>
             </div>
@@ -1477,7 +1472,7 @@
           为方便比较，北极熊、环斑海豹和白鲸在所有日期都能点选。它们的位置和动作只演示冰况怎样影响捕猎、休息和换气，不代表真实个体的行踪。
         </p>
         <p>
-          拖动海冰滑块，比较三种动物。在情景挑战中，60% 至 75% 的冰量配上稳固的浮冰和相连的水道，三种活动都能亮起绿勾。这个区间仅用于互动演示。海冰比例本身无法反映冰厚、水道连通性或动物的实际活动，也无法确定最佳生态比例。
+          拖动海冰滑块，比较北极熊捕猎、环斑海豹休息和白鲸换气的条件。🥰 表示条件有利，😑 表示有利有弊，👿 表示活动受限。表情仅用于示意活动难易，不代表动物的真实情绪。在情景挑战中，60% 至 75% 的冰量配上稳固的浮冰和相连的水道，三只动物都会显示 🥰。这个区间仅用于互动演示。海冰比例本身无法反映冰厚、水道连通性或动物的实际活动，也无法确定最佳生态比例。
         </p>
         <p>
           三维模型、运动路线和地形是生态示意。场景在 15%、36%、56% 和 80%
@@ -1488,7 +1483,7 @@
           图鉴和 3D 世界共用海冰滑块和动物活动提示。在任一页试验冰量，另一页会同步变化。点「恢复观测」或选择另一天、另一年，两页都会回到当天记录。同日对照始终使用实测冰量，缺测时不推算。
         </p>
         <p>
-          图鉴和同日对照沿用 3D 世界的动物和冰海场景。五个缩略图可快速切换冰况，拖动滑块还能看到中间的变化。设备不支持 WebGL 2 时显示插画。60% 至 75% 时，和 3D 挑战一样，示意中假设浮冰稳固、水道相连，三项活动都打勾。少冰阈值用于统计天数，不改变动物提示。对照图中的季节阶段参考前后各七日的平均海冰范围。
+          图鉴和同日对照沿用 3D 世界的动物和冰海场景。五个缩略图可快速切换冰况，拖动滑块还能看到中间的变化。设备不支持 WebGL 2 时显示插画。60% 至 75% 时，和 3D 挑战一样，示意中假设浮冰稳固、水道相连，三项活动的条件都有利。少冰阈值用于统计天数，不改变动物提示。对照图中的季节阶段参考前后各七日的平均海冰范围。
         </p>
         <p>
           海湾整体冰量无法反映一块浮冰的位置、积雪厚度或冰缝是否连通。雪穴育幼与河口活动有各自的季节条件，画面仅用来解释栖息地的作用。海冰条和退冰播放均为示意，播放速度没有实际时间单位。

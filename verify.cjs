@@ -1308,10 +1308,20 @@ async function polarWorld(p, touch) {
   // On desktop, a standing bear's pin projects into the December date bar.
   // Its smaller marker must still be hit-testable and lead to the same animal.
   const bearPin = p.locator('#animalPins [data-pin="bear"]');
-  for (const amount of [30, 45, 68, 90]) {
+  for (const [amount, expected] of [
+    [30, ["👿", "👿", "🥰"]],
+    [45, ["😑", "😑", "🥰"]],
+    [68, ["🥰", "🥰", "🥰"]],
+    [78, ["🥰", "🥰", "😑"]],
+    [90, ["🥰", "🥰", "👿"]],
+  ]) {
     await iceAt(amount);
+    for (const group of ["#animalPins", "#pod"]) {
+      const icons = p.locator(group + " .activityEmoji");
+      assert.deepEqual(await icons.allTextContents(), expected, group + " at " + amount + "%");
+    }
     assert(await bearPin.isVisible(), "Missing bear marker at " + amount + "%");
-    assert(await bearPin.locator(".bearMark").isVisible());
+    assert(await bearPin.locator(".activityEmoji").isVisible());
     assert(await bearPin.evaluate((el) => {
       const r = el.getBoundingClientRect();
       return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
@@ -1671,7 +1681,7 @@ async function storyFlow(browser) {
       const pod = p.locator('#pod [data-who="' + animal + '"]');
       const tone = await pod.getAttribute("data-effect");
       assert.equal(await card.getAttribute("data-tone"), tone === "favorable" ? "good" : tone);
-      assert.equal(await card.textContent(), (await pod.locator(".iceOutcome").textContent()).slice(1));
+      assert.equal(await card.textContent(), await pod.locator(".activityText").textContent());
     }
   }
   await p.locator("#resetHabitat").click();

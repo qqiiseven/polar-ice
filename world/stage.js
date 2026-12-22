@@ -53,8 +53,8 @@ export function environment(canvas, shadowSize) {
 }
 
 // Find the closest free spot for a small marker when its anchor falls
-// behind the date bar. Prefer a sideways shift to covering the bear's face.
-function bearSpot(x, y, size, width, bottom, boxes) {
+// behind the date bar. Prefer a sideways shift to covering the animal.
+function compactSpot(x, y, size, width, bottom, boxes) {
   const xs = [clamp(x - size / 2, 6, width - size - 6)];
   const ys = [clamp(y - size, 6, bottom - size - 16)];
   for (const box of boxes) {
@@ -70,7 +70,7 @@ function bearSpot(x, y, size, width, bottom, boxes) {
       const dy = top + size - y;
       const score = (left + size / 2 - x) ** 2 + (dy > 0 ? 4 : 1) * dy ** 2;
       if (score >= distance) continue;
-      // Keep the short stem and the space between the pin and bear clear.
+      // Keep the short stem and the space between the pin and animal clear.
       const blocked = boxes.some((box) =>
         left < box.right + 5 && left + size > box.left - 5 &&
         top < box.bottom + 5 && Math.max(y, top + size) + 11 > box.top
@@ -101,8 +101,11 @@ export function stage(canvas, pins, s) {
   const controls = s.el.querySelectorAll(
     ".polarTitle, .polarTools, .polarZoom, #polarDates, #sceneChoices",
   );
-  const bearMark = s.el.querySelector(".bearMark");
-  const bearInfo = s.el.querySelector(".bearInfo");
+  const markers = pins.map((btn) => ({
+    btn,
+    icon: btn.querySelector(".activityEmoji"),
+    info: btn.querySelector(".pinInfo"),
+  }));
   let reserved;
   function pinExclusions() {
     const origin = canvas.getBoundingClientRect();
@@ -244,7 +247,7 @@ export function stage(canvas, pins, s) {
     // Leave room for the controls and the full width of each impact badge.
     if (!reserved || initial || force) reserved = pinExclusions();
     const occupied = reserved.slice();
-    for (const btn of pins) {
+    for (const { btn, icon, info } of markers) {
       const id = btn.dataset.pin;
       const actor = castaway.props[id];
       const p = actor.root.position.clone();
@@ -267,10 +270,9 @@ export function stage(canvas, pins, s) {
         continue;
       }
       // The circle and text are measured independently of the current mode.
-      const bear = id === "bear";
-      const size = bear ? bearMark.offsetWidth + 2 : 0;
-      let bw = bear ? size + bearInfo.offsetWidth : btn.offsetWidth;
-      let bh = bear ? Math.max(size, bearInfo.offsetHeight + 2) : btn.offsetHeight;
+      const size = icon.offsetWidth + 2;
+      let bw = size + info.offsetWidth;
+      let bh = Math.max(size, info.offsetHeight + 2);
       let left = 6,
         right = w - 6;
       for (const box of occupied) {
@@ -284,15 +286,15 @@ export function stage(canvas, pins, s) {
       let spot = null;
       if (fits) {
         spot = { left: clamp(x - bw / 2, left, right - bw), top: y - bh };
-      } else if (bear && x >= 0 && x <= w && y < h - deck) {
+      } else if (x >= 0 && x <= w && y < h - deck) {
         // The head can project above the viewport while the body is still visible.
         if (y >= 0 || p.copy(actor.root.position).project(camera).y <= 1)
-          spot = bearSpot(x, y, size, w, h - deck, occupied);
+          spot = compactSpot(x, y, size, w, h - deck, occupied);
         bw = bh = size;
       }
       btn.style.visibility = spot ? "visible" : "hidden";
       if (spot) {
-        if (bear) btn.toggleAttribute("data-compact", !fits);
+        btn.toggleAttribute("data-compact", !fits);
         const start = Math.round(spot.left), top = Math.round(spot.top);
         occupied.push({
           left: start,

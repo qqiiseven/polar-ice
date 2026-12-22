@@ -45,21 +45,26 @@ let sim,
   toastTimer;
 const trial = window.iceTrial;
 const currentScene = () => window.iceScene(s.ice * 100);
-const signs = { limited: "!", mixed: "≈", favorable: "✓" };
+const activityEmoji = { favorable: "🥰", mixed: "😑", limited: "👿" };
 const indicators = [...tabs, ...pins].map((button) => {
   const species = button.dataset.who || button.dataset.pin;
+  const icon = document.createElement("span");
+  icon.className = "activityEmoji";
+  icon.setAttribute("aria-hidden", "true");
   const label = document.createElement("span");
   label.className = "iceOutcome";
-  const icon = document.createElement("i");
-  icon.setAttribute("aria-hidden", "true");
-  const text = document.createTextNode("");
-  label.append(icon, text);
+  const text = document.createElement("span");
+  text.className = "activityText";
+  label.append(text);
+  const title = document.createElement("span");
+  title.append(names[species], label);
   if (button.dataset.pin) {
-    button.querySelector("i").replaceWith(label);
+    // Keep the emoji outside the details so it survives the compact layout.
+    title.className = "pinInfo";
+    button.replaceChildren(icon, title);
   } else {
-    const title = document.createElement("span");
     title.className = "podName";
-    title.append(names[species], label);
+    label.prepend(icon);
     button.replaceChildren(button.querySelector(".wildShot"), title);
   }
   return { button, species, icon, text };
@@ -74,13 +79,13 @@ function showEffects(scene) {
   challenge.querySelector("b").textContent = success ? "三种活动条件均满足" : "情景挑战";
   challenge.querySelector("span").textContent = success
     ? "示意中浮冰稳固，水道相连"
-    : "拖动滑块，试着点亮三个绿勾";
+    : "拖动滑块，集齐三个 🥰";
   for (const { button, species, icon, text } of indicators) {
     const [, effect, impact, cause] = scene[species];
     button.dataset.effect = effect;
-    icon.textContent = signs[effect];
-    text.data = impact;
-    button.title = cause;
+    icon.textContent = activityEmoji[effect];
+    text.textContent = impact;
+    button.title = names[species] + " · " + impact + "\n" + cause;
     button.setAttribute("aria-label", "跟随" + names[species] + "，" + impact);
   }
 }

@@ -958,35 +958,25 @@ body.polarCinema {
   color: var(--effect);
   background: var(--effect-tint);
 }
-.iceOutcome i {
+.activityEmoji {
   display: grid;
   place-items: center;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--effect);
-  color: white;
-  font: 700 11px/1 Arial, sans-serif;
+  flex: none;
+  font: 16px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 #animalPins .iceOutcome {
-  order: 1;
   padding-block: 4px;
 }
 #animalPins button {
-  padding: 5px 6px 5px 12px;
-}
-#animalPins [data-pin="bear"] {
   gap: 0;
   padding: 0;
 }
-.bearMark {
-  display: grid;
-  place-items: center;
+#animalPins .activityEmoji {
   width: 31px;
   height: 31px;
-  font: 19px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 20px;
 }
-.bearInfo {
+.pinInfo {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -994,7 +984,7 @@ body.polarCinema {
   padding: 5px 6px 5px 0;
 }
 /* Leave the label measurable so it can return without a one-frame flash. */
-#animalPins [data-compact] .bearInfo {
+#animalPins [data-compact] .pinInfo {
   position: absolute;
   visibility: hidden;
   pointer-events: none;
@@ -1027,23 +1017,20 @@ body.polarCinema {
   #pod button {
     padding: 4px 3px;
   }
-  #animalPins button {
-    padding: 4px 8px;
-  }
-  .bearMark {
+  #animalPins .activityEmoji {
     width: 27px;
     height: 27px;
     font-size: 17px;
   }
-  .bearInfo {
+  .pinInfo {
     padding: 4px 8px 4px 0;
     gap: 4px;
   }
   #animalPins .iceOutcome {
-    order: -1;
-    padding: 0;
-    gap: 0;
-    font-size: 0;
+    display: none;
+  }
+  #pod .activityEmoji {
+    font-size: 14px;
   }
   #pod .iceOutcome {
     font-size: 11px;
@@ -1138,7 +1125,7 @@ body.polarCinema {
   color: #006854;
 }
 #iceChallenge[data-solved="true"] b::before {
-  content: "✓ ";
+  content: "🥰 ";
 }
 #seasonStops {
   gap: 4px;
