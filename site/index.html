@@ -17,12 +17,12 @@
     <link rel="stylesheet" href="style.css?v=15" />
     <script defer fetchpriority="high" src="polar.js?v=8"></script>
     <script defer src="globe.js?v=10"></script>
-    <script defer src="app.js?v=20"></script>
+    <script defer src="app.js?v=22"></script>
     <link rel="stylesheet" href="explore.css?v=10" />
-    <link rel="stylesheet" href="wildlife.css?v=11" />
-    <script defer src="explore.js?v=20"></script>
-    <script defer src="wildlife.js?v=20"></script>
-    <link rel="stylesheet" href="polar.css?v=10" />
+    <link rel="stylesheet" href="wildlife.css?v=13" />
+    <script defer src="explore.js?v=22"></script>
+    <script defer src="wildlife.js?v=22"></script>
+    <link rel="stylesheet" href="polar.css?v=12" />
     <link rel="stylesheet" href="story.css?v=16" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
@@ -34,7 +34,7 @@
     <script defer src="seasonal.js?v=9"></script>
     <script defer src="half-degree.js?v=1"></script>
     <script defer src="chapters.js?v=1"></script>
-    <script defer src="ecosystem.js?v=20"></script>
+    <script defer src="ecosystem.js?v=22"></script>
   </head>
   <body id="home">
     <svg width="0" height="0" class="sprites" aria-hidden="true">
@@ -299,7 +299,7 @@
           <a
             href="#polar"
             id="wildJump"
-            title="直接进入夏季河口，和北极熊、环斑海豹、白鲸互动"
+            title="进入夏季海湾，和北极熊、环斑海豹、白鲸互动"
             ><span id="homeShot" class="wildShot" aria-hidden="true"></span
             ><span class="pawDot"
               ><svg aria-hidden="true" class="icon i-paw">
@@ -656,7 +656,7 @@
             <span class="anchorDate">12 月 10 日</span>
             <button type="button" id="dec2012" data-record="2012">2012 年 <b></b></button>
             <button type="button" id="dec2025" data-record="2025">2025 年 <b></b></button>
-            <button type="button" id="swimTogether" title="2025 年 7 月 6 日，回到白鲸栖息的夏季河口">
+            <button type="button" id="swimTogether" title="2025 年 7 月 6 日，观察开阔水面与零散浮冰">
               <svg class="icon i-dive" aria-hidden="true"><use href="#i-dive" /></svg>夏季同游
             </button>
           </div>
@@ -746,15 +746,7 @@
             </button>
           </div>
           <div class="polarSeasonRow">
-            <div id="whaleRoute" hidden>
-              <b id="whalePhase"></b>
-              <div class="whaleTrack" aria-hidden="true">
-                <span>西岸河口</span><i></i><span>哈德逊海峡</span>
-              </div>
-              <button id="whaleTrip" type="button" title="从 9 月开始播放，跟着白鲸离开河口">
-                <svg class="icon i-play" aria-hidden="true"><use href="#i-play" /></svg>看北迁
-              </button>
-            </div>
+            <div id="observationNote">海冰来自观测 · 动物活动为示意</div>
             <div id="iceChallenge" role="status" aria-atomic="true">
               <b>情景挑战</b><span></span>
             </div>
@@ -1478,15 +1470,13 @@
         <p>
           三维场景首次打开时同步观测。海冰比例取自所选日期的哈德逊湾海冰范围，除以记录中的冬季峰值。同步后可选择年月日，日期口径与少冰日历一致，去除
           2 月 29
-          日。从「哈德逊湾」进入时，先看 2025 年 12 月 10 日的观测，可一键切到 2012 年同日。「夏季同游」回到 2025 年 7 月 6 日的河口。「播放全年」按所选年份从 1 月播到 12 月，在 3、7、9、12 月的 6 日稍作停留。缺测日跳过，不插值。拖动滑块或播放退冰可切换到手动试验，保留原始记录。
+          日。从「哈德逊湾」进入时，先看 2025 年 12 月 10 日的观测，可一键切到 2012 年同日。「夏季同游」回到 2025 年 7 月 6 日的海湾。「播放全年」按所选年份从 1 月播到 12 月，在 3、7、9、12 月的 6 日稍作停留。缺测日跳过，不插值。拖动滑块或播放退冰可切换到手动试验，保留原始记录。
         </p>
         <p>
-          「看北迁」从 9 月开始播放。场景取西哈德逊湾河口近岸作示意，海冰读数仍代表全湾。
-          <a href="https://parks.canada.ca/pn-np/mb/wapusk/nature/faune-animals/marine">加拿大公园局</a>记录的白鲸通常在 6 月中旬至 7 月初陆续抵达，夏末秋初离开，前往<a href="https://publications.gc.ca/collections/collection_2011/mpo-dfo/Fs22-4-32-2005-eng.pdf">哈德逊海峡一带越冬</a>。
-          路线上的圆点表示季节进程。每年沿用相同的示意节奏，实际出发日、路线和个体位置会变化。白鲸游出画面表示离开这片近岸水域。
+          为方便比较，北极熊、环斑海豹和白鲸在所有日期都能点选。它们的位置和动作只演示冰况怎样影响捕猎、休息和换气，不代表真实个体的行踪。
         </p>
         <p>
-          手动拖动海冰滑块可暂时略去季节，比较三种动物。情景挑战中，60% 至 75% 的冰量配上稳固的浮冰和相连的水道，三种活动都能亮起绿勾。这个区间仅用于互动演示。海冰比例本身无法反映冰厚、水道连通性或动物的实际活动，也无法确定最佳生态比例。
+          拖动海冰滑块，比较三种动物。在情景挑战中，60% 至 75% 的冰量配上稳固的浮冰和相连的水道，三种活动都能亮起绿勾。这个区间仅用于互动演示。海冰比例本身无法反映冰厚、水道连通性或动物的实际活动，也无法确定最佳生态比例。
         </p>
         <p>
           三维模型、运动路线和地形是生态示意。场景在 15%、36%、56% 和 80%
@@ -1517,7 +1507,7 @@
           >与<a
             href="https://www.awc.adfg.alaska.gov/index.cfm?adfg=beluga.printerfriendly"
             >阿拉斯加渔猎局的白鲸资料</a
-          >。海冰较少时，开阔水面方便白鲸上浮，但猎物、迁徙路线等因素也会影响其生存。
+          >。海冰较少时，开阔水面方便白鲸上浮，但猎物、水道连通性等因素也会影响其生存。
         </p>
         <h4>探索　少冰日历</h4>
         <p>

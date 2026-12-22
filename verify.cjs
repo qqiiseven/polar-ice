@@ -989,6 +989,15 @@ async function impactStory(p, touch) {
   await linkedYear(p, last);
   await linkedReference(p, minimum);
   await expectNumbers(p, "#sceneAnswer", +(data.daily[minimum][343] - data.daily[last][343]).toFixed(1));
+  // Both December observations describe breathing conditions, including
+  // when the illustrated whale would previously have been marked absent.
+  await pickSpecies(p, "beluga", touch);
+  assert.match(await read(p, "#pairFinding"), /换气/);
+  for (const [id, tone] of [["#referenceBear", "mixed"], ["#currentBear", "good"]]) {
+    assert.equal(await p.locator(id + " .pairImpact").getAttribute("data-tone"), tone);
+    assert.match(await read(p, id + " .pairImpact"), /冰隙|换气/);
+  }
+  await pickSpecies(p, "bear", touch);
   // Preserve the July fixture for the threshold and missing-year checks.
   await p.locator("#bearRef").selectOption(String(first));
   await day.fill("186");
@@ -1215,7 +1224,7 @@ async function polarLayout(p, name) {
     "#swimTogether",
     "#playYear",
     "#seasonStops",
-    "#polar :is(#whaleRoute, #iceChallenge):not([hidden])",
+    "#polar :is(#observationNote, #iceChallenge):not([hidden])",
     "#floes",
     "#pod [data-who=bear]",
     "#pod [data-who=seal]",
@@ -1255,6 +1264,18 @@ async function polarWorld(p, touch) {
     assert.equal(await state("source"), "manual");
   };
   await polarReady(p);
+  const expectedAnimals = ["bear", "seal", "beluga"];
+  for (const [selector, attribute] of [
+    ["#pod button", "data-who"],
+    ["#animalPins button", "data-pin"],
+    ["#animalTabs button", "data-animal"],
+    ["#pairAnimal option", "value"],
+  ]) {
+    const ids = await p.locator(selector).evaluateAll(
+      (nodes, attr) => nodes.map(node => node.getAttribute(attr)), attribute,
+    );
+    assert.deepEqual(ids, expectedAnimals, selector + " has the wrong animals");
+  }
   assert.equal(await state("source"), "observed");
   await expectNumbers(p, "#polarValue", +data.daily[last][186].toFixed(1));
   assert.equal(await slider.getAttribute("min"), "0");
@@ -1288,7 +1309,7 @@ async function polarWorld(p, touch) {
   for (const amount of [59.9, 60, 68, 75, 75.1]) {
     await iceAt(amount);
     const solved = amount >= 60 && amount <= 75;
-    assert.equal(await state("migration"), "trial");
+    assert(await p.locator("#iceChallenge").isVisible());
     assert.equal(await p.locator("#iceChallenge").getAttribute("data-solved"), String(solved));
     for (const group of ["#pod", "#animalPins"]) {
       assert.equal(await p.locator(group + ' [data-effect="favorable"]').count(), solved ? 3 : 2);
@@ -1307,12 +1328,35 @@ async function polarWorld(p, touch) {
   await p.waitForFunction(day => +document.getElementById("bearDay").value > +day, held);
   await iceAt(68);
   assert.equal(await p.locator("#playYear").getAttribute("aria-pressed"), "false");
-  for (const [month, index] of [[3, 64], [9, 248], [12, 339], [7, 186]]) {
-    await toggle('#seasonStops [data-stop="' + month + '"]');
+  // The March shortcut fixes the day to the 6th for the month picker.
+  // Cover every month and restore July 6 for the following slider checks.
+  await toggle('#pod [data-who="beluga"]');
+  for (const month of [3, 4, 5, 6, 8, 9, 10, 11, 12, 1, 2, 7]) {
+    const index = (Date.UTC(2001, month - 1, 6) - Date.UTC(2001, 0, 1)) / 86400000;
+    if ([3, 7, 9, 12].includes(month))
+      await toggle('#seasonStops [data-stop="' + month + '"]');
+    else await p.locator("#ecoMonth").selectOption(String(month - 1));
     assert.equal(await state("source"), "observed");
-    const local = month === 7 || month === 9;
-    assert.equal(await state("whale-local"), String(local));
-    assert.equal(await p.locator("#dive").isDisabled(), !local);
+    assert.equal(await state("selected"), "beluga");
+    assert.equal(await state("follow"), "true");
+    assert(await p.locator("#observationNote").isVisible());
+    for (const id of ["#dive", "#lead", "#perform"])
+      assert(await p.locator(id).isEnabled(), id + " disabled in month " + month);
+    const effect = month >= 2 && month <= 6 ? "limited" : "favorable";
+    assert.equal(await p.locator('#pod [data-who="beluga"]').getAttribute("data-effect"), effect);
+    assert.equal(await p.locator('#animalTabs [data-animal="beluga"] .iceEffect').getAttribute("data-tone"),
+      effect === "limited" ? "limited" : "good");
+    if (month === 12) {
+      // Winter interactions must act on the whale without advancing to July.
+      await toggle("#perform");
+      assert.equal(await state("action"), "call");
+      await toggle("#dive");
+      assert.equal(await state("submerged"), "true");
+      await toggle("#perform");
+      assert.equal(await state("action"), "roll");
+      await toggle("#dive");
+      assert.equal(await state("submerged"), "false");
+    }
     assert.equal(await p.locator("#bearDay").inputValue(), String(index));
     await expectNumbers(p, "#polarValue", +data.daily[last][index].toFixed(1));
   }
@@ -1536,7 +1580,12 @@ async function storyFlow(browser) {
     await linkedReference(p, year === minimum ? last : minimum);
     await observedHabitat(p, year, day);
     assert.equal(+await p.locator("#bearDay").inputValue(), day);
-    assert.equal(await p.locator("#polar").getAttribute("data-whale-local"), String(day === 186));
+    for (const species of ["bear", "seal", "beluga"]) {
+      const animal = p.locator('#pod [data-who="' + species + '"]');
+      assert(await animal.isEnabled());
+      assert.match(await animal.getAttribute("data-effect"), /^(limited|mixed|favorable)$/);
+    }
+    assert(await p.locator("#dive").isEnabled());
     await expectNumbers(p, "#polarValue", +data.daily[year][day].toFixed(1));
   }
   // These pins are projected from the actual Three.js root positions in

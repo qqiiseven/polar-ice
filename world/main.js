@@ -44,8 +44,8 @@ let sim,
   coast = 0,
   toastTimer;
 const trial = window.iceTrial;
-const currentScene = () => window.estuaryScene(s.ice * 100, s.migration);
-const signs = { limited: "!", mixed: "≈", favorable: "✓", away: "↗" };
+const currentScene = () => window.iceScene(s.ice * 100);
+const signs = { limited: "!", mixed: "≈", favorable: "✓" };
 const indicators = [...tabs, ...pins].map((button) => {
   const species = button.dataset.who || button.dataset.pin;
   const label = document.createElement("span");
@@ -81,7 +81,7 @@ function showEffects(scene) {
     icon.textContent = signs[effect];
     text.data = impact;
     button.title = cause;
-    button.setAttribute("aria-label", (effect === "away" ? "查看" : "跟随") + names[species] + "，" + impact);
+    button.setAttribute("aria-label", "跟随" + names[species] + "，" + impact);
   }
 }
 const level = () => currentScene().band;
@@ -101,34 +101,9 @@ function toast(msg, ms = 2300) {
   out.textContent = msg;
   if (ms > 0) toastTimer = setTimeout(() => (out.hidden = true), ms);
 }
-function updateMigration() {
-  const route = observing ? window.belugaSeason(+by("bearDay").value) : null;
-  s.migration = route;
-  const away = !!route?.away;
-  const absent = away && s.selected === "beluga";
-  if (absent && (s.submerged || s.follow || s.pointing)) {
-    s.submerged = s.follow = s.pointing = false;
-    sim.reset();
-    coast = 1.8;
-    toast("");
-  }
-  el.dataset.migration = route?.phase ?? "trial";
-  el.dataset.whaleLocal = String(!away);
-  by("lead").disabled = absent;
-  by("dive").disabled = away;
-  by("dive").title = away ? "白鲸已离开河口，切到 7 月可水下跟随" : "切换水上和水下视角";
-  by("iceChallenge").hidden = observing;
-  const track = by("whaleRoute");
-  track.hidden = !observing;
-  if (route) {
-    track.style.setProperty("--progress", (route.position * 100).toFixed(2) + "%");
-    track.title = route.note + " 路线为季节示意。";
-    by("whalePhase").textContent = "白鲸 · " + route.label;
-  }
-  return absent;
-}
 function updateUI() {
-  const absent = updateMigration();
+  by("iceChallenge").hidden = observing;
+  by("observationNote").hidden = !observing;
   const id = s.selected,
     scene = currentScene(),
     [name, , impact, desc] = scene[id];
@@ -137,10 +112,6 @@ function updateUI() {
   const guided = !!actor?.goal;
   let status = name,
     caption = desc;
-  if (id === "beluga" && s.migration && !absent) {
-    if (s.migration.phase !== "summer") status = s.migration.label;
-    caption = s.migration.phase === "summer" ? desc : s.migration.note;
-  }
   if (guided) {
     const doing = {
       jump: "跨越冰缝",
@@ -175,8 +146,11 @@ function updateUI() {
         : s.submerged
           ? "翻个身"
           : "喷水雾";
-  by("perform").querySelector("span").textContent = absent ? "看7月" : label;
-  by("perform").title = absent ? "切换到 7 月 6 日，在河口观察白鲸" : "和" + names[id] + "互动";
+  by("perform").querySelector("span").textContent = label;
+  by("perform").title = "和" + names[id] + "互动";
+  const diveTitle = s.submerged ? "跟随白鲸浮回水面" : "跟随白鲸潜水";
+  by("dive").title = diveTitle;
+  by("dive").setAttribute("aria-label", diveTitle);
   by("guideLink").querySelector("span").textContent = names[id] + "图鉴";
   for (const b of tabs) b.setAttribute("aria-pressed", b.dataset.who === id);
   Object.assign(el.dataset, {
@@ -257,7 +231,7 @@ function seasonHint() {
   if (!observing) return "手动试验 · 轻点动物跟随";
   const day = +by("bearDay").value;
   if (day === dayOfYear(11, 10)) return "切换年份 · 点动物跟随";
-  if (day === dayOfYear(6, 6)) return "白鲸回到河口 · 点动物互动";
+  if (day === dayOfYear(6, 6)) return "夏季同游 · 点动物互动";
   const stop = stopDays.indexOf(day);
   if (stop < 0) return "播放全年看冰况变化 · 轻点动物跟随";
   const month = +stops[stop].dataset.stop;
@@ -299,18 +273,17 @@ function advanceYear(now, start) {
   }
   if (day === series.length - 1) yearState("done");
   // The four classroom examples dwell long enough to read the animals' cues.
-  const passage = s.migration?.distance != null && !s.migration.away;
-  nextDayAt = now + (stopDays.includes(day) ? 1650 : passage ? 135 : 48);
+  nextDayAt = now + (stopDays.includes(day) ? 1650 : 48);
 }
-function toggleYear(start) {
-  if (start == null && calendarMode === "playing") return pauseYear();
-  const resume = start == null && calendarMode === "paused";
+function toggleYear() {
+  if (calendarMode === "playing") return pauseYear();
+  const resume = calendarMode === "paused";
   melt(false);
   pause(false);
   toast("");
   observing = true;
   yearState("playing");
-  advanceYear(performance.now(), resume ? +by("bearDay").value + 1 : start ?? 0);
+  advanceYear(performance.now(), resume ? +by("bearDay").value + 1 : 0);
 }
 function datePanel() {
   const y = +by("bearYear").value,
@@ -396,11 +369,6 @@ function select(id) {
   updateUI();
 }
 function perform() {
-  if (s.selected === "beluga" && s.migration?.away) {
-    window.chooseDay(+by("bearYear").value, dayOfYear(6, 6));
-    select("beluga");
-    return;
-  }
   const a = sim.actors.props[s.selected];
   const key =
     s.selected === "bear"
@@ -454,12 +422,7 @@ function bind() {
   for (const year of window.POLAR.years)
     by("ecoYear").add(new Option(year + "年", year));
   days.forEach((_, i) => by("ecoMonth").add(new Option(i + 1 + "月", i)));
-  by("playYear").onclick = () => toggleYear();
-  by("whaleTrip").onclick = () => {
-    overview();
-    s.selected = "beluga";
-    toggleYear(dayOfYear(8, 1));
-  };
+  by("playYear").onclick = toggleYear;
   stops.forEach((button, i) => {
     button.onclick = () => {
       observing = true;
@@ -621,8 +584,7 @@ function bind() {
 
 let lastMotion = "",
   lastIce = -1,
-  wasSub = false,
-  lastDistance;
+  wasSub = false;
 function tick(now) {
   frame = 0;
   if (!active || document.hidden || failed || by("fieldGuide").open) return;
@@ -642,9 +604,7 @@ function tick(now) {
         if (s.ice <= 0) melt(false);
       }
     }
-    const distance = s.migration?.distance;
-    const snap = paused && (lastIce !== s.ice || wasSub !== s.submerged || distance !== lastDistance);
-    lastDistance = distance;
+    const snap = paused && (lastIce !== s.ice || wasSub !== s.submerged);
     wasSub = s.submerged;
     sim.render(t, paused ? (snap ? 1 : 0) : dt, dt, snap, dirty || coast > 0);
     coast -= dt;

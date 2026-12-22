@@ -399,35 +399,6 @@ function count(y) {
 }
 const cal = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
 
-// An illustrative seasonal cycle for a western Hudson Bay estuary. Dates
-// come from the site's 365-day calendar, never from an ice concentration.
-// Position on the route and movement in the local scene have different scales.
-function belugaSeason(day) {
-  const may = cal[4], arrival = cal[5] + 14, july = cal[6],
-    sept = cal[8], oct = cal[9], dec = cal[11];
-  if (day < may || day >= dec)
-    return { phase: "winter", label: "海峡越冬", position: 1, away: true,
-      note: "这群白鲸在哈德逊海峡一带越冬，夏天才回到西岸河口。" };
-  if (day < july)
-    return { phase: "return", label: day < arrival ? "返回途中" : "游近河口",
-      position: (july - day) / (july - may), away: day < arrival,
-      distance: (july - day) / (july - arrival),
-      note: "白鲸从海峡返回西岸，通常在 6 月中旬至 7 月初陆续抵达河口。" };
-  if (day < sept)
-    return { phase: "summer", label: "河口度夏", position: 0, away: false,
-      note: "白鲸在西岸河口聚集，觅食、换皮、育幼。" };
-  return { phase: "outbound", label: day < oct ? "离岸北迁" : "北迁途中",
-    position: (day - sept) / (dec - sept), away: day >= oct,
-    distance: (day - sept) / (oct - sept),
-    note: "白鲸陆续离开西岸河口，向北游，再转向东，前往哈德逊海峡。" };
-}
-function estuaryScene(percent, route) {
-  const scene = iceScene(percent);
-  if (!scene || !route?.away) return scene;
-  return { ...scene, balanced: false,
-    beluga: [route.label, "away", route.label, route.note] };
-}
-
 const winterDay = cal[11] + 9, summerDay = cal[6] + 5;
 let dayIndex = winterDay,
   survey = 2;

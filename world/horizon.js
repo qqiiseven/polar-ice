@@ -329,51 +329,6 @@ function land(random, material) {
   return body.mesh("Glacial coastline", material);
 }
 
-function gull(material) {
-  const body = facets();
-  const front = [0.17, 0.021, 0],
-    back = [-0.14, -0.005, 0],
-    top = [0, 0.067, 0],
-    bottom = [0, -0.055, 0];
-  const white = 0xf9ffff;
-  for (const s of [-1, 1]) {
-    const side = [0.025, 0.002, 0.065 * s],
-      tail = [-0.24, 0.01, s * 0.09];
-    body.tri(side, top, front, white);
-    body.tri(side, front, bottom, 0xcdddeb);
-    body.tri(side, top, back, 0xe7f7ff);
-    body.tri(back, side, bottom, 0xaccddd);
-    body.tri(front, [0.235, 0.014, 0], [0.14, 0.012, s * 0.02], 0xf0b861);
-    body.tri(side, tail, back, white);
-    body.tri([-0.22, 0.015, 0], tail, back, 0xe3f6ff);
-    const elbow = [0.102, 0.14, 0.333 * s],
-      wrist = [-0.075, 0.087, 0.32 * s],
-      tip = [-0.136, 0.041, 0.655 * s];
-    body.tri(top, back, elbow, 0xe2f4ff);
-    body.tri(back, wrist, elbow, 0xc0dced);
-    const finger = [-0.053, 0.088, 0.451 * s];
-    body.tri(elbow, wrist, finger, white);
-    body.tri(finger, wrist, tip, 0x446c93);
-  }
-  const bird = body.mesh("Gull", material);
-  const position = bird.geometry.attributes.position,
-    base = position.array.slice();
-  position.setUsage(THREE.DynamicDrawUsage);
-  const flap = (t) => {
-    const active = Math.max(0, Math.sin(t * 1.15));
-    for (let k = 0; k < position.count; k++) {
-      const span = Math.abs(base[k * 3 + 2]);
-      if (span < 0.1) continue;
-      position.setY(
-        k,
-        base[k * 3 + 1] + span * 0.55 * active * Math.sin(t * 9 - span * 2),
-      );
-    }
-    position.needsUpdate = true;
-  };
-  return { bird, flap };
-}
-
 export function makeHorizon() {
   let seed = 8601;
   const random = () =>
@@ -406,36 +361,11 @@ export function makeHorizon() {
     floes.push(obj);
     root.add(obj);
   }
-  const plumage = new THREE.MeshBasicMaterial({
-    side: THREE.DoubleSide,
-    vertexColors: true,
-  });
-  const flock = Array.from({ length: 3 }, (_, index) => {
-    const entry = gull(plumage);
-    entry.bird.scale.setScalar(1.23 - index * 0.075);
-    root.add(entry.bird);
-    return entry;
-  });
   function update({ time, ice }) {
     floes.forEach((obj, i) => {
       obj.position.y =
         Math.sin(0.52 * time + 2 * i) * 0.041 - (1 - ice) * (0.18 + 0.082 * i);
       obj.rotation.y = 0.018 * Math.sin(0.13 * time + i);
-    });
-    flock.forEach(({ bird, flap }, i) => {
-      const t = time + i * 2.4,
-        a = t * 0.079 - 0.32;
-      const distance = 16.4 + i * 0.48;
-      bird.position.set(
-        ...polar(a, distance, 4.65 + i * 0.31 + Math.sin(t * 0.75) * 0.27),
-      );
-      bird.rotation.set(
-        0.2 + 0.12 * Math.cos(t * 0.96),
-        -a,
-        0.1 * Math.cos(t * 0.75),
-        "YXZ",
-      );
-      flap(t);
     });
   }
   update({ time: 0, ice: 1 });

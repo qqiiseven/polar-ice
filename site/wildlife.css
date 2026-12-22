@@ -181,11 +181,6 @@
   --tint: #e6f1ff;
   --mark: "≈";
 }
-#bear [data-tone="away"] {
-  --tone: #34579a;
-  --tint: #e6effd;
-  --mark: "↗";
-}
 #animalTabs .iceEffect::before {
   content: var(--mark, "–");
   display: grid;
