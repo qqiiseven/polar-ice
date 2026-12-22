@@ -225,13 +225,14 @@
     display: block;
     padding: 0 0 10px;
     border-radius: 24px;
+    margin-top: 16px;
   }
   .campusScene {
     position: relative;
-    aspect-ratio: 1.57;
+    aspect-ratio: 1.76;
   }
   .campusShore {
-    background-size: 213% auto;
+    background-size: 188% auto;
   }
   .campusSun {
     width: 10%;
@@ -263,7 +264,7 @@
     margin: -4% 10px 0;
     width: auto;
     border-radius: 19px;
-    padding: clamp(15px, 4vw, 26px);
+    padding: clamp(12px, 3.6vw, 23px);
   }
   #dayChoices button {
     font-size: 14px;
@@ -275,7 +276,7 @@
     height: 17px;
   }
   .dayIdeas h3 {
-    margin-top: 16px;
+    margin-top: 12px;
     font-size: clamp(18px, 5.1vw, 24px);
   }
   .dayIdeas h4 {
@@ -284,18 +285,33 @@
   }
   .dayIdeas p {
     font-size: 14px;
+    line-height: 1.6;
   }
+  .actionEnd { margin-top: 12px; }
 }
 @media (max-width: 575px) {
+  #action {
+    padding-top: 22px;
+  }
   #actionTitle {
     margin: 10px auto 13px;
   }
   .campus {
-    margin-top: 19px;
+    margin-top: 13px;
   }
   .actionEnd {
-    margin-top: 18px;
+    font-size: 16px;
+    letter-spacing: 0;
   }
+}
+@media (max-width: 575px) and (max-height: 800px) {
+  #action { padding-top: 16px; }
+  .actionEnd { margin-top: 7px; }
+  .actionLead { font-size: 14px; line-height: 1.5; }
+  #actionTitle { margin: 7px 0 9px; }
+  .dayIdeas h4 { margin-top: 10px; padding-top: 8px; }
+  .dayIdeas h3 { margin-block: 10px 5px; }
+  .campus { min-height: 0; }
 }
 @media (min-width: 901px) and (max-height: 800px) {
   #actionTitle {

@@ -1,0 +1,438 @@
+/* Same date, two warming levels. Align both rows to a single calendar. */
+#future {
+  min-height: calc(100svh - var(--bar));
+  display: flex;
+  background:
+    radial-gradient(ellipse 86% 35% at 0% 42%, #c6e9ff96, transparent),
+    linear-gradient(var(--shallows), #f5fbff 18%, #e4f3ff);
+}
+#future > .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#future :is(.warmtitle, .freezeLead, #freezeBoard, .freezeCaption, #fullLab[open]) {
+  width: 100%;
+}
+#freezeTitle {
+  font-size: clamp(34px, 3.75vw, 60px);
+  margin: 14px 0 12px;
+}
+#freezeTitle span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.freezeRegion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.freezeRegion .icon {
+  color: var(--blue);
+}
+#fgroups {
+  margin-left: 6px;
+}
+#freezeBoard {
+  --thin: #ffbf83;
+  --frozen: #2996ea;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  margin-top: clamp(17px, 2.3vh, 26px);
+  border: 1px solid white;
+  border-radius: var(--radius);
+  background: linear-gradient(130deg, #fffffffa, #f3fbffda);
+  box-shadow: var(--ice-rim), 0 19px 48px -24px #145d9a48;
+  overflow: hidden;
+}
+.freezeChart {
+  align-self: center;
+  padding: clamp(20px, 2.6vw, 38px);
+}
+#freezePair {
+  --label: clamp(78px, 7.3vw, 106px);
+  --result: clamp(105px, 9.8vw, 138px);
+  --row-height: clamp(58px, 7.4vh, 78px);
+  --col-gap: clamp(10px, 1.4vw, 24px);
+  font-size: clamp(13px, 1.05vw, 16px);
+}
+.freezeHead,
+.freezeRow {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr) var(--result);
+  align-items: center;
+  gap: var(--col-gap);
+  width: 100%;
+  text-align: center;
+}
+.freezeHead,
+.freezeAxis,
+.freezeLegend,
+.freezeCaption {
+  color: var(--text);
+}
+.freezeHead {
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+#freezeToday {
+  position: relative;
+  color: var(--ink);
+  z-index: 1;
+  pointer-events: none;
+}
+#freezeToday b {
+  position: relative;
+  display: block;
+  width: max-content;
+  left: clamp(34px, var(--today), calc(100% - 34px));
+  transform: translateX(-50%);
+}
+#freezeToday::after {
+  content: "";
+  position: absolute;
+  left: var(--today);
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  width: 2px;
+  height: calc(2 * var(--row-height) - 2px);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #fffc;
+  border-radius: 2px;
+}
+.freezeRow {
+  height: var(--row-height);
+  border-radius: 12px;
+}
+.freezeRow:active {
+  transform: none;
+}
+.freezeRow b {
+  border-radius: 99px;
+  padding: 7px 0;
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 650;
+  color: #135895;
+  background: #e2f2ff;
+}
+.freezeRow[aria-pressed="true"] b {
+  color: white;
+  background: linear-gradient(#1386f6, #0062cb);
+  box-shadow: var(--ice-rim), 0 5px 16px -6px #025fb793;
+}
+.freezeRow:hover b {
+  box-shadow: 0 0 0 3px #0d79d433;
+}
+.freezeRow strong {
+  font-size: clamp(16px, 1.52vw, 22px);
+  font-weight: 680;
+  line-height: 1.32;
+  white-space: nowrap;
+}
+.freezeRow[aria-pressed="true"] strong {
+  color: var(--blue);
+}
+.freezeRow span {
+  display: flex;
+  gap: clamp(1px, 0.19vw, 3px);
+  height: 62%;
+}
+.freezeRow i {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--thin);
+}
+.freezeRow i.frozen {
+  background: var(--frozen);
+}
+.freezeAxis {
+  margin: 0 calc(var(--result) + var(--col-gap)) 0 calc(var(--label) + var(--col-gap));
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(12px, 1vw, 14px);
+  line-height: 1.4;
+}
+.freezeLegend,
+.freezeLegend span,
+.freezeCaption,
+#fullLab > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.freezeLegend {
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 28px);
+  margin: 20px 0;
+  font-size: clamp(13px, 1.05vw, 15px);
+}
+.freezeLegend span:not(:last-child)::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--thin);
+  border-radius: 3px;
+}
+.freezeLegend span:nth-child(2)::before {
+  background: var(--frozen);
+}
+#freezeSummary {
+  line-height: 1.65;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  color: var(--ink);
+  font-size: clamp(14px, 1.14vw, 17px);
+  text-wrap: pretty;
+}
+#freezeBoard #warmExample {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: #e4f4ff;
+  border-radius: 0;
+  margin: 0;
+  gap: 0;
+  box-shadow: none;
+}
+#warmExample #warmPhoto {
+  min-height: clamp(145px, 14vw, 228px);
+}
+#warmExample .warmCopy {
+  padding: clamp(14px, 1.55vw, 22px);
+  line-height: 1.55;
+}
+#warmExample .warmCopy span {
+  color: var(--text);
+}
+#warmExample #warmReading {
+  font-size: clamp(18px, 1.57vw, 23px);
+  margin: 4px 0;
+  line-height: 1.4;
+}
+#warmExample #warmImpact {
+  text-wrap: pretty;
+}
+#warmSetting {
+  color: var(--blue);
+  font-size: 15px;
+}
+.freezeCaption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 14px;
+}
+#freezeDefault,
+#fullLab > summary {
+  color: #075db5;
+  font-weight: 600;
+}
+#fullLab,
+#future .storyNext {
+  margin-top: 18px;
+}
+#fullLab > summary {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(14px, 1.1vw, 16px);
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 24px;
+  background: #ffffffbd;
+  box-shadow: var(--ice-shadow);
+}
+#fullLab > summary::-webkit-details-marker {
+  display: none;
+}
+#fullLab > summary:hover,
+#freezeDefault:hover {
+  color: #01428b;
+}
+#fullLab > summary .icon:last-child {
+  width: 16px;
+}
+#fullLab[open] > summary .icon:last-child {
+  transform: rotate(180deg);
+}
+#future .storyNext { margin-inline: auto 0; }
+#fullLab .lab {
+  margin-bottom: 32px;
+}
+/* First and last tick targets extend 8px past the slider track. */
+#fullLab .temp-wrap {
+  margin-inline: 8px;
+}
+.freezeDuration {
+  margin-top: 14px;
+  font-size: 16px;
+}
+.freezeDuration strong {
+  color: var(--blue);
+}
+@media (max-width: 1030px) {
+  #freezeBoard {
+    grid-template-columns: minmax(0, 1fr) 32%;
+  }
+  #freezePair {
+    --label: 72px;
+    --result: 95px;
+    --col-gap: 10px;
+  }
+  .freezeChart {
+    padding: 16px;
+  }
+}
+@media (max-width: 900px) {
+  #future .warmtitle {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 10px;
+    gap: 0;
+  }
+  #freezeBoard {
+    grid-template-columns: 1fr;
+  }
+  #freezeBoard #warmExample {
+    grid-template-rows: auto;
+    grid-template-columns: 33% 1fr;
+  }
+  #warmExample #warmPhoto {
+    min-height: 95px;
+  }
+  #warmExample .warmCopy {
+    padding: 12px 15px;
+  }
+  #warmExample #warmImpact {
+    font-size: 14px;
+  }
+  #freezeSummary {
+    padding-top: 10px;
+  }
+  .freezeLegend {
+    margin-block: 13px;
+  }
+  #freezePair {
+    --row-height: 57px;
+  }
+  .freezeLead {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+}
+@media (max-width: 680px) {
+  .labRange { display: none; }
+  #fullLab, #future .storyNext { margin-top: 11px; }
+  #future .storyNext { font-size: 14px; gap: 3px; }
+  #fullLab > summary {
+    margin: auto;
+    font-size: 14px;
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  #fullLab .lab {
+    margin-bottom: 18px;
+  }
+  #freezeTitle {
+    font-size: clamp(22px, 6.35vw, 36px);
+    text-wrap: balance;
+  }
+  .freezeRegion {
+    font-size: 15px;
+  }
+  .freezeCaption {
+    font-size: 13px;
+    margin-top: 9px;
+  }
+  .freezeDuration {
+    font-size: 14px;
+  }
+  #freezePair {
+    --label: 62px;
+    --result: 73px;
+    --col-gap: 7px;
+    --row-height: 50px;
+    font-size: 13px;
+  }
+  .freezeRow span {
+    gap: 1px;
+  }
+  .freezeRow i {
+    border-radius: 2px;
+  }
+  .freezeRow b,
+  .freezeRow strong {
+    font-size: 14px;
+    word-spacing: -0.15em;
+  }
+  .freezeAxis {
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .freezeChart {
+    padding: 16px 10px 12px;
+  }
+  .freezeLegend {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .freezeLegend span {
+    gap: 5px;
+  }
+  .freezeLegend span:not(:last-child)::before {
+    width: 10px;
+    height: 10px;
+  }
+  #warmExample .warmCopy {
+    padding: 10px;
+  }
+  #warmExample #warmReading {
+    font-size: 16px;
+  }
+  #warmExample #warmImpact {
+    font-size: 13px;
+  }
+  #warmExample #warmReading {
+    text-wrap: balance;
+  }
+}
+@media (max-width: 680px) and (max-height: 800px) {
+  #future { padding-top: 16px; }
+  #freezeTitle { margin-block: 9px; }
+  #freezeBoard { margin-top: 12px; }
+  #freezePair { --row-height: 44px; }
+  #freezeSummary { padding-top: 6px; line-height: 1.5; text-wrap: balance; }
+  .freezeChart { padding-block: 10px; }
+  .freezeLegend { margin-block: 9px; }
+}
+@media (max-width: 380px) {
+  #freezePair {
+    --label: 50px;
+    --result: 65px;
+    --col-gap: 5px;
+    font-size: 12px;
+  }
+  .freezeRow strong,
+  .freezeRow b {
+    font-size: 13px;
+  }
+  .freezeAxis {
+    font-size: 11px;
+  }
+  .freezeLegend {
+    gap: 7px;
+  }
+  #warmSetting {
+    font-size: 12px;
+  }
+  #warmExample #warmReading { font-size: 14px; }
+  .freezeCaption, #warmExample .warmCopy span { font-size: 12px; }
+  #fullLab > summary .icon:first-child { display: none; }
+  #fullLab > summary {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+}

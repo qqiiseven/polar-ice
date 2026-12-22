@@ -22,6 +22,7 @@ const output = path.join(
   __dirname,
   "work",
   "qa",
+  "three-chapters",
   offline ? "offline" : "release",
 );
 fs.mkdirSync(output, { recursive: true });
@@ -119,6 +120,43 @@ async function open(browser, touch = false) {
   return p;
 }
 
+// The five exploration views now live in a modal. Exercise each view while
+// visible, using the same deep links that an old bookmark would use.
+const atlasViews = ["bear", "dayPair", "calendar", "analysis", "survey"];
+async function atSection(p, id) {
+  await p.waitForFunction(id => location.hash === "#" + id, id);
+  await p.locator("#fieldGuide").waitFor({
+    state: atlasViews.includes(id) ? "visible" : "hidden",
+  });
+  await p.locator(id === "bear" ? "#habitat" : "#" + id).waitFor();
+  await settle(p);
+}
+async function gotoSection(p, id) {
+  await p.evaluate(id => { location.hash = id; }, id);
+  await atSection(p, id);
+}
+async function closeAtlas(p, touch = false) {
+  await p.locator("#closeAtlas")[touch ? "tap" : "click"]();
+  await p.locator("#fieldGuide").waitFor({ state: "hidden" });
+  await settle(p);
+}
+async function bayView(p, map, metric = "loss") {
+  const pane = map ? "bayMonthly" : "bayHistory";
+  if (!(await p.locator("#" + pane).isVisible()))
+    await p.locator('.bayViews [aria-controls="' + pane + '"]').click();
+  await p.locator("#" + pane).waitFor();
+  if (!map) {
+    const button = p.locator('.bayModes [data-metric="' + metric + '"]');
+    if (await button.getAttribute("aria-pressed") !== "true") await button.click();
+    await p.locator(metric === "july" ? "#bayJuly" : "#bayDecades").waitFor();
+  }
+  await settle(p);
+}
+async function setLab(p, expanded) {
+  if (await p.locator("#fullLab").evaluate(el => el.open) !== expanded)
+    await p.locator("#fullLab > summary").click();
+  await p.locator("#model").waitFor({ state: expanded ? "visible" : "hidden" });
+}
 async function viewport(p, width, height, name) {
   await p.setViewportSize({ width, height });
   await settle(p);
@@ -135,33 +173,47 @@ async function viewport(p, width, height, name) {
   );
   assert.equal(metrics.invalid, undefined);
   assert.deepEqual(metrics.broken, []);
-  for (const id of [
-    "#globe",
-    "#history",
-    ".bayViewport",
-    "#bayMonth",
-    "#bayCurve",
-    "#seasonBars",
-    "#heat",
-    "#season",
-    "#bearChart",
-    "#model",
-    "#wheel",
-    "#scatter",
-    "#habitat",
-    "#wildFrame",
-    "#bothCurves",
+  const bounds = async (...ids) => {
+    for (const id of ids) {
+      const box = await p.locator(id).boundingBox();
+      assert(
+        box &&
+          box.width > 100 &&
+          box.height > 20 &&
+          box.x >= -1 &&
+          box.x + box.width <= width + 1,
+        id + " outside " + width + "px screen " + JSON.stringify(box),
+      );
+    }
+  };
+  if (name) await snapshot(p, name);
+  await bounds("#globe", "#history");
+  for (const [view, ...charts] of [
+    ["calendar", "#seasonBars", "#heat", "#season"],
+    ["survey", "#bearChart"],
+    ["analysis", "#scatter"],
+    ["bear", "#habitat", "#wildFrame"],
+    ["dayPair", "#bothCurves"],
   ]) {
-    const box = await p.locator(id).boundingBox();
-    assert(
-      box &&
-        box.width > 100 &&
-        box.height > 20 &&
-        box.x >= -1 &&
-        box.x + box.width <= width + 1,
-      id + " outside " + width + "px screen " + JSON.stringify(box),
-    );
+    await gotoSection(p, view);
+    await bounds(...charts);
+    const issue = await p.locator("#fieldGuide").evaluate(el =>
+      el.innerText.match(/\b(NaN|undefined|Infinity)\b/)?.[0]);
+    assert.equal(issue, undefined);
   }
+  await closeAtlas(p);
+  await gotoSection(p, "future");
+  await bounds("#freezePair");
+  await setLab(p, true);
+  await bounds("#model", "#wheel");
+  await setLab(p, false);
+  await gotoSection(p, "bay");
+  await bayView(p, false, "july");
+  await bounds("#bayCurve");
+  await bayView(p, false);
+  await bounds("#bayColumns");
+  await bayView(p, true);
+  await bounds(".bayViewport", "#bayMonth");
   // The extra terrain can extend sideways, but the viewport must retain
   // the entire north–south span and the coasts on both sides of the bay.
   const frame = await p.locator(".bayViewport").boundingBox();
@@ -177,7 +229,8 @@ async function viewport(p, width, height, name) {
     const x = layer.x + ((lon + 122) / 72) * layer.width;
     assert(x > frame.x && x < frame.x + frame.width, "Bay coast cropped at " + lon);
   }
-  if (name) await snapshot(p, name);
+  await bayView(p, false);
+  await gotoSection(p, "ice");
   console.log("Layout", width, height);
 }
 
@@ -396,7 +449,7 @@ async function iceFrequency(p, touch = false) {
   await p.waitForFunction(() => location.hash === "#polar");
   await polarWorld(p, touch);
   await linkedYear(p, last);
-  await p.locator('nav a[href="#ice"]')[act]();
+  await p.locator('header nav a[href="#ice"]')[act]();
   await p.waitForFunction(() => location.hash === "#ice");
   console.log("Point history and ice frequency passed.");
 }
@@ -435,12 +488,13 @@ async function timeline(p) {
   const year = p.locator("#year");
   await saveMap(p, last);
   await linkedYear(p, last);
-  assert.match(await read(p, "#sameYear"), /哈德逊湾.*冬天/);
+  assert.match(await read(p, "#sameYear"), /哈德逊湾|海湾|月份|12 个月/);
   await expectNumbers(p, "#bayYearCount", last, low(last, 30));
   const initial = await globe(p);
   // At the default view this pixel lies within the 1979 ice edge but outside 2025.
   const canvas = p.locator("#globe");
   await p.locator("#compare").click();
+  await p.locator("#reference").selectOption(String(first));
   const { width, height } = await canvas.boundingBox();
   await canvas.click({ position: { x: width * 0.397, y: height * 0.498 } });
   assert(await p.locator("#compare").isChecked());
@@ -508,6 +562,7 @@ async function timeline(p) {
 }
 
 async function calendar(p) {
+  await gotoSection(p, "calendar");
   const hy = p.locator("#hy");
   for (const yr of data.years.filter((y) => data.daily[y].includes(null))) {
     await hy.fill(String(yr));
@@ -587,6 +642,7 @@ async function relation(p, axis, q) {
 }
 async function inspectAnalysis(p, touch = false) {
   const act = touch ? "tap" : "click";
+  await gotoSection(p, "analysis");
   await p.locator('#analysis [data-axis="extent"]')[act]();
   await relation(p, "extent", 30);
   const sample = p.locator('#scatter [data-year="' + minimum + '"]');
@@ -609,13 +665,7 @@ async function inspectAnalysis(p, touch = false) {
     "#days",
     +(decade(2016, 40) - decade(1989, 40)).toFixed(1),
   );
-  await p.locator("#analysis h2").evaluate((el) => {
-    const header = document.querySelector("header").getBoundingClientRect();
-    scrollBy({
-      top: el.getBoundingClientRect().top - header.bottom - 12,
-      behavior: "instant",
-    });
-  });
+  await p.locator("#analysis h2").scrollIntoViewIfNeeded();
   await snapshot(p, touch ? "phone-scatter" : "desktop-scatter");
   await p.locator('#analysis [data-axis="time"]')[act]();
   await relation(p, "time", 40);
@@ -642,8 +692,10 @@ async function inspectAnalysis(p, touch = false) {
     await linkedReference(p, 2000);
     await linkedYear(p, minimum);
     await p.locator("#toMap").click();
+    await atSection(p, "ice");
     assert(await p.locator("#compare").isChecked());
     await p.locator("#compare").click();
+    await gotoSection(p, "analysis");
     await p.locator("#extremes").click();
     await linkedReference(p, first);
     await linkedYear(p, last);
@@ -653,11 +705,13 @@ async function inspectAnalysis(p, touch = false) {
   await expectNoCount(p);
   assert.match(await read(p, "#values"), /缺测/);
   await p.locator("#selectedYear").selectOption(String(last));
+  await gotoSection(p, "calendar");
   await p.locator(option("#cuts", 30))[act]();
   assert.equal(
     await p.locator(option("#analysisCuts", 30)).getAttribute("aria-pressed"),
     "true",
   );
+  await gotoSection(p, "analysis");
   await p.locator('#analysis [data-axis="extent"]')[act]();
   console.log("Scatter plot, changing axes and shared cutoff passed.");
 }
@@ -744,6 +798,7 @@ async function pickSpecies(p, species, touch) {
 }
 
 async function wildlife(p, touch) {
+  await gotoSection(p, "bear");
   const root = p.locator("#habitat");
   const slider = p.locator("#iceShare");
   const melt = p.locator("#playMelt");
@@ -863,19 +918,25 @@ async function wildlife(p, touch) {
   await p.locator("#resetHabitat")[act]();
   await observedHabitat(p, last, 186);
   await tab("bear")[act]();
+  await gotoSection(p, "dayPair");
   await pickSpecies(p, "seal", touch);
   assert.equal(await root.getAttribute("data-animal"), "seal");
   await pickSpecies(p, "bear", touch);
+  await gotoSection(p, "bear");
   await p.locator("#poseOptions button").last()[act]();
   assert.equal(await slider.inputValue(), "100");
   const observedThumb = await p.locator("#homeShot").getAttribute("data-pose");
   assert.equal(observedThumb, "1");
   // A day or year selection must also release a manual override.
   await slider.fill("0");
+  await gotoSection(p, "dayPair");
   await p.locator("#bearDay").fill("15");
   await observedHabitat(p, last, 15);
-  assert.equal(await p.locator("#homeShot").getAttribute("data-pose"), "3");
+  assert.equal(await p.locator("#activeShot").getAttribute("data-pose"), "3");
+  assert.equal(await p.locator("#homeShot").getAttribute("data-pose"), observedThumb);
+  await gotoSection(p, "bear");
   await slider.fill("50");
+  await gotoSection(p, "dayPair");
   await p.locator("#bearYear").selectOption(String(first));
   await observedHabitat(p, first, 15);
   await p.locator("#bearYear").selectOption(String(last));
@@ -891,15 +952,14 @@ async function impactStory(p, touch) {
   await expectNumbers(p, "#sceneAnswer", 49.1);
   const day = p.locator("#bearDay");
   await day.fill("22");
-  await p.locator("#dayPair").evaluate(el =>
-    el.scrollIntoView({ block: "start", behavior: "instant" }));
+  await p.locator("#fieldGuide").evaluate(el => { el.scrollTop = 0; });
   await p.waitForFunction(() =>
     document.querySelectorAll('#dayPair canvas[data-mode="hunt"]').length === 2);
   assert.match(await read(p, "#pairWhen"), /1 月 23 日/);
   const inView = () => p.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
-    return box("#dayPair h2").top >= box("header").bottom - 1 &&
-      box("#dayPair .storyNext").bottom <= innerHeight + 1;
+    return box("#dayPair h2").top >= box(".atlasBar").bottom - 1 &&
+      box("#dayPair .storyNext").bottom <= box("#fieldGuide").bottom + 1;
   });
   assert(await inView(), "January 23 comparison should fit in one screen");
   await day.fill("186");
@@ -915,21 +975,30 @@ async function impactStory(p, touch) {
   }
   await expectNumbers(p, "#windowTitle", 47);
   await expectNumbers(p, "#windowLinks", 17, 30);
+  await gotoSection(p, "analysis");
   await p.locator("#paradox")[act]();
   await expectNumbers(p, "#yearFinding", 2025, 20);
   await expectNumbers(p, "#windowLinks", 5, 15);
   await p.locator("#windowLinks button").last()[act]();
+  await atSection(p, "dayPair");
   const selected = Number(await day.inputValue());
   assert(selected >= 243 && selected < 365);
   assert.notEqual(data.daily[2012][selected] < 30, data.daily[2025][selected] < 30);
   await p.locator("#pairExample")[act]();
-  assert.equal(await p.locator("#bearDay").inputValue(), "186");
+  assert.equal(await day.inputValue(), "343");
+  await linkedYear(p, last);
+  await linkedReference(p, minimum);
+  await expectNumbers(p, "#sceneAnswer", +(data.daily[minimum][343] - data.daily[last][343]).toFixed(1));
+  // Preserve the July fixture for the threshold and missing-year checks.
+  await p.locator("#bearRef").selectOption(String(first));
+  await day.fill("186");
   await linkedYear(p, last);
   await linkedReference(p, first);
   console.log("Animal impacts, same-date reading and seasonal comparison passed.");
 }
 
 async function habitat(p, touch = false) {
+  await gotoSection(p, "dayPair");
   const day = p.locator("#bearDay"),
     current = p.locator("#bearYear"),
     base = p.locator("#bearRef");
@@ -937,7 +1006,7 @@ async function habitat(p, touch = false) {
   await base.selectOption(String(first));
   await day.fill("186");
   async function states(a, b) {
-    assert.equal(await p.locator("#wildJump").getAttribute("data-state"), a);
+    assert.match(await read(p, "#wildStatus"), /夏季/);
     for (const [id, expected, selector] of [
       ["#currentBear", a, current],
       ["#referenceBear", b, base],
@@ -977,7 +1046,7 @@ async function habitat(p, touch = false) {
   await states("missing", "snow");
   await observedHabitat(p, 1987, 356);
   assert(await p.locator("#currentBear .bearArt canvas").isHidden());
-  assert(await p.locator("#iceWindow").isHidden());
+  assert(await p.locator("#iceWindow").evaluate(el => el.hidden));
   assert.equal(await p.locator("#currentBear .pairImpact").getAttribute("data-tone"), "missing");
   await linkedYear(p, 1987);
   await expectNoCount(p);
@@ -988,11 +1057,13 @@ async function habitat(p, touch = false) {
     await states("snow", "snow");
     await day.fill("260");
     await states("shore", "shore");
-    await p.locator('#dates [data-day="333"]').click();
+    await p.locator('#dates [data-day="343"]').click();
+    assert.equal(await day.inputValue(), "343");
+    await day.fill("333");
     await states("shore", "freeze");
     await current.selectOption("2021");
     await linkedYear(p, 2021);
-    await expectNumbers(p, "#bearSurvey", data.surveys[42].at(-1)[1]);
+    await expectNumbers(p, "#bearSurvey", data.surveys[41].at(-1)[1]);
     await base.selectOption(String(minimum));
     await linkedReference(p, minimum);
     await day.fill("186");
@@ -1005,6 +1076,7 @@ async function habitat(p, touch = false) {
     const pause = await day.inputValue();
     await p.waitForTimeout(550);
     assert.equal(await day.inputValue(), pause);
+    await gotoSection(p, "calendar");
     await p.locator("#hy").fill(String(first));
     await linkedYear(p, first);
     assert.equal(
@@ -1013,6 +1085,7 @@ async function habitat(p, touch = false) {
       "Changing the year should preserve the date",
     );
     // Cycle through years while the day and reference remain fixed.
+    await gotoSection(p, "dayPair");
     await current.selectOption(String(last));
     const cycle = p.locator("#cycleYears");
     await cycle.click();
@@ -1046,10 +1119,23 @@ async function habitat(p, touch = false) {
 async function populations(p) {
   const temperature = p.locator("#temp");
   assert.equal(Number(await temperature.inputValue()), 2);
+  await gotoSection(p, "future");
+  await expectNumbers(p, "#freezeDelta", 8);
+  await expectNumbers(p, "#campusDelay", 8);
+  for (const [level, date, pose] of [[1.5, 7, "3"], [2, 15, "0"]]) {
+    const id = '#freezePair [data-temp="' + level + '"]';
+    await p.locator(id).click();
+    await expectNumbers(p, id + " strong", 12, date);
+    assert.equal(await p.locator(id).getAttribute("aria-pressed"), "true");
+    assert.equal(await p.locator("#warmPhoto").getAttribute("data-pose"), pose);
+    assert.equal(+await temperature.inputValue(), level);
+  }
   for (const region of [41, 42]) {
+    if (region === 41) await gotoSection(p, "survey");
     await p
       .locator(option(region === 41 ? "#baymap" : "#fgroups", region))
       .click();
+    if (region === 42) await gotoSection(p, "survey");
     const intervals = data.surveys[region].flatMap(([, estimate, lo, hi]) => [
       estimate,
       lo,
@@ -1067,6 +1153,8 @@ async function populations(p) {
       await linkedYear(p, year === "2011–12" ? 2012 : Number(year));
     }
     const survey = await read(p, "#bearChart");
+    await gotoSection(p, "future");
+    await setLab(p, true);
     for (const [t, n, bc, wm, , freeze] of data.scenario[region]) {
       await temperature.fill(String(t));
       await expectNumbers(p, "#degree", t);
@@ -1122,6 +1210,9 @@ async function polarLayout(p, name) {
   const { width } = p.viewportSize();
   for (const id of [
     "#polarView",
+    "#dec2012",
+    "#dec2025",
+    "#swimTogether",
     "#playYear",
     "#seasonStops",
     "#polar :is(#whaleRoute, #iceChallenge):not([hidden])",
@@ -1329,11 +1420,15 @@ async function polarWorld(p, touch) {
     );
   }
   if (!touch) {
+    await gotoSection(p, "dayPair");
     await p.locator("#bearYear").selectOption(String(first));
     await p.locator("#bearDay").fill("15");
+    await closeAtlas(p);
     await restoreObservation(first, 15);
+    await gotoSection(p, "dayPair");
     await p.locator("#bearYear").selectOption(String(last));
     await p.locator("#bearDay").fill("186");
+    await closeAtlas(p);
   }
   await restoreObservation(last, 186);
   await linkedYear(p, last);
@@ -1351,7 +1446,40 @@ async function baySeasons(p, touch = false) {
       if (pixels[i] > 205 && pixels[i + 2] === 255) n++;
     return n;
   });
-  assert.equal(await months.inputValue(), "9");
+  await bayView(p, false);
+  assert.equal(await months.inputValue(), "12");
+  const period = (start, month) => {
+    const begin = (Date.UTC(2001, month - 1, 1) - Date.UTC(2001, 0, 1)) / 86400000;
+    const end = (Date.UTC(2001, month, 1) - Date.UTC(2001, 0, 1)) / 86400000;
+    const total = data.years.filter(y => y >= start && y < start + 10)
+      .flatMap(y => data.daily[y].slice(begin, end)).reduce((a, b) => a + b);
+    return total * data.peak / ((end - begin) * 10 * 1e6);
+  };
+  const loss = m => period(1989, m) - period(2016, m);
+  await expectNumbers(p, "#bayMultiple", Math.round(loss(12) / loss(9)));
+  for (const [mode, focus] of [["extent", 9], ["loss", 12]]) {
+    await p.locator('.bayModes [data-metric="' + mode + '"]')[action]();
+    assert.equal(+await months.inputValue(), focus);
+    const chart = p.locator("#bayColumns button");
+    assert.equal(await chart.count(), 12);
+    for (let m = 1; m <= 12; m++) {
+      const column = chart.nth(m - 1);
+      const value = mode === "extent" ? period(2016, m) : loss(m);
+      const label = await column.getAttribute("aria-label");
+      assert(label.includes(value < 0 ? "增加" : value.toFixed(2)), label);
+      if (!touch || m === 9 || m === 12) {
+        await column[action]();
+        assert.equal(+await months.inputValue(), m);
+        assert.equal(await column.getAttribute("aria-pressed"), "true");
+        await expectNumbers(p, "#bayEarly", +period(1989, m).toFixed(2));
+        await expectNumbers(p, "#bayRecent", +period(2016, m).toFixed(2));
+        assert.equal((await read(p, "#bayDifference")).trim(),
+          Math.abs(loss(m)) < .01 ? "< 0.01" : Math.abs(loss(m)).toFixed(2));
+      }
+    }
+  }
+  await bayView(p, true);
+  await p.locator('.bayCompare [data-month="9"]')[action]();
   const september = await ice();
   await p.locator('.bayCompare [data-month="3"]')[action]();
   assert((await ice()) > september + 50000, "The March map should show substantially more ice.");
@@ -1390,23 +1518,59 @@ async function storyFlow(browser) {
   await p.locator("#sameYear").click();
   await p.waitForFunction(() => location.hash === "#bay");
   await baySeasons(p);
-  assert.match(await read(p, ".bayQuestion"), /一年四季，海冰的消长如何影响动物们的生活/);
+  assert.match(await read(p, ".bayQuestion"), /12 月 10 日/);
   await p.locator("#bayMonth").fill("3");
   await p.locator("#bayEnter").click();
   await polarReady(p);
-  assert.equal(await p.locator("#bearDay").inputValue(), "64");
-  await p.locator('nav a[href="#bay"]').click();
+  assert.equal(await p.locator("#bearDay").inputValue(), "343");
+  await linkedYear(p, last);
+  await linkedReference(p, minimum);
+  for (const [id, year, day] of [
+    ["dec2012", minimum, 343],
+    ["dec2025", last, 343],
+    ["swimTogether", last, 186],
+  ]) {
+    await p.locator("#" + id).click();
+    await linkedYear(p, year);
+    assert.equal(await p.locator("#" + id).getAttribute("aria-pressed"), "true");
+    await linkedReference(p, year === minimum ? last : minimum);
+    await observedHabitat(p, year, day);
+    assert.equal(+await p.locator("#bearDay").inputValue(), day);
+    assert.equal(await p.locator("#polar").getAttribute("data-whale-local"), String(day === 186));
+    await expectNumbers(p, "#polarValue", +data.daily[year][day].toFixed(1));
+  }
+  // These pins are projected from the actual Three.js root positions in
+  // stage.js. Moving water alone should never pass the swimming regression.
+  const expectSwimming = async () => {
+    const previous = await p.locator("#animalPins button").evaluateAll(nodes =>
+      nodes.map(node => node.style.transform));
+    assert.equal(previous.length, 3);
+    await p.waitForFunction(before =>
+      [...document.querySelectorAll("#animalPins button")].every((node, i) =>
+        node.style.transform && node.style.transform !== before[i]), previous);
+  };
+  await expectSwimming();
+  await p.locator("#pairLink").click();
+  await atSection(p, "dayPair");
+  await p.keyboard.press("Escape");
+  await p.locator("#fieldGuide").waitFor({ state: "hidden" });
+  await expectSwimming();
+  console.log("All three summer animals move before and after opening the comparison.");
+  await gotoSection(p, "bay");
+  await bayView(p, false, "july");
   await p.locator("#bayYear").fill("1987");
   await linkedYear(p, 1987);
   assert.match(await read(p, "#bayYearCount"), /缺测/);
   await p.locator("#bayMonth").fill("12");
-  assert.match(await read(p, "#baySceneDate"), /缺测.*12 月 5 日/);
+  assert(await p.locator("#bayMissing").isVisible());
+  await bayView(p, false, "july");
   await p.locator("#bayYear").press("ArrowRight");
   await linkedYear(p, 1988);
   await p.locator("#bayMonth").fill("1");
-  assert.match(await read(p, "#baySceneDate"), /缺测.*1 月 14 日/);
+  assert(await p.locator("#bayMissing").isVisible());
   for (const year of [first, last]) {
-    await p.locator('nav a[href="#bay"]').click();
+    await gotoSection(p, "bay");
+    await bayView(p, false, "july");
     await p.locator('[data-july="' + year + '"]').click();
     await linkedYear(p, year);
     const percentage = +data.daily[year][186].toFixed(1);
@@ -1420,16 +1584,16 @@ async function storyFlow(browser) {
     await polarReady(p);
     await p.waitForFunction(() => location.hash === "#polar");
     assert.equal(await p.locator("#polar").getAttribute("data-source"), "observed");
-    await expectNumbers(p, "#polarValue", percentage);
-    assert.equal(await p.locator("#ecoYear").inputValue(), String(year));
-    assert.equal(await p.locator("#ecoMonth").inputValue(), "6");
-    assert.equal(await p.locator("#ecoDay").inputValue(), "6");
+    await expectNumbers(p, "#polarValue", +data.daily[last][343].toFixed(1));
+    assert.equal(await p.locator("#ecoYear").inputValue(), String(last));
+    assert.equal(await p.locator("#ecoMonth").inputValue(), "11");
+    assert.equal(await p.locator("#ecoDay").inputValue(), "10");
     await p.locator("#floes").fill("68");
     assert.equal(await p.locator("#polar").getAttribute("data-source"), "manual");
   }
   await p.locator('#pod [data-who="beluga"]').click();
   await p.locator("#guideLink").click();
-  await p.waitForFunction(() => location.hash === "#bear");
+  await atSection(p, "bear");
   assert.equal(await p.locator("#pairAnimal").inputValue(), "beluga");
   assert.equal(await p.locator("#habitat").getAttribute("data-mode"), "manual");
   await expectNumbers(p, "#habitatValue", 68);
@@ -1447,8 +1611,10 @@ async function storyFlow(browser) {
   await p.locator("#resetHabitat").click();
   assert.equal(await p.locator("#polar").getAttribute("data-source"), "observed");
   assert.equal(await p.locator("#habitat").getAttribute("data-mode"), "observed");
-  await p.locator('#bear .storyNext').click();
-  await p.waitForFunction(() => location.hash === "#calendar");
+  await p.locator('#habitat a[href="#dayPair"]').click();
+  await atSection(p, "dayPair");
+  await p.locator('#dayPair .storyNext').click();
+  await atSection(p, "calendar");
   await p.locator("#seasonal").scrollIntoViewIfNeeded();
   for (const q of [20, 40, 30]) {
     await p.locator(option("#seasonCuts", q)).click();
@@ -1481,7 +1647,7 @@ async function storyFlow(browser) {
     ["future", "action"],
   ]) {
     await p.locator("#" + from + " .storyNext").click();
-    await p.waitForFunction(id => location.hash === "#" + id, to);
+    await atSection(p, to);
   }
   await p.locator("#actionResult").click();
   await p.waitForFunction(() => location.hash === "#future");
@@ -1510,25 +1676,26 @@ async function dailyActions(p, touch) {
 }
 
 async function anchors(p, touch) {
-  const order = ["ice", "bay", "polar", "bear", "calendar", "analysis", "survey", "future", "action"];
+  const order = ["ice", "bay", "polar", "future", "action"];
+  const navbar = ["ice", "polar", "future"];
+  const action = touch ? "tap" : "click";
+  const prefix = touch ? "phone-" : "desktop-";
   assert.deepEqual(
     await p.locator("main > section").evaluateAll(nodes => nodes.map(n => n.id)),
     order,
   );
   assert.deepEqual(
     await p.locator("header nav a").evaluateAll(nodes => nodes.map(n => n.hash.slice(1))),
-    order,
+    navbar,
   );
   for (const id of [...order.slice(1), "ice"]) {
-    const link = p.locator('nav a[href="#' + id + '"]');
-    if (touch) await link.tap();
-    else await link.click();
+    const link = id === "bay" ? "#sameYear" :
+      id === "action" ? '#future a[href="#action"]' : 'header nav a[href="#' + id + '"]';
+    await p.locator(link)[action]();
+    await atSection(p, id);
     await p.waitForFunction(
-      (id) =>
-        location.hash === "#" + id &&
-        document.querySelector('nav a[aria-current="location"]')?.hash ===
-          "#" + id,
-      id,
+      chapter => document.querySelector('header nav a[aria-current="location"]')?.hash === "#" + chapter,
+      id === "bay" ? "ice" : id === "action" ? "future" : id,
     );
     if (id === "polar") await polarLayout(p);
     const top = await p
@@ -1541,10 +1708,25 @@ async function anchors(p, touch) {
       Math.abs(top - (id === "ice" ? 0 : bottom)) < 3,
       "Header overlap or gap at #" + id + " (" + top + " vs " + bottom + ")",
     );
-    if (id !== "ice") await snapshot(p, (touch ? "phone-" : "desktop-") + id);
+    if (id !== "ice") await snapshot(p, prefix + id);
     if (id === "action") await dailyActions(p, touch);
   }
-  console.log("Chapter anchors and scroll state passed.");
+  await p.locator("#openAtlas")[action]();
+  await p.locator("#fieldGuide[open]").waitFor();
+  for (const id of atlasViews) {
+    await p.locator('.atlasTabs a[href="#' + id + '"]')[action]();
+    await atSection(p, id);
+    for (const panel of atlasViews)
+      assert.equal(await p.locator(panel === "bear" ? "#habitat" : "#" + panel).isVisible(),
+        panel === id, "Unexpected visible panel in #" + id + " for " + panel);
+    await snapshot(p, prefix + id);
+  }
+  await closeAtlas(p, touch);
+  await p.locator("#openAtlas")[action]();
+  await p.locator("#fieldGuide[open]").waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator("#fieldGuide").waitFor({ state: "hidden" });
+  console.log("Main story anchors, exploration links and scroll state passed.");
 }
 
 async function mobile(browser) {
@@ -1562,13 +1744,17 @@ async function mobile(browser) {
   await p.waitForFunction(() => location.hash === "#bay");
   await baySeasons(p, true);
   await expectNumbers(p, "#bayYearCount", minimum, low(minimum, 30));
+  await gotoSection(p, "calendar");
   await p.locator(option("#cuts", 40)).tap();
   await expectNumbers(p, "#season", low(minimum, 40));
   await p.locator(option("#cuts", 30)).tap();
   await inspectAnalysis(p, true);
   await habitat(p, true);
+  await gotoSection(p, "survey");
   await p.locator(option("#groups", 41)).tap();
   await expectNumbers(p, "#bearChart", data.surveys[41][2][1]);
+  await gotoSection(p, "future");
+  await setLab(p, true);
   await p.locator("#temp").fill("4");
   await expectNumbers(
     p,

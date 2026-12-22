@@ -204,7 +204,7 @@ function updateUI() {
   by("polarDates").hidden = false;
   datePanel();
   by("polarSource").textContent = observing
-    ? "全湾冰况 · 迁徙示意"
+    ? "全湾海冰范围 / 历史冬季峰值"
     : "手动试验 · 海冰范围占冬季峰值";
   const text =
     (observing ? (s.ice * 100).toFixed(1) : +(s.ice * 100).toFixed(1)) + "%";
@@ -255,7 +255,10 @@ const stopDays = stops.map(b => dayOfYear(+b.dataset.stop - 1, 6));
 let calendarMode = "idle", advancing = false, nextDayAt = 0;
 function seasonHint() {
   if (!observing) return "手动试验 · 轻点动物跟随";
-  const stop = stopDays.indexOf(+by("bearDay").value);
+  const day = +by("bearDay").value;
+  if (day === dayOfYear(11, 10)) return "切换年份 · 点动物跟随";
+  if (day === dayOfYear(6, 6)) return "白鲸回到河口 · 点动物互动";
+  const stop = stopDays.indexOf(day);
   if (stop < 0) return "播放全年看冰况变化 · 轻点动物跟随";
   const month = +stops[stop].dataset.stop;
   const values = window.POLAR.daily[by("bearYear").value];
@@ -321,6 +324,10 @@ function datePanel() {
     button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-pressed", observing && d === stopDays[i]);
   });
+  for (const button of by("sceneChoices").querySelectorAll("[data-record]")) {
+    button.setAttribute("aria-pressed", observing && d === dayOfYear(11, 10) && y === +button.dataset.record);
+  }
+  pressed("swimTogether", observing && d === dayOfYear(6, 6) && y === 2025);
   by("ecoYear").value = y;
   by("ecoMonth").value = month;
   if (by("ecoDay").options.length !== days[month]) {
@@ -512,7 +519,7 @@ function bind() {
   };
   by("polarExpand").onclick = () => theatre();
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
       if (s.pointing) aim(false);
       else if (document.body.classList.contains("polarCinema")) theatre(false);
       else if (s.follow) overview();
@@ -618,7 +625,7 @@ let lastMotion = "",
   lastDistance;
 function tick(now) {
   frame = 0;
-  if (!active || document.hidden || failed) return;
+  if (!active || document.hidden || failed || by("fieldGuide").open) return;
   if (now - lastFrame < 14) {
     frame = requestAnimationFrame(tick);
     return;
@@ -731,7 +738,15 @@ window.addEventListener("atlas-trial", ({ detail }) => {
   if (trial.value == null) observed();
   else setIce(trial.value);
 });
-window.addEventListener("atlas-observe", () => {
+by("fieldGuide").addEventListener("close", resume);
+by("fieldGuide").addEventListener("atlas-open", () => {
+  pauseYear();
+  if (melting) melt(false);
+});
+window.addEventListener("atlas-observe", ({ detail }) => {
+  // The explicit summer shortcut starts the swimming animation even when
+  // the user's system normally requests a still opening frame.
+  if (detail?.summer) pause(false);
   trial.set(null, "polar");
   if (failed || !sim) return;
   overview();

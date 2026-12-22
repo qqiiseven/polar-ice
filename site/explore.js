@@ -512,7 +512,7 @@
     }
     if (ix === ref) {
       summary.textContent = "两边都选了 " + years[ix] + " 年";
-      finding.textContent = "换一个年份，或试试上面的 7 月 6 日示例，比较同一季节的冰况。";
+      finding.textContent = "换一个年份，或试试上面的 12 月 10 日示例，比较同一季节的冰况。";
       return;
     }
     const gap = Math.abs(b - a);
@@ -553,28 +553,31 @@
     finding.textContent = contrast[species];
   }
   window.addEventListener("atlas-animal", explainPair);
-  $("pairExample").onclick = () => {
+  // A preset changes the observation and its reference as one selection.
+  // Summer uses a date with all three animals in the estuary.
+  function showRecord(year, summer = false) {
     pauseSeason();
-    ref = 0;
-    $("reference").value = years[ref];
-    dayIndex = cal[6] + 5;
-    chooseYear(years.at(-1));
-  };
+    dayIndex = summer ? summerDay : winterDay;
+    setPair(year === 2012 ? 2025 : 2012, year);
+    window.dispatchEvent(new CustomEvent("atlas-observe", { detail: { summer } }));
+  }
+  $("pairExample").onclick = $("bayEnter").onclick = () => showRecord(2025);
+  $("wildJump").onclick = $("swimTogether").onclick = () => showRecord(2025, true);
+  for (const button of $("sceneChoices").querySelectorAll("[data-record]")) {
+    const year = Number(button.dataset.record);
+    const value = daily[year][winterDay].toFixed(1) + "%";
+    button.querySelector("b").textContent = value;
+    button.setAttribute("aria-label", year + " 年 12 月 10 日，海冰占历史冬季峰值的 " + value);
+    button.onclick = () => showRecord(year);
+  }
   function scene() {
     describe("referenceBear", ref);
-    const now = describe("currentBear", ix);
+    describe("currentBear", ix);
     const date = shortDate(dayIndex);
     $("bearDay").value = dayIndex;
     rangePaint("bearDay");
     $("bearDate").textContent = date;
     $("bearDay").setAttribute("aria-valuetext", date);
-    $("wildStatus").textContent =
-      years[ix] +
-      "." +
-      date.replace(" 月 ", ".").replace(" 日", "") +
-      " · " +
-      conditions[now.state];
-    $("wildJump").dataset.state = now.state;
     window.dispatchEvent(new Event("atlas-scene"));
     explainPair();
     for (const b of $("dates").children)

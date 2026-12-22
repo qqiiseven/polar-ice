@@ -217,10 +217,10 @@
     });
   }
   function updatePair() {
-    const idx = iceScene(observed())?.pose ?? -1;
-    $("homeShot").dataset.animal = animal;
+    const idx = iceScene(daily[2025][summerDay]).pose;
+    $("homeShot").dataset.animal = "bear";
     $("homeShot").dataset.pose = idx;
-    $("homeShot").hidden = idx < 0;
+
     for (const [id, j] of [
       ["referenceBear", ref],
       ["currentBear", ix],
@@ -437,7 +437,7 @@
   for (const button of buttons)
     button.onclick = () => changeAnimal(button.dataset.animal);
   select.onchange = (e) => changeAnimal(e.target.value);
-  $("guideLink").onclick = () => {
+  $("guideLink").onclick = $("pairLink").onclick = () => {
     stopMelt();
     changeAnimal($("polar").dataset.selected);
   };
@@ -481,8 +481,8 @@
           ? "距平均结冰日还有约 " + count + " 天"
           : "平均结冰日已过约 " + count + " 天";
     $("warmImpact").textContent = waiting
-      ? "这一带仍处在模型的薄冰期。北极熊可能要在岸上等得更久。"
-      : "这一带已过模型的薄冰期。可供捕猎的冰面还取决于当地的冰况。";
+      ? "模型显示薄冰期仍在持续，北极熊可能还要在岸上等待。"
+      : "模型显示薄冰期已过，能否上冰仍取决于当地冰况。";
   }
   window.addEventListener("atlas-freeze", (e) => showFreeze(e.detail));
   showFreeze(scenario[region][Math.round(2 * (temp - 1))][5]);

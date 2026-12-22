@@ -1,0 +1,277 @@
+/* Hudson Bay: the left map shows one year, the right plot two fixed decades. */
+.bayRatio {
+  align-self: center;
+  color: var(--text);
+  font-size: clamp(13px, 1.14vw, 17px);
+  line-height: 1.4;
+  padding-inline: var(--bay-inset);
+  border-left: 1px solid #87bce3;
+}
+.bayPlace { display: none; }
+.bayRatio strong {
+  color: var(--blue);
+  display: block;
+  margin-top: .15em;
+  font-size: clamp(18px, 1.7vw, 26px);
+}
+.bayRatio b {
+  font-size: clamp(36px, min(4.6vw, 7svh), 68px);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+#bayTitle span { display: inline-block; }
+#bay .bayCompare {
+  gap: clamp(4px, .6vw, 9px);
+}
+#bay .bayCompare button {
+  flex: 1;
+  white-space: nowrap;
+  padding-inline: 0;
+  font-size: clamp(11px, 1.15vw, 14px);
+}
+#bayHistory {
+  container: monthly / inline-size;
+  min-width: 0;
+  gap: clamp(10px, 2svh, 22px);
+}
+.bayModes {
+  display: flex;
+  background: #e5f1fc;
+  border-radius: 99px;
+  padding: 4px;
+  flex: none;
+}
+.bayModes button {
+  flex: 1;
+  border-radius: inherit;
+  font-weight: 600;
+  font-size: clamp(13px, 2.8cqw, 16px);
+  padding: .38em 0;
+  color: #385d80;
+}
+.bayModes button:hover { color: var(--blue); }
+.bayModes button[aria-pressed="true"] {
+  color: #0059bf;
+  background: white;
+  box-shadow: 0 2px 7px #09569820;
+}
+#bayDecades, #bayJuly {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.bayChartHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text);
+}
+.bayChartHead h3 {
+  font-size: clamp(16px, 3.5cqw, 22px);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.bayPlot {
+  position: relative;
+  flex: 1 0 108px;
+  margin: clamp(23px, 3.4svh, 38px) 3px 46px 36px;
+}
+#bayGrid, #bayColumns {
+  position: absolute;
+  inset: 0;
+}
+#bayGrid div {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid #dce9f6;
+}
+#bayGrid div:first-child { border-color: #aac9e4; }
+#bayGrid span {
+  position: absolute;
+  line-height: 0;
+  color: var(--text);
+  font-size: 13px;
+  right: calc(100% + 9px);
+}
+#bayColumns {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+#bayColumns button {
+  position: relative;
+  align-items: end;
+  font-size: clamp(12px, 2.4cqw, 15px);
+  color: var(--text);
+  border-radius: 8px 8px 0 0;
+}
+#bayColumns button::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 31px;
+}
+#bayColumns b {
+  position: absolute;
+  top: 100%;
+  margin-top: 5px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+#bayColumns i {
+  width: 60%;
+  max-width: 38px;
+  background: #9bcefa;
+  border-radius: 6px 6px 0 0;
+  position: relative;
+}
+#bayColumns span {
+  font-weight: 700;
+  font-style: normal;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  display: none;
+}
+#bayColumns button[data-period="9"] i { background: #25b3b5; }
+#bayColumns button[data-period="9"] { color: #097577; }
+#bayColumns button[data-period="12"] i { background: #288af0; }
+#bayColumns button[data-period="12"] { color: #005bc0; }
+#bayColumns button:is(:hover, [aria-pressed="true"]) {
+  color: #0053aa;
+  background-color: #0e77df0d;
+}
+#bayColumns button[aria-pressed="true"] :is(b, span) {
+  display: block;
+  font-weight: 750;
+}
+#bayColumns button[aria-pressed="true"] i {
+  background: linear-gradient(#329afc, #0567dc);
+}
+#bayColumns button[aria-pressed="true"] b { color: #005abe; }
+#bayColumns button[data-period="9"][aria-pressed="true"] i {
+  background: linear-gradient(#25b3b5, #048b91);
+}
+#bayColumns button[data-period="9"][aria-pressed="true"] :is(b, span) { color: #087479; }
+#bayColumns button:is([data-period="9"], [data-period="12"]) span { display: block; }
+.bayDetails {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto repeat(3, 1fr);
+  border-radius: 16px;
+  background: linear-gradient(110deg, #e4f3ff, #eff7ff);
+  padding: clamp(10px, 1.65svh, 18px) 3%;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+.bayDetails b {
+  font-size: clamp(15px, 3.2cqw, 22px);
+  margin-right: 2cqw;
+}
+.bayDetails span {
+  color: var(--text);
+  font-size: clamp(12px, 2.4cqw, 14px);
+}
+.bayDetails strong {
+  font-size: clamp(18px, 4.5cqw, 29px);
+  display: block;
+  letter-spacing: -.02em;
+}
+.bayDetails div:last-child { border-left: 1px solid #c5def4; }
+.bayDetails div:last-child > * { color: #0060cb; }
+#bayJuly .bayAnnual {
+  display: flex;
+  gap: 2px 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  border: 0;
+  padding: 8px 0 0;
+}
+#bayYearCount { font-size: 14px; }
+#bayJuly #bayFinding { font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  #bayColumns i { transition: height .38s cubic-bezier(.22,.8,.3,1); }
+}
+@container monthly (min-width: 510px) {
+  #bayColumns b::after { content: "月"; }
+}
+@container monthly (max-width: 509px) {
+  /* Avoid a collision when a selected month sits beside a labelled month. */
+  #bayColumns button[aria-pressed="true"] + button span,
+  #bayColumns button:has(+ button[aria-pressed="true"]) span { display: none; }
+}
+@container monthly (max-width: 420px) {
+  .bayPlot { margin-inline: 27px 4px; }
+  #bayGrid span { font-size: 11px; right: calc(100% + 5px); }
+  #bayColumns button:last-child span { transform: translateX(-73%); }
+  #bayColumns b { font-size: 12px; }
+  .bayDetails span { font-size: 11px; }
+  .bayDetails b { font-size: 14px; }
+  .bayChartHead span { font-size: 12px; }
+  .bayChartHead h3 { font-size: 15px; }
+}
+@media (max-width: 960px) {
+  .bayRatio { padding-inline: 14px 0; }
+  #bayTitle { font-size: 3.9vw; }
+  #bay .bayHeading p { font-size: 13px; }
+  #bay .bayCompare button { font-size: 11px; }
+  #bay .bayCompare button:last-child { flex: 1.08; }
+  .bayPrompt #bayEnter { font-size: 13px; padding-inline: 13px; }
+}
+@media (max-width: 759px) {
+  .bayPlace { display: inline; }
+  .bayRatio {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    font-size: 14px;
+  }
+  .bayRatio strong, .bayRatio b { font-size: 18px; margin: 0; }
+  #bayTitle { font-size: clamp(21px, 5.75vw, 31px); letter-spacing: -.04em; }
+  #bay .bayHeading p { display: none; }
+  #bay .bayCompare button { font-size: clamp(11px, 3.2vw, 14px); }
+  #bay .bayPrompt { padding-inline: 12px; }
+  .bayViews button { min-height: 32px; }
+  .bayModes button { min-height: 34px; }
+  #bayHistory { gap: 11px; }
+}
+@media (max-height: 750px) {
+  #bayHistory { gap: 9px; }
+  #bayJuly .bayAnnual { display: none; }
+  #bayJuly #bayFinding { font-size: 13px; margin-top: 8px; }
+  .bayPlot { margin-block: 23px 38px; flex-basis: 90px; }
+  .bayDetails { padding-block: 8px; }
+  .bayDetails strong { font-size: clamp(17px, 4cqw, 24px); }
+}
+@media (max-width: 759px) and (max-height: 645px) {
+  #bay .kicker { display: none; }
+  #bay .bayPrompt { padding-inline: 5px; }
+  #bayHistory { padding-inline: 10px; gap: 4px; }
+  .bayModes button, .bayViews button { min-height: 28px; padding-block: 2px; }
+  #bayJuly #bayFinding { display: none; }
+  .bayPlot { margin-block: 18px 30px; flex-basis: 70px; }
+  .bayDetails { padding-block: 5px; }
+  #bay .bayCompare { display: none; }
+}
+@media (min-width: 760px) and (max-height: 570px) {
+  .bayHeading { display: block; }
+  #bayTitle { font-size: 24px; }
+  #bay .bayHeading p { display: none; }
+  .bayRatio { display: flex; align-items: baseline; gap: 4px; }
+  .bayRatio strong, .bayRatio b { font-size: 17px; margin: 0; }
+  #bayHistory { gap: 6px; }
+  .bayModes button { font-size: 12px; padding-block: 3px; }
+  .bayChartHead h3 { font-size: 14px; }
+  .bayChartHead span { font-size: 12px; }
+  .bayPlot { margin-block: 17px 30px; flex-basis: 64px; }
+  #bayColumns span { font-size: 12px; bottom: 100%; }
+  .bayDetails { padding-block: 5px; }
+  .bayDetails strong { font-size: 17px; }
+}

@@ -1,6 +1,7 @@
 "use strict";
 
-// Hold the summer date fixed while the globe and the rest of the atlas share a year.
+// The map follows the selected year. The adjacent chart compares fixed
+// decades so changing one example year cannot change the long-term finding.
 (() => {
   const julySixth = cal[6] + 5;
   const readings = years.map((year) => daily[year][julySixth]);
@@ -34,7 +35,7 @@
   const play = $("bayPlay");
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
   const compareMonths = [...document.querySelectorAll(".bayCompare button")];
-  let month = 9, averages, clock = null, resume = false;
+  let month = 12, averages, clock = null, resume = false;
   for (const yr of years) mapYear.add(new Option(yr + " 年", yr));
   const ticks = months.map((m) => {
     const button = document.createElement("button");
@@ -47,6 +48,71 @@
   });
   const bars = [...$("bayBars").children];
   const monthPct = (m) => averages[m - 1] == null ? "缺测" : averages[m - 1].toFixed(1) + "%";
+  function monthlyMean(year, m) {
+    const days = daily[year].slice(cal[m - 1], cal[m]);
+    return days.includes(null) ? null : mean(days);
+  }
+  // Both periods contain ten complete years. Daily observations are in
+  // percent of the historical peak (km²); display extents in 10,000 km².
+  function decade(start, m) {
+    const values = Array.from({ length: 10 }, (_, i) => monthlyMean(start + i, m));
+    return mean(values) * POLAR.peak / 1e6;
+  }
+  const periods = months.map((m) => {
+    const early = decade(1989, m), recent = decade(2016, m);
+    return { early, recent, loss: early - recent };
+  });
+  $("bayMultiple").textContent = Math.round(periods[11].loss / periods[8].loss);
+  const mapView = document.querySelector('.bayViews [aria-controls="bayMonthly"]');
+  const modes = [...document.querySelectorAll(".bayModes button")];
+  const columns = months.map((m) => {
+    const column = document.createElement("button");
+    column.type = "button";
+    column.dataset.period = m;
+    column.innerHTML = '<i><span></span></i><b>' + m + '</b>';
+    column.onclick = () => selectMonth(m);
+    $("bayColumns").append(column);
+    return column;
+  });
+  let metric;
+  function drawComparison(next) {
+    metric = next;
+    const july = metric === "july", loss = metric === "loss";
+    for (const b of modes) b.setAttribute("aria-pressed", b.dataset.metric === metric);
+    $("bayDecades").hidden = july;
+    $("bayJuly").hidden = !july;
+    if (july) return;
+    $("bayMetric").textContent = loss ? "各月海冰范围减少量" : "2016–2025 年月均海冰范围";
+    const step = loss ? 10 : 50;
+    $("bayGrid").innerHTML = [0, 1, 2].map(i =>
+      '<div style="bottom:' + i * 40 + '%"><span>' + step * i + '</span></div>').join("");
+    columns.forEach((button, i) => {
+      const { recent, loss: delta } = periods[i];
+      const value = loss ? delta : recent;
+      // Negative differences in February and March are very small gains,
+      // not losses. Show the signed changes on selection.
+      const label = value < 0 ? "微增" : value.toFixed(2);
+      const desc = value < 0 ? "增加不足 0.01" : (loss ? "减少 " : "月均 ") + label;
+      button.setAttribute("aria-label", (i + 1) + " 月，" + desc + " 万平方千米");
+      button.querySelector("i").style.height = Math.max(0, value) / step * 40 + "%";
+      button.querySelector("span").textContent = label;
+    });
+  }
+  function highlightMonth(m) {
+    columns.forEach((button, i) => button.setAttribute("aria-pressed", i + 1 === m));
+    const { early, recent, loss } = periods[m - 1];
+    $("bayPeriodMonth").textContent = m + " 月";
+    $("bayEarly").textContent = early.toFixed(2);
+    $("bayRecent").textContent = recent.toFixed(2);
+    $("bayDirection").textContent = loss < 0 ? "增加" : "减少";
+    $("bayDifference").textContent = Math.abs(loss) < 0.01 ? "< 0.01" : Math.abs(loss).toFixed(2);
+  }
+  function chooseMetric(next) {
+    drawComparison(next);
+    selectMonth({ loss: 12, extent: 9, july: 7 }[next]);
+  }
+  for (const b of modes) b.onclick = () => chooseMetric(b.dataset.metric);
+  drawComparison("loss");
   function monthReading(m) {
     const value = averages[m - 1], prior = averages[m - 2];
     if (value == null) return "这个月缺少记录";
@@ -72,19 +138,9 @@
       bars[i].classList.toggle("current", i + 1 === m);
     });
     for (const b of compareMonths) b.setAttribute("aria-pressed", +b.dataset.month === m);
-    // Show the actual day the 3D view will use, separate from the monthly map.
-    const target = cal[m - 1] + 5;
-    const values = daily[years[ix]];
-    let day = target;
-    if (values[day] == null) {
-      day = values.findIndex((value, i) => i > target && value != null);
-      if (day < 0) day = values.findLastIndex(value => value != null);
-    }
-    const startMonth = cal.findIndex(t => t > day);
-    const date = startMonth + " 月 " + (day - cal[startMonth - 1] + 1) + " 日";
-    $("baySceneDate").textContent = (day === target ? "从 " : "当日缺测，改从 ") +
-      years[ix] + " 年 " + date + " 的观测开始";
-    $("bayEnter").dataset.day = day;
+    if (metric === "july" && m !== 7) drawComparison("loss");
+    highlightMonth(m);
+    mapView.textContent = years[ix] + " 年 " + m + " 月地图";
     Globe.setBayMonth(ix, m);
   }
   function pauseMonths(keep = false) {
@@ -104,10 +160,7 @@
   function renderMonths() {
     pauseMonths();
     mapYear.value = years[ix];
-    averages = months.map((m) => {
-      const days = daily[years[ix]].slice(cal[m - 1], cal[m]);
-      return days.includes(null) ? null : mean(days);
-    });
+    averages = months.map((m) => monthlyMean(years[ix], m));
     for (const m of months) {
       const i = m - 1;
       bars[i].style.height = (averages[i] ?? 0) + "%";
@@ -116,7 +169,7 @@
       ticks[i].setAttribute("aria-label", ticks[i].title);
     }
     for (const b of compareMonths)
-      b.textContent = b.dataset.month + " 月　" + monthPct(+b.dataset.month);
+      b.textContent = b.dataset.month + " 月 " + monthPct(+b.dataset.month);
     showMonth(month);
   }
   play.onclick = () => {
@@ -149,7 +202,7 @@
   for (const button of views) button.onclick = () => selectView(button);
   $("sameYear").addEventListener("click", () => {
     selectView(views[0]);
-    selectMonth(9);
+    chooseMetric("loss");
   });
   function annualCount() {
     const year = years[ix];
@@ -195,12 +248,7 @@
     button.onclick = () => selectJuly(year);
   }
   slider.oninput = () => selectJuly(+slider.value);
-  $("wildJump").addEventListener("click", syncScene);
-  $("bayEnter").addEventListener("click", () => {
-    pauseMonths();
-    chooseDay(years[ix], +$("bayEnter").dataset.day);
-    syncScene();
-  });
+  $("bayEnter").addEventListener("click", () => pauseMonths());
   $("bayLocate").onclick = () => {
     $("closePoint").click();
     Globe.locate();

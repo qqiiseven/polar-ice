@@ -2,12 +2,12 @@
 const $ = (id) => document.getElementById(id),
   { years, extent, daily, scenario } = POLAR;
 let ix = 46,
-  ref = 0,
+  ref = years.indexOf(2012),
   compare = false,
   timer = null,
   hy = 2025,
   cut = 30,
-  region = 42,
+  region = 41,
   temp = 2,
   exporting = location.search.includes("export");
 if (exporting) document.documentElement.classList.add("export");
@@ -290,6 +290,7 @@ $("year").oninput = (e) => chooseYear(+e.target.value);
 $("prev").onclick = () => chooseYear(years[(ix + 46) % 47]);
 $("next").onclick = () => chooseYear(years[(ix + 1) % 47]);
 for (const y of years) $("reference").add(new Option(y, y));
+$("reference").value = years[ref];
 $("reference").onchange = (e) => {
   ref = +e.target.value - 1979;
   chooseYear(years[ix]);
@@ -427,7 +428,8 @@ function estuaryScene(percent, route) {
     beluga: [route.label, "away", route.label, route.note] };
 }
 
-let dayIndex = 186,
+const winterDay = cal[11] + 9, summerDay = cal[6] + 5;
+let dayIndex = winterDay,
   survey = 2;
 const monthMid = (i) => (cal[i] + cal[i + 1]) / 2;
 function heat() {
@@ -983,7 +985,7 @@ function follow() {
       )
       .at(-1) || links[0];
   navbar.classList.toggle("frost", scrollY > 15);
-  if (target !== links[0] && timer) stop();
+  if (timer && $("bay").getBoundingClientRect().top < innerHeight * 0.35) stop();
   if (target === currentChapter) return;
   currentChapter = target;
   links.forEach((a) => {

@@ -68,7 +68,7 @@ export function stage(canvas, pins, s) {
     radius = 12;
   const ray = new T.Raycaster();
   const controls = s.el.querySelectorAll(
-    ".polarTitle, .polarTools, .polarZoom, #polarDates",
+    ".polarTitle, .polarTools, .polarZoom, #polarDates, #sceneChoices",
   );
   let reserved;
   function pinExclusions() {
