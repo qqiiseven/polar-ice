@@ -931,10 +931,7 @@ h3 {
   color: white;
   box-shadow: 0 3px 8px #245c9726;
 }
-.subhead {
-  margin-top: 22px;
-}
-#calendar .subhead h3 {
+.subhead h3 {
   margin-bottom: 5px;
   color: var(--ink);
 }
@@ -988,7 +985,7 @@ h3 {
   background: #f2f8ff;
   padding: 14px 25px;
   border-radius: 14px;
-  margin: 24px 0 32px;
+  margin: 24px 0 0;
 }
 .yearline output {
   font-weight: 600;
@@ -2128,9 +2125,8 @@ dialog > .row {
     flex-wrap: wrap;
     gap: 10px;
   }
-  .chartbox .subhead {
+  .subhead {
     font-size: 12px;
-    margin-top: 13px;
   }
   .choose {
     font-size: 13px;

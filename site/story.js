@@ -221,6 +221,7 @@
       n === null
         ? year + " 年有缺测，不计全年总数"
         : year + " 年有 " + n + " 个少冰日";
+    $("heatYearCount").textContent = $("bayYearCount").textContent;
     $("bayRule").textContent =
       "低于冬季峰值的 " + cut + "% 计为少冰日。";
   }

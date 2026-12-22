@@ -190,7 +190,7 @@ async function viewport(p, width, height, name) {
   if (name) await snapshot(p, name);
   await bounds("#globe", "#history");
   for (const [view, ...charts] of [
-    ["calendar", "#seasonBars", "#heat", "#season"],
+    ["calendar", "#seasonBars", "#season"],
     ["survey", "#bearChart"],
     ["analysis", "#scatter"],
     ["bear", "#habitat", "#wildFrame"],
@@ -209,6 +209,7 @@ async function viewport(p, width, height, name) {
   await bounds("#model", "#wheel");
   await setLab(p, false);
   await gotoSection(p, "bay");
+  await bounds("#heat", "#bayEnter");
   await bayView(p, false, "july");
   await bounds("#bayCurve");
   await bayView(p, false);
@@ -571,9 +572,24 @@ async function calendar(p) {
     await expectNoCount(p);
   }
   await hy.fill(String(last));
-  await p.locator("#heat").click();
+  await p.locator("#calendar .calendarJump").click();
+  await atSection(p, "bayCalendar");
+  const heat = p.locator("#bay #heat");
+  await heat.click();
   const row = Number(await hy.inputValue());
   assert(row !== last, "Heatmap row selection should change year.");
+  await expectNumbers(p, "#heatReading", row);
+  await expectNumbers(p, "#heatYearCount", row, low(row, 30));
+  const selection = await read(p, "#heatReading");
+  await heat.press("ArrowUp");
+  assert.equal(+await hy.inputValue(), row - 1);
+  await heat.press("ArrowDown");
+  await heat.press("ArrowRight");
+  assert.notEqual(await read(p, "#heatReading"), selection);
+  await heat.press("ArrowLeft");
+  assert.equal(await read(p, "#heatReading"), selection);
+  await p.locator(".heatReadout a").click();
+  await atSection(p, "calendar");
   await expectNumbers(p, "#season", low(row, 30));
   const probe = await read(p, "#probe");
   const season = p.locator("#season");
@@ -1597,7 +1613,15 @@ async function storyFlow(browser) {
   await p.waitForFunction(() => location.hash === "#bay");
   await baySeasons(p);
   assert.match(await read(p, ".bayQuestion"), /12 月 10 日/);
+  assert.equal(await p.locator("#heat").count(), 1);
+  const sequence = await p.evaluate(() => [".bayBoard", "#heat", "#bayEnter", "#polar"]
+    .map(selector => document.querySelector(selector).getBoundingClientRect())
+    .every((rect, i, all) => !i || all[i - 1].bottom <= rect.top));
+  assert(sequence, "The calendar should sit between the monthly charts and the 3D entry.");
   await p.locator("#bayMonth").fill("3");
+  await p.locator(".bayBoard .calendarJump").click();
+  await atSection(p, "bayCalendar");
+  assert.equal(await p.locator("header nav [aria-current]").getAttribute("href"), "#bay");
   await p.locator("#bayEnter").click();
   await polarReady(p);
   assert.equal(await p.locator("#bearDay").inputValue(), "343");

@@ -275,3 +275,85 @@
   .bayDetails { padding-block: 5px; }
   .bayDetails strong { font-size: 17px; }
 }
+
+/* Continue the monthly comparison with the full daily record before the 3D scene. */
+.calendarJump, .heatReadout, .heatReadout a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.calendarJump {
+  justify-content: center;
+  color: #075fb9;
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 650;
+}
+.calendarJump .icon, .heatReadout .icon { width: 1.15em; height: 1.15em; }
+.bayBoard > .calendarJump {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  background: #e5f3ffad;
+  padding: clamp(10px, 1.9svh, 20px);
+}
+.bayBoard > .calendarJump:hover { background: #d6edff; }
+#calendar .calendarJump { margin: 16px auto 0; width: fit-content; }
+#bayCalendar {
+  overflow: hidden;
+  margin-top: clamp(18px, 3.2svh, 42px);
+  scroll-margin-top: 12px;
+  border: 1px solid #fff;
+  border-radius: var(--radius);
+  background: #ffffffef;
+  box-shadow: 0 16px 46px -24px #1666aa63;
+}
+.bayCalendarBody { padding: var(--bay-inset) var(--bay-inset) 0; }
+#bayCalendar .subhead { gap: 10px 16px; flex-wrap: wrap; }
+#bayCalendar .key { white-space: nowrap; }
+#bayCalendar #heat { margin-top: clamp(12px, 2svh, 22px); }
+.heatReadout {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-block: clamp(10px, 1.9svh, 20px);
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.heatReadout output::before {
+  content: "";
+  display: inline-block;
+  background: #ff7141;
+  width: .68em;
+  height: .68em;
+  border-radius: 50%;
+  margin-right: .6em;
+}
+.heatReadout a { color: #075fb9; gap: 5px; }
+.heatReadout a:hover, #calendar .calendarJump:hover { text-decoration: underline; }
+@media (min-width: 760px) and (max-height: 780px) {
+  .bayCalendarBody { padding-top: 14px; }
+  #bayCalendar #heat { margin-top: 8px; }
+  .heatReadout { margin-block: 8px; }
+  .bayBoard > .calendarJump { padding: 9px; }
+}
+@media (max-width: 960px) {
+  #heatHelp span { display: none; }
+}
+@media (max-width: 759px) {
+  #bayCalendar { max-width: 580px; }
+  .bayCalendarBody { padding: 18px 14px 0; }
+  #bayCalendar .subhead { gap: 10px; }
+  .heatReadout { font-size: 12px; gap: 4px; }
+  .bayBoard > .calendarJump { padding: 10px; }
+}
+@media (max-height: 490px) {
+  .bayBoard > .calendarJump { padding: 6px; font-size: 12px; }
+}
+@media (min-width: 760px) and (max-height: 530px) {
+  #bayCalendar { scroll-margin-top: 5px; }
+  .bayCalendarBody { padding-top: 8px; }
+  #heatTitle { display: inline; margin-right: 10px; font-size: 18px; }
+  #heatHelp, #bayCalendar .key { font-size: 12px; }
+  #heatHelp span { display: none; }
+  #bayCalendar #heat { margin-top: 4px; }
+  .heatReadout { margin-block: 4px; }
+}

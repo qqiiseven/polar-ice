@@ -413,10 +413,13 @@ const winterDay = cal[11] + 9, summerDay = cal[6] + 5;
 let dayIndex = winterDay,
   survey = 2;
 const monthMid = (i) => (cal[i] + cal[i + 1]) / 2;
+const shortCalendar = matchMedia("(min-width: 760px) and (max-height: 530px)");
+const heatRowHeight = () => small ? 10 : shortCalendar.matches ? 5 : 8;
+shortCalendar.addEventListener("change", heat);
 function heat() {
   const dx = (R - L) / 365,
     top = 35,
-    rh = small ? 10 : 8;
+    rh = heatRowHeight();
   let s = "",
     a = mean(Array.from({ length: 10 }, (_, i) => count(1989 + i))),
     b = mean(Array.from({ length: 10 }, (_, i) => count(2016 + i)));
@@ -507,7 +510,7 @@ function heat() {
   );
   highlight();
 }
-function dateInfo(i, y) {
+function dateInfo(i, y, label = "") {
   const m = cal.findIndex((d) => d > i),
     v = daily[y][i];
   return (
@@ -515,11 +518,11 @@ function dateInfo(i, y) {
     " 月 " +
     (i - cal[m - 1] + 1) +
     " 日　" +
-    (v === null ? "缺测" : v.toFixed(1) + "%")
+    (v === null ? "缺测" : label + v.toFixed(1) + "%")
   );
 }
 function highlight() {
-  let rh = small ? 10 : 8;
+  const rh = heatRowHeight();
   if (!$("activeRow")) return;
   $("activeRow").setAttribute(
     "transform",
@@ -531,6 +534,7 @@ function highlight() {
   );
   $("cursor").setAttribute("cy", 35 + (hy - 1979 + 0.5) * rh);
   $("probe").textContent = dateInfo(dayIndex, hy);
+  $("heatReading").textContent = hy + " 年 " + dateInfo(dayIndex, hy, "海冰占比 ");
 }
 function season() {
   const a = daily[hy],
@@ -605,12 +609,23 @@ $("hy").oninput = (e) => chooseDay(+e.target.value);
 $("earlier").onclick = () => chooseDay(hy === 1979 ? 2025 : hy - 1);
 $("later").onclick = () => chooseDay(hy === 2025 ? 1979 : hy + 1);
 const dayAt = (p) => clamp(Math.floor(((p.x - L) * 365) / (R - L)), 0, 364),
-  rowAt = (p) => 1979 + clamp(Math.floor((p.y - 35) / (small ? 10 : 8)), 0, 46);
+  rowAt = (p) => 1979 + clamp(Math.floor((p.y - 35) / heatRowHeight()), 0, 46);
 scrub(
   "heat",
   (p) => rowAt(p) + " 年 " + dateInfo(dayAt(p), rowAt(p)),
   (p) => chooseDay(rowAt(p), dayAt(p)),
 );
+$("heat").addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const change = {
+    ArrowLeft: [0, -1], ArrowRight: [0, 1],
+    ArrowUp: [-1, 0], ArrowDown: [1, 0],
+  }[event.key];
+  if (!change) return;
+  event.preventDefault();
+  clearTip();
+  chooseDay(clamp(hy + change[0], years[0], years.at(-1)), clamp(dayIndex + change[1], 0, 364));
+});
 scrub(
   "season",
   (p) => dateInfo(dayAt(p), hy),
