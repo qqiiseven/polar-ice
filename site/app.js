@@ -244,6 +244,12 @@ function selectYear(yr) {
   $("current").textContent = yr;
   const base = compare ? ref : 0,
     d = extent[ix] - extent[base];
+  const areaChange = Math.round(Math.abs(d) * 100);
+  $("spaceDelta").textContent = ix === base
+    ? yr + " 年 9 月，海冰范围为 " + Math.round(extent[ix] * 100) + " 万 km²。"
+    : areaChange
+      ? yr + " 年比 " + years[base] + " 年" + (d < 0 ? "少了 " : "多了 ") + areaChange + " 万 km²。"
+      : yr + " 年与 " + years[base] + " 年同期持平。";
   $("vs").textContent = "较 " + years[base] + " 年同期";
   $("delta").className = d > 0 ? "up" : d < 0 ? "" : "flat";
   $("delta").innerHTML =

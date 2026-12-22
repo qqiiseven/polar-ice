@@ -1,7 +1,7 @@
-/* Three chapters stay in the glass bar. The original data views share a drawer. */
+/* Five chapters stay in the glass bar. The original data views share a drawer. */
 header .bar { max-width: 1460px; }
-header nav { gap: clamp(4px, 1.3vw, 28px); }
-header nav a { padding-inline: clamp(12px, 1.6vw, 26px); font-weight: 650; }
+header nav { gap: clamp(2px, .55vw, 12px); }
+header nav a { padding-inline: clamp(7px, 1vw, 17px); font-weight: 650; }
 header nav a::before, header nav a::after { content: none; }
 header nav a span { display: inline; }
 header .tools { gap: clamp(6px, .8vw, 14px); }
@@ -126,7 +126,10 @@ header .tools { gap: clamp(6px, .8vw, 14px); }
   #sceneChoices { top: 77px; }
   .polarTitle h2 { font-size: 28px; }
   #polarHint { font-size: 12px; }
-  header nav a { padding-inline: 9px; }
+  header nav a { padding-inline: 9px; min-width: 0; }
+  header nav a span { display: none; }
+  header nav a::before { content: attr(data-short); }
+  header nav a .icon { order: -1; }
   header .tools .source span { display: none; }
   #openAtlas .icon { display: none; }
   .atlasBar { padding-inline: 2%; }
@@ -198,7 +201,6 @@ header .tools { gap: clamp(6px, .8vw, 14px); }
   #sceneChoices #swimTogether { grid-column: 3; grid-row: 1 / 3; height: 100%; }
   #swimTogether .icon { display: none; }
 }
-.smallQuestion { display: none; }
 @media (min-width: 760px) and (max-width: 1030px) and (min-height: 631px) {
   #polar .polarTools button { width: 40px; padding: 0; }
   #polar .polarTools span { display: none; }
@@ -207,11 +209,9 @@ header .tools { gap: clamp(6px, .8vw, 14px); }
 }
 @media (min-width: 760px) and (max-width: 999px) and (orientation: portrait) {
   #ice .intro .dek span:first-child { display: none; }
-  .smallQuestion { display: inline; }
 }
 @media (max-width: 759px) and (min-height: 491px) {
   #ice .intro .dek span:first-child { display: none; }
-  .smallQuestion { display: inline; }
   #ice .introLinks {
     display: flex;
     gap: 8px;

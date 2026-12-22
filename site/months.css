@@ -1,24 +1,33 @@
 /* Hudson Bay: the left map shows one year, the right plot two fixed decades. */
+#bay {
+  --low-ice: #fb9251;
+  --mid-ice: #badcf6;
+  --high-ice: #2380df;
+}
+#bayTitle { font-size: clamp(24px, min(3.08vw, 5.6svh), 54px); }
 .bayRatio {
+  display: flex;
   align-self: center;
+  gap: 2vw;
   color: var(--text);
   font-size: clamp(13px, 1.14vw, 17px);
   line-height: 1.4;
-  padding-inline: var(--bay-inset);
+  padding-left: var(--bay-inset);
   border-left: 1px solid #87bce3;
+  white-space: nowrap;
 }
-.bayPlace { display: none; }
 .bayRatio strong {
-  color: var(--blue);
   display: block;
   margin-top: .15em;
-  font-size: clamp(18px, 1.7vw, 26px);
+  font-size: clamp(16px, 1.5vw, 24px);
 }
 .bayRatio b {
-  font-size: clamp(36px, min(4.6vw, 7svh), 68px);
+  font-size: clamp(30px, min(3.8vw, 6.8svh), 64px);
   line-height: 1;
-  letter-spacing: -.05em;
+  letter-spacing: -.045em;
 }
+.lowCount strong, .periodHead .lowCount, #lowDays { color: #bc4c16; }
+.highCount strong, .periodHead .highCount, #highDays { color: #0066cb; }
 #bayTitle span { display: inline-block; }
 #bay .bayCompare {
   gap: clamp(4px, .6vw, 9px);
@@ -55,10 +64,111 @@
   background: white;
   box-shadow: 0 2px 7px #09569820;
 }
-#bayDecades, #bayJuly {
+#baySeasons, #bayDecades, #bayJuly {
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+/* The two ten-year calendars are aligned by day of year. */
+#baySeasons {
+  gap: clamp(8px, 1.4svh, 16px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.seasonKey, .seasonKey > div, .seasonKey span, .periodHead {
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+  white-space: nowrap;
+}
+.seasonKey, .periodHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.seasonKey, #bay .seasonNote {
+  color: var(--text);
+  font-size: clamp(12px, 2.36cqw, 15px);
+}
+.seasonKey h3 { color: var(--ink); font-size: clamp(14px, 3cqw, 20px); }
+.seasonKey span { gap: 5px; }
+.seasonKey span::before {
+  content: "";
+  width: .83em;
+  height: .83em;
+  border-radius: 3px;
+  background: var(--ice-color);
+}
+#baySeasons .lowCount { --ice-color: var(--low-ice); }
+#baySeasons .midCount { --ice-color: var(--mid-ice); }
+#baySeasons .highCount { --ice-color: var(--high-ice); }
+.seasonCalendar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 0 auto;
+}
+.periodHead { font-size: clamp(12px, 2.7cqw, 17px); font-weight: 650; }
+.periodHead b { font-size: 1.1em; margin-right: auto; }
+.seasonStrip {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  min-height: 68px;
+}
+.seasonStrip button {
+  flex-basis: 0;
+  min-width: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text);
+  font-size: clamp(12px, 2.4cqw, 15px);
+}
+.seasonStrip svg {
+  width: 100%;
+  height: 0;
+  flex: 1;
+  border-radius: 4px;
+}
+.seasonStrip rect { fill: var(--ice-color); }
+.seasonStrip button:is(:hover, [aria-pressed="true"]) { color: #0056b4; font-weight: 750; }
+.seasonStrip button:is(:hover, [aria-pressed="true"]) svg {
+  outline: 2px solid #0b407a;
+  z-index: 1;
+}
+.seasonCompare {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr 1fr;
+  padding: clamp(6px, 1.15svh, 14px) 3%;
+  border-radius: 15px;
+  background: linear-gradient(115deg, #e4f3ff, #eff7ff);
+  text-align: center;
+  white-space: nowrap;
+}
+.seasonCompare b { font-size: clamp(14px, 3.6cqw, 23px); }
+.seasonCompare span { font-size: clamp(12px, 2.45cqw, 15px); color: var(--text); }
+.seasonCompare strong { display: block; font-size: clamp(14px, 3.45cqw, 22px); }
+.seasonCompare div:last-child { border-left: 1px solid #c5def4; }
+#bay .seasonNote { text-align: center; }
+@container monthly (min-width: 510px) {
+  .seasonStrip span::after { content: "月"; }
+}
+@container monthly (max-width: 440px) {
+  .seasonKey { flex-direction: column; }
+  .seasonKey > div { gap: 4cqw; }
+  .seasonStrip { gap: 1px; }
+  .periodHead { gap: 1.6cqw; }
+  .periodHead b { font-size: 1em; }
+  .seasonCompare { padding-inline: 1%; }
+  #bay .seasonNote { font-size: 11px; }
+}
+@container monthly (max-width: 300px) {
+  .periodHead { font-size: 11px; }
+  .seasonCompare strong { font-size: 12px; }
+  .seasonKey > div { gap: 2cqw; }
+  .bayModes button { font-size: 12px; }
 }
 .bayChartHead {
   display: flex;
@@ -217,25 +327,23 @@
 }
 @media (max-width: 960px) {
   .bayRatio { padding-inline: 14px 0; }
-  #bayTitle { font-size: 3.9vw; }
+  #bayTitle { font-size: 3.2vw; }
   #bay .bayHeading p { font-size: 13px; }
   #bay .bayCompare button { font-size: 11px; }
   #bay .bayCompare button:last-child { flex: 1.08; }
   .bayPrompt #bayEnter { font-size: 13px; padding-inline: 13px; }
 }
 @media (max-width: 759px) {
-  .bayPlace { display: inline; }
   .bayRatio {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
+    gap: 4vw;
     padding: 0;
     border: none;
-    font-size: 14px;
+    font-size: clamp(12px, 3.3vw, 15px);
   }
-  .bayRatio strong, .bayRatio b { font-size: 18px; margin: 0; }
-  #bayTitle { font-size: clamp(21px, 5.75vw, 31px); letter-spacing: -.04em; }
-  #bay .bayHeading p { display: none; }
+  .bayRatio strong, .bayRatio b { display: inline; font-size: clamp(15px, 4.5vw, 20px); }
+  .bayRatio strong { margin-left: 4px; }
+  #bayTitle { font-size: clamp(19px, 5.75vw, 31px); letter-spacing: -.04em; }
+  #bay .bayHeading p { display: block; font-size: clamp(12px, 3.23vw, 14px); }
   #bay .bayCompare button { font-size: clamp(11px, 3.2vw, 14px); }
   #bay .bayPrompt { padding-inline: 12px; }
   .bayViews button { min-height: 32px; }
@@ -243,6 +351,10 @@
   #bayHistory { gap: 11px; }
 }
 @media (max-height: 750px) {
+  #baySeasons { gap: 7px; }
+  .seasonCalendar { gap: 4px; }
+  .seasonStrip { min-height: 62px; }
+  .seasonCompare { padding-block: 6px; }
   #bayHistory { gap: 9px; }
   #bayJuly .bayAnnual { display: none; }
   #bayJuly #bayFinding { font-size: 13px; margin-top: 8px; }
@@ -264,7 +376,13 @@
   .bayHeading { display: block; }
   #bayTitle { font-size: 24px; }
   #bay .bayHeading p { display: none; }
-  .bayRatio { display: flex; align-items: baseline; gap: 4px; }
+  .bayRatio { gap: 12px; }
+  .bayRatio strong { display: inline; padding-left: 4px; }
+  .seasonStrip { min-height: 44px; }
+  #baySeasons { gap: 4px; }
+  .seasonKey h3, #bay .seasonNote { display: none; }
+  .seasonKey { justify-content: center; }
+  .seasonCompare { padding-block: 2px; }
   .bayRatio strong, .bayRatio b { font-size: 17px; margin: 0; }
   #bayHistory { gap: 6px; }
   .bayModes button { font-size: 12px; padding-block: 3px; }

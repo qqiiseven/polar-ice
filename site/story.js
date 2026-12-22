@@ -35,7 +35,7 @@
   const play = $("bayPlay");
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
   const compareMonths = [...document.querySelectorAll(".bayCompare button")];
-  let month = 12, averages, clock = null, resume = false;
+  let month = 11, averages, clock = null, resume = false;
   for (const yr of years) mapYear.add(new Option(yr + " 年", yr));
   const ticks = months.map((m) => {
     const button = document.createElement("button");
@@ -74,14 +74,81 @@
     $("bayColumns").append(column);
     return column;
   });
+  // One horizontal strip per year, with the same calendar across both decades.
+  // Count individual days, so an interrupted freeze is visible in the record.
+  const highIce = 80;
+  function calendarPeriod(container, start) {
+    const strip = document.createElement("div");
+    strip.className = "seasonStrip";
+    const stats = months.map((m) => {
+      const first = cal[m - 1], days = cal[m] - first;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.style.flexGrow = days;
+      button.onclick = () => selectMonth(m);
+      let low = 0, high = 0, blocks = "";
+      for (let row = 0; row < 10; row++) {
+        const series = daily[start + row].slice(first, first + days);
+        const band = series.map(value =>
+          value == null ? "" : value < cut ? "lowCount" : value >= highIce ? "highCount" : "midCount");
+        let left = 0;
+        band.forEach((kind, day) => {
+          if (kind === "lowCount") low++;
+          if (kind === "highCount") high++;
+          if (kind === band[day + 1]) return;
+          if (kind) blocks += '<rect class="' + kind + '" x="' + left + '" y="' + row +
+            '" width="' + (day + 1 - left) + '" height=".9"/>';
+          left = day + 1;
+        });
+      }
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 ' + days +
+        ' 10" preserveAspectRatio="none">' + blocks + '</svg><span>' + m + '</span>';
+      button.setAttribute("aria-label", start + "–" + (start + 9) + " 年 " + m +
+        " 月，年均少冰 " + low / 10 + " 天，多冰 " + high / 10 + " 天");
+      strip.append(button);
+      return { button, low, high };
+    });
+    const total = key => stats.reduce((sum, m) => sum + m[key], 0);
+    const low = total("low"), high = total("high");
+    container.innerHTML = '<div class="periodHead"><b>' + start + '–' + (start + 9) + '</b>' +
+      '<span class="lowCount">少冰 ' + (low / 10).toFixed(1) + ' 天</span>' +
+      '<span class="highCount">多冰 ' + (high / 10).toFixed(1) + ' 天</span></div>';
+    container.append(strip);
+    return { low, high, stats };
+  }
+  let earlySeason, recentSeason;
+  function showSeasonMonth(m) {
+    for (const period of [earlySeason, recentSeason])
+      period.stats.forEach(({ button }, i) => button.setAttribute("aria-pressed", i + 1 === m));
+    const days = key => [earlySeason, recentSeason]
+      .map(period => (period.stats[m - 1][key] / 10).toFixed(1)).join(" → ") + " 天";
+    $("seasonMonth").textContent = m + " 月";
+    $("lowDays").textContent = days("low");
+    $("highDays").textContent = days("high");
+  }
+  function renderSeasons() {
+    earlySeason = calendarPeriod($("earlierSeasons"), 1989);
+    recentSeason = calendarPeriod($("recentSeasons"), 2016);
+    const lowDiff = recentSeason.low - earlySeason.low;
+    const signed = n => (n < 0 ? "−" : "+") + (Math.abs(n) / 10).toFixed(1);
+    $("lowChange").textContent = signed(lowDiff);
+    $("highChange").textContent = signed(recentSeason.high - earlySeason.high);
+    $("lowKey").textContent = "少冰 < " + cut + "%";
+    const extra = m => recentSeason.stats[m - 1].low - earlySeason.stats[m - 1].low;
+    const share = Math.round(100 * (extra(7) + extra(11)) / lowDiff);
+    $("seasonStory").textContent = "新增的少冰日中，约 " + share + "% 在 7 月和 11 月。";
+    showSeasonMonth(month);
+  }
   let metric;
   function drawComparison(next) {
     metric = next;
     const july = metric === "july", loss = metric === "loss";
     for (const b of modes) b.setAttribute("aria-pressed", b.dataset.metric === metric);
-    $("bayDecades").hidden = july;
+    $("baySeasons").hidden = metric !== "season";
+    $("bayDecades").hidden = july || metric === "season";
+    $("lossRatio").hidden = !loss;
     $("bayJuly").hidden = !july;
-    if (july) return;
+    if (july || metric === "season") return;
     $("bayMetric").textContent = loss ? "各月海冰范围减少量" : "2016–2025 年月均海冰范围";
     const step = loss ? 10 : 50;
     $("bayGrid").innerHTML = [0, 1, 2].map(i =>
@@ -99,6 +166,7 @@
     });
   }
   function highlightMonth(m) {
+    showSeasonMonth(m);
     columns.forEach((button, i) => button.setAttribute("aria-pressed", i + 1 === m));
     const { early, recent, loss } = periods[m - 1];
     $("bayPeriodMonth").textContent = m + " 月";
@@ -109,10 +177,10 @@
   }
   function chooseMetric(next) {
     drawComparison(next);
-    selectMonth({ loss: 12, extent: 9, july: 7 }[next]);
+    selectMonth({ season: 11, loss: 12, extent: 9, july: 7 }[next]);
   }
   for (const b of modes) b.onclick = () => chooseMetric(b.dataset.metric);
-  drawComparison("loss");
+  drawComparison("season");
   function monthReading(m) {
     const value = averages[m - 1], prior = averages[m - 2];
     if (value == null) return "这个月缺少记录";
@@ -200,10 +268,12 @@
     if (clock !== null) pauseMonths(true);
   }
   for (const button of views) button.onclick = () => selectView(button);
-  $("sameYear").addEventListener("click", () => {
+  function openSeasons() {
     selectView(views[0]);
-    chooseMetric("loss");
-  });
+    chooseMetric("season");
+  }
+  $("sameYear").addEventListener("click", openSeasons);
+  document.querySelector('header nav a[href="#bay"]').addEventListener("click", openSeasons);
   function annualCount() {
     const year = years[ix];
     const n = count(year);
@@ -256,7 +326,11 @@
     else location.hash = "ice";
   };
   window.addEventListener("atlas-year", render);
-  window.addEventListener("atlas-cut", annualCount);
+  window.addEventListener("atlas-cut", () => {
+    annualCount();
+    renderSeasons();
+  });
+  renderSeasons();
   render();
 })();
 

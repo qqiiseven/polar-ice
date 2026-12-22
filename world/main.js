@@ -235,7 +235,7 @@ let calendarMode = "idle", advancing = false, nextDayAt = 0;
 function seasonHint() {
   if (!observing) return "手动试验 · 轻点动物跟随";
   const day = +by("bearDay").value;
-  if (day === dayOfYear(11, 10)) return "切换年份 · 点动物跟随";
+  if (day === dayOfYear(11, 10)) return "切换年份，点动物看影响";
   if (day === dayOfYear(6, 6)) return "夏季同游 · 点动物互动";
   const stop = stopDays.indexOf(day);
   if (stop < 0) return "播放全年看冰况变化 · 轻点动物跟随";

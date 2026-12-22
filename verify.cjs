@@ -149,7 +149,7 @@ async function bayView(p, map, metric = "loss") {
   if (!map) {
     const button = p.locator('.bayModes [data-metric="' + metric + '"]');
     if (await button.getAttribute("aria-pressed") !== "true") await button.click();
-    await p.locator(metric === "july" ? "#bayJuly" : "#bayDecades").waitFor();
+    await p.locator("#" + await button.getAttribute("aria-controls")).waitFor();
   }
   await settle(p);
 }
@@ -209,6 +209,8 @@ async function viewport(p, width, height, name) {
   await bounds("#model", "#wheel");
   await setLab(p, false);
   await gotoSection(p, "bay");
+  await bayView(p, false, "season");
+  await bounds("#earlierSeasons", "#recentSeasons");
   await bayView(p, false, "july");
   await bounds("#bayCurve");
   await bayView(p, false);
@@ -598,6 +600,9 @@ async function calendar(p) {
       Number((decade(2016, q) - decade(1989, q)).toFixed(1)),
     );
     await expectNumbers(p, "#season", low(last, q));
+    assert.equal(await read(p, "#lowChange"), "+" + (decade(2016, q) - decade(1989, q)).toFixed(1));
+    assert.equal(await read(p, "#highChange"), "−24.7");
+    await expectNumbers(p, "#lowKey", q);
   }
   console.log("Missing observations, heatmap and threshold checks passed.");
 }
@@ -1518,6 +1523,22 @@ async function baySeasons(p, touch = false) {
       if (pixels[i] > 205 && pixels[i + 2] === 255) n++;
     return n;
   });
+  assert(await p.locator("#baySeasons").isVisible());
+  assert.equal(await months.inputValue(), "11");
+  assert.equal(await read(p, "#lowChange"), "+21.4");
+  assert.equal(await read(p, "#highChange"), "−24.7");
+  await expectNumbers(p, "#seasonStory", 84, 7, 11);
+  for (const [m, early, recent] of [[7, 13.2, 21.9], [9, 30, 30], [11, 16.6, 25.9]]) {
+    const button = p.locator("#recentSeasons button").nth(m - 1);
+    await button[action]();
+    assert.equal(+await months.inputValue(), m);
+    for (const id of ["#earlierSeasons", "#recentSeasons"]) {
+      assert.equal(await p.locator(id + " button").count(), 12);
+      assert.equal(await read(p, id + ' [aria-pressed="true"]'), String(m));
+    }
+    assert.equal(await read(p, "#lowDays"), early.toFixed(1) + " → " + recent.toFixed(1) + " 天");
+  }
+  assert.equal(await read(p, "#highDays"), "1.8 → 0.0 天");
   await bayView(p, false);
   assert.equal(await months.inputValue(), "12");
   const period = (start, month) => {
@@ -1587,6 +1608,7 @@ async function baySeasons(p, touch = false) {
 async function storyFlow(browser) {
   // Enter via the region before the 3D scene has initialized, then revisit it.
   const p = await open(browser);
+  await expectNumbers(p, "#spaceDelta", last, first, Math.round((data.extent[0] - data.extent.at(-1)) * 100));
   await p.locator("#sameYear").click();
   await p.waitForFunction(() => location.hash === "#bay");
   await baySeasons(p);
@@ -1760,7 +1782,6 @@ async function dailyActions(p, touch) {
 
 async function anchors(p, touch) {
   const order = ["ice", "bay", "polar", "future", "action"];
-  const navbar = ["ice", "polar", "future"];
   const action = touch ? "tap" : "click";
   const prefix = touch ? "phone-" : "desktop-";
   assert.deepEqual(
@@ -1769,7 +1790,7 @@ async function anchors(p, touch) {
   );
   assert.deepEqual(
     await p.locator("header nav a").evaluateAll(nodes => nodes.map(n => n.hash.slice(1))),
-    navbar,
+    order,
   );
   for (const id of [...order.slice(1), "ice"]) {
     const link = id === "bay" ? "#sameYear" :
@@ -1778,7 +1799,7 @@ async function anchors(p, touch) {
     await atSection(p, id);
     await p.waitForFunction(
       chapter => document.querySelector('header nav a[aria-current="location"]')?.hash === "#" + chapter,
-      id === "bay" ? "ice" : id === "action" ? "future" : id,
+      id,
     );
     if (id === "polar") await polarLayout(p);
     const top = await p
