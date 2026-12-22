@@ -1,8 +1,12 @@
 "use strict";
 const $ = (id) => document.getElementById(id),
   { years, extent, daily, scenario } = POLAR;
+const [winterBase, winterCurrent] = Array.from(
+  $("sceneChoices").querySelectorAll("[data-record]"),
+  (button) => Number(button.dataset.record),
+);
 let ix = 46,
-  ref = years.indexOf(2012),
+  ref = years.indexOf(winterBase),
   compare = false,
   timer = null,
   hy = 2025,

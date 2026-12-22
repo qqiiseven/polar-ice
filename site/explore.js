@@ -553,10 +553,10 @@
   function showRecord(year, summer = false) {
     pauseSeason();
     dayIndex = summer ? summerDay : winterDay;
-    setPair(year === 2012 ? 2025 : 2012, year);
+    setPair(year === winterBase ? winterCurrent : winterBase, year);
     window.dispatchEvent(new CustomEvent("atlas-observe", { detail: { summer } }));
   }
-  $("pairExample").onclick = $("bayEnter").onclick = () => showRecord(2025);
+  $("pairExample").onclick = $("bayEnter").onclick = () => showRecord(winterCurrent);
   $("wildJump").onclick = $("swimTogether").onclick = () => showRecord(2025, true);
   for (const button of $("sceneChoices").querySelectorAll("[data-record]")) {
     const year = Number(button.dataset.record);

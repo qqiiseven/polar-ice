@@ -32,6 +32,7 @@ const hash = (value) =>
 const option = (id, n) => id + ' [data-val="' + n + '"]';
 const first = data.years[0];
 const last = data.years.at(-1);
+const decemberBase = 2015;
 const minimum = data.years[data.extent.indexOf(Math.min(...data.extent))];
 const low = (year, q) =>
   data.daily[year].filter((v) => v !== null && v < q).length;
@@ -987,14 +988,14 @@ async function impactStory(p, touch) {
   await p.locator("#pairExample")[act]();
   assert.equal(await day.inputValue(), "343");
   await linkedYear(p, last);
-  await linkedReference(p, minimum);
-  await expectNumbers(p, "#sceneAnswer", +(data.daily[minimum][343] - data.daily[last][343]).toFixed(1));
+  await linkedReference(p, decemberBase);
+  await expectNumbers(p, "#sceneAnswer", +(data.daily[decemberBase][343] - data.daily[last][343]).toFixed(1));
   // Both December observations describe breathing conditions, including
   // when the illustrated whale would previously have been marked absent.
   await pickSpecies(p, "beluga", touch);
   assert.match(await read(p, "#pairFinding"), /换气/);
-  for (const [id, tone] of [["#referenceBear", "mixed"], ["#currentBear", "good"]]) {
-    assert.equal(await p.locator(id + " .pairImpact").getAttribute("data-tone"), tone);
+  for (const id of ["#referenceBear", "#currentBear"]) {
+    assert.equal(await p.locator(id + " .pairImpact").getAttribute("data-tone"), "good");
     assert.match(await read(p, id + " .pairImpact"), /冰隙|换气/);
   }
   await pickSpecies(p, "bear", touch);
@@ -1219,7 +1220,7 @@ async function polarLayout(p, name) {
   const { width } = p.viewportSize();
   for (const id of [
     "#polarView",
-    "#dec2012",
+    "#dec2015",
     "#dec2025",
     "#swimTogether",
     "#playYear",
@@ -1595,16 +1596,22 @@ async function storyFlow(browser) {
   await polarReady(p);
   assert.equal(await p.locator("#bearDay").inputValue(), "343");
   await linkedYear(p, last);
-  await linkedReference(p, minimum);
+  await linkedReference(p, decemberBase);
   for (const [id, year, day] of [
-    ["dec2012", minimum, 343],
+    ["dec2015", decemberBase, 343],
     ["dec2025", last, 343],
     ["swimTogether", last, 186],
   ]) {
     await p.locator("#" + id).click();
     await linkedYear(p, year);
     assert.equal(await p.locator("#" + id).getAttribute("aria-pressed"), "true");
-    await linkedReference(p, year === minimum ? last : minimum);
+    await linkedReference(p, year === decemberBase ? last : decemberBase);
+    if (day === 343) {
+      const expected = year === decemberBase ? ["🥰", "🥰", "🥰"] : ["👿", "👿", "🥰"];
+      for (const group of ["#animalPins", "#pod"]) {
+        assert.deepEqual(await p.locator(group + " .activityEmoji").allTextContents(), expected);
+      }
+    }
     await observedHabitat(p, year, day);
     assert.equal(+await p.locator("#bearDay").inputValue(), day);
     for (const species of ["bear", "seal", "beluga"]) {
