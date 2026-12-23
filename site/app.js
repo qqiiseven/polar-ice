@@ -233,6 +233,20 @@ function historyPlot() {
     dot(x(ix), y(extent[ix]), blue, 5.2);
   show("history", h, s, "北极九月月均海冰范围，单位万平方千米", w);
 }
+// Compare the magnitude in 10,000 km². Use familiar fractions only within 5% of their size.
+const chinaLandArea = 960;
+const landFractions = [[3, "三分之一"], [4, "四分之一"], [5, "五分之一"], [10, "十分之一"]];
+function describeArea(change) {
+  if (!change) return "";
+  for (const [denominator, fraction] of landFractions) {
+    const target = chinaLandArea / denominator;
+    if (Math.abs(change - target) > target * 0.05) continue;
+    const prefix = change < target ? "接近" : change > target ? "略大于" : "相当于";
+    return prefix + "中国陆地面积的" + fraction + "。";
+  }
+  const percent = (100 * change / chinaLandArea).toFixed(1);
+  return "约占中国陆地面积的 " + percent + "%。";
+}
 function selectYear(yr) {
   ix = yr - 1979;
   hy = yr;
@@ -248,8 +262,9 @@ function selectYear(yr) {
   $("spaceDelta").textContent = ix === base
     ? yr + " 年 9 月，海冰范围为 " + Math.round(extent[ix] * 100) + " 万 km²。"
     : areaChange
-      ? yr + " 年比 " + years[base] + " 年" + (d < 0 ? "少了 " : "多了 ") + areaChange + " 万 km²。"
-      : yr + " 年与 " + years[base] + " 年同期持平。";
+      ? yr + " 年 9 月的海冰比 " + years[base] + " 年同期" + (d < 0 ? "少了 " : "多了 ") + areaChange + " 万 km²，"
+      : yr + " 年 9 月与 " + years[base] + " 年同期持平。";
+  $("spaceScale").textContent = describeArea(areaChange);
   $("vs").textContent = "较 " + years[base] + " 年同期";
   $("delta").className = d > 0 ? "up" : d < 0 ? "" : "flat";
   $("delta").innerHTML =

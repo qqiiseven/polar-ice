@@ -492,6 +492,15 @@ async function timeline(p) {
   await linkedYear(p, last);
   assert.match(await read(p, "#sameYear"), /哈德逊湾|海湾|月份|12 个月/);
   await expectNumbers(p, "#bayYearCount", last, low(last, 30));
+  const analogy = () => read(p, "#spaceScale");
+  assert.equal(await analogy(), "接近中国陆地面积的四分之一。");
+  await year.fill("1979");
+  assert.equal(await analogy(), "");
+  await year.fill("1980");
+  assert.match(await read(p, "#spaceDelta"), /多了 62/);
+  assert.match(await analogy(), /6\.5%/);
+  await year.fill(String(last));
+  assert.equal(await analogy(), "接近中国陆地面积的四分之一。");
   const initial = await globe(p);
   // At the default view this pixel lies within the 1979 ice edge but outside 2025.
   const canvas = p.locator("#globe");
@@ -526,6 +535,7 @@ async function timeline(p) {
   await saveMap(p, minimum, first);
   await ref.selectOption(String(minimum));
   await linkedReference(p, minimum);
+  assert.equal(await analogy(), "");
   assert.match(await read(p, "#delta"), /相同|持平|一致|0(?:\.0)?\s*%/);
   await ref.selectOption(String(first));
   await p.locator("#compare").click();

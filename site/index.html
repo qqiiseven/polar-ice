@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="style.css?v=16" />
     <script defer fetchpriority="high" src="polar.js?v=8"></script>
     <script defer src="globe.js?v=10"></script>
-    <script defer src="app.js?v=25"></script>
+    <script defer src="app.js?v=26"></script>
     <link rel="stylesheet" href="explore.css?v=10" />
     <link rel="stylesheet" href="wildlife.css?v=13" />
     <script defer src="explore.js?v=23"></script>
@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="action.css?v=3" />
     <link rel="stylesheet" href="months.css?v=4" />
     <link rel="stylesheet" href="half-degree.css?v=1" />
-    <link rel="stylesheet" href="chapters.css?v=3" />
+    <link rel="stylesheet" href="chapters.css?v=4" />
     <script defer src="story.js?v=23"></script>
     <script defer src="seasonal.js?v=9"></script>
     <script defer src="half-degree.js?v=1"></script>
@@ -232,7 +232,7 @@
           <div class="intro">
             <div class="kicker">01 <b></b> 空间 · 北极海冰　1979 — 2025</div>
             <h1 id="title"><span>消失的冰原</span></h1>
-            <p class="dek"><span>北极 9 月的海冰范围在缩小。<br></span><span id="spaceDelta"></span></p>
+            <p class="dek"><span id="spaceDelta"></span><strong id="spaceScale"></strong></p>
             <div class="readings">
               <div>
                 <div class="cap" id="stamp">2025 年 9 月平均海冰范围</div>
@@ -1458,6 +1458,7 @@
         <h4>01　北极九月海冰范围</h4>
         <p>为什么选 9 月？北极海冰通常在 3 月达到最大范围，到<a href="https://nsidc.org/learn/parts-cryosphere/sea-ice/quick-facts-about-sea-ice">夏季融化结束的 9 月</a>降至全年最低。每年看同一个月，才能比较夏末还剩多少海冰。首页数字为 9 月的月平均值，全年最低那一天的数值会有所不同。</p>
         <p id="trend"></p>
+        <p>首页用中国陆地面积帮助理解两个年份的海冰范围差。按国务院<a href="https://app.www.gov.cn/govdata/gov/201702/04/398412/article.html">《全国国土规划纲要（2016—2030年）》</a>中的 960 万平方公里计算，230 万平方公里约占 24%，接近四分之一。</p>
         <p>
           <a href="https://nsidc.org/data/g02135/versions/4"
             >NSIDC Sea Ice Index v4</a

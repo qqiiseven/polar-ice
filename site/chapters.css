@@ -8,7 +8,8 @@ header .tools { gap: clamp(6px, .8vw, 14px); }
 #openAtlas { gap: 7px; padding: 7px 10px; border-radius: 30px; font-size: 15px; font-weight: 640; }
 #openAtlas:hover { background: #ffffff94; }
 #openAtlas .icon { width: 19px; height: 19px; }
-#ice .intro .dek { line-height: 1.58; }
+#ice .intro .dek { line-height: 1.58; min-height: 2lh; }
+#spaceScale { display: block; color: #0759b9; font-weight: 650; }
 #sameYear {
   padding: 10px 18px;
   color: white;
@@ -208,10 +209,18 @@ header .tools { gap: clamp(6px, .8vw, 14px); }
   #polarHint { font-size: 11px; }
 }
 @media (min-width: 760px) and (max-width: 999px) and (orientation: portrait) {
-  #ice .intro .dek span:first-child { display: none; }
+  #ice .intro { top: calc(var(--bar) + 16px); }
+  #ice .intro .dek { line-height: 1.4; }
+  #ice .intro .readings { margin-top: 11px; }
+}
+@media (min-width: 660px) and (max-height: 454px) and (orientation: landscape) {
+  #ice .intro .dek { display: block; width: max-content; font-size: 12px; line-height: 1.35; letter-spacing: 0; }
+  #ice .intro .readings { margin-top: 4px; }
+  #ice .intro h1 { margin-block: 3px 5px; }
 }
 @media (max-width: 759px) and (min-height: 491px) {
-  #ice .intro .dek span:first-child { display: none; }
+  #ice .intro { top: calc(var(--bar) + 14px); }
+  #ice .intro .dek { line-height: 1.38; }
   #ice .introLinks {
     display: flex;
     gap: 8px;
@@ -229,17 +238,18 @@ header .tools { gap: clamp(6px, .8vw, 14px); }
     gap: 5px;
     font-size: clamp(11px, 3vw, 13px);
   }
-  #ice .intro .readings { margin-top: 11px; }
+  #ice .intro .readings { margin-top: 8px; }
   #ice .intro h1 { font-size: clamp(35px,11vw,44px); }
   #ice .world { top: 332px; }
   #ice .orb { width: min(90%, calc(var(--stage) - 550px)); }
   #polarHint { white-space: nowrap; }
 }
 @media (max-width: 759px) and (min-height: 491px) and (max-height: 787px) {
-  #ice .world { top: 282px; }
+  #ice .intro { top: calc(var(--bar) + 7px); }
+  #ice .world { top: 292px; }
   #ice .orb { width: min(87%, calc(var(--stage) - 486px)); }
   #ice .intro h1 { font-size: 36px; }
-  #ice .intro .readings { margin-top: 9px; }
+  #ice .intro .readings { margin-top: 6px; }
 }
 @media (max-width: 360px) and (min-height: 491px) {
   #ice .introLinks #wildJump, #ice .introLinks #sameYear { padding-inline: 9px; }
