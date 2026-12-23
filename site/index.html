@@ -26,11 +26,11 @@
     <link rel="stylesheet" href="story.css?v=16" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
-    <link rel="stylesheet" href="action.css?v=3" />
+    <link rel="stylesheet" href="action.css?v=4" />
     <link rel="stylesheet" href="months.css?v=5" />
-    <link rel="stylesheet" href="half-degree.css?v=2" />
+    <link rel="stylesheet" href="half-degree.css?v=3" />
     <link rel="stylesheet" href="chapters.css?v=4" />
-    <script defer src="story.js?v=24"></script>
+    <script defer src="story.js?v=25"></script>
     <script defer src="seasonal.js?v=9"></script>
     <script defer src="half-degree.js?v=2"></script>
     <script defer src="chapters.js?v=1"></script>
@@ -1304,8 +1304,9 @@
               </div>
               <div class="temp-wrap">
                 <input type="range" id="temp" min="1" max="4" step="0.5" value="2"
-                  aria-label="拖动选择全球升温幅度，与相邻半度对比" aria-describedby="warmBasis" />
+                  aria-label="拖动选择全球升温幅度，与相邻半度对比" aria-describedby="tempBase warmBasis" />
                 <div id="ticks"></div>
+                <span class="tempBase" id="tempBase">以 1850–1900 年全球均温为基准（升温 0°C）。+1°C 档含 2001–2020 年间的 18 个模拟年。</span>
               </div>
               <button id="freezeDefault" type="button" title="回看 +1.5°C 和 +2°C">
                 <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>重置
@@ -1359,7 +1360,7 @@
               <a class="storyNext" href="#action">回到校园，我们能做什么？<svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
             </div>
           </div>
-          <div class="freezeCaption" id="warmBasis">升温相对 1850–1900 年 · CMIP6 偏差校正模拟 · 时长与日期分别取平均</div>
+          <div class="freezeCaption" id="warmBasis">CMIP6 偏差校正模拟 · 时长与日期分别取平均</div>
           <details id="fullLab">
             <summary>
               <svg class="icon" aria-hidden="true"><use href="#i-dots" /></svg>
@@ -1390,13 +1391,12 @@
       <section id="action" class="section" aria-labelledby="actionTitle">
         <div class="wrap">
           <div class="kicker">05 <b></b> 行动 · 校园生活</div>
-          <h2 id="actionTitle">回到校园，<span>明天能做什么？</span></h2>
+          <h2 id="actionTitle">回到校园，<span>一起能省下多少？</span></h2>
           <p class="actionLead">
             <a href="#future" id="actionResult" title="回到升温实验调整情景">
               <span id="campusRegion"></span><strong id="campusDelay"></strong><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>
             </a>
           </p>
-          <p class="actionLead">减缓升温需要持续减排。从出行、吃饭、用电开始，看看你和学校能一起做什么。</p>
           <div class="campus" data-time="morning">
             <div class="campusScene" aria-hidden="true">
               <div class="campusSky"></div>
@@ -1416,29 +1416,58 @@
                   <svg class="icon" aria-hidden="true"><use href="#i-bulb" /></svg>用电
                 </button>
               </div>
-              <div class="dayIdeas" aria-live="polite" aria-atomic="true">
-                <div id="commute">
-                  <h3>明早，骑车去地铁站</h3>
-                  <p>提前十分钟出门，把一次短途打车换成骑行，减少燃油消耗。</p>
-                  <h4>学校可以怎样支持？</h4>
-                  <p>在宿舍和校门附近增设自行车架，方便同学停车。</p>
+              <div class="dayIdeas">
+                <div id="commute"><h3>骑车去地铁站，替代单人驾车</h3></div>
+                <div id="lunch" aria-hidden="true"><h3>午餐先打小份，不够再添</h3></div>
+                <div id="study" aria-hidden="true"><h3>离开前，让闲置电脑休眠</h3></div>
+              </div>
+              <div class="dailyDose">
+                <label for="dose" id="doseLabel"></label>
+                <input type="range" id="dose" aria-describedby="personalImpact" />
+                <output for="dose" id="doseReading"></output>
+              </div>
+              <p id="personalImpact"></p>
+              <div class="teamInputs">
+                <div class="teamLine">
+                  <label for="teamSize">参与人数</label>
+                  <div class="teamPresets" role="group" aria-label="常用人数" data-for="teamSize">
+                    <button type="button" data-n="1">1 人</button>
+                    <button type="button" data-n="30">30 人</button>
+                    <button type="button" data-n="1000">千人</button>
+                    <button type="button" data-n="10000">万人</button>
+                  </div>
+                  <label class="teamValue"><input type="number" inputmode="numeric" id="teamSize" min="1" max="100000" value="1000" aria-label="自定参与人数" />人</label>
                 </div>
-                <div id="lunch" aria-hidden="true">
-                  <h3>午餐先点小份，不够再添</h3>
-                  <p>少剩半碗饭，就少浪费一些种稻、运输和蒸饭时用掉的能源。</p>
-                  <h4>食堂可以怎样支持？</h4>
-                  <p>给常点的菜加上半份选项，让大家能按饭量搭配一餐。</p>
+                <div class="teamLine">
+                  <label for="teamDays">坚持天数</label>
+                  <div class="teamPresets" role="group" aria-label="常用天数" data-for="teamDays">
+                    <button type="button" data-n="1">1 天</button>
+                    <button type="button" data-n="7">一周</button>
+                    <button type="button" data-n="30">30 天</button>
+                    <button type="button" data-n="100">100 天</button>
+                  </div>
+                  <label class="teamValue"><input type="number" inputmode="numeric" id="teamDays" min="1" max="365" value="100" aria-label="自定坚持天数" />天</label>
                 </div>
-                <div id="study" aria-hidden="true">
-                  <h3>最后离开，顺手关灯</h3>
-                  <p>晚自习结束，确认教室里没人了，再关掉能手动控制的灯。</p>
-                  <h4>后勤可以怎样支持？</h4>
-                  <p>按区域控制照明，结合教室的使用时段调整定时开关。</p>
-                </div>
+              </div>
+              <div id="teamImpact" aria-live="polite" aria-atomic="true">
+                <div><span id="saveLabel"></span><strong id="saveTotal"></strong></div>
+                <div><span id="carbonLabel"></span><strong id="carbonTotal"></strong></div>
+              </div>
+              <div class="teamNote">
+                <span id="assumption"></span>
+                <button type="button" id="impactMethod" aria-haspopup="dialog">怎么算的<svg class="icon" aria-hidden="true"><use href="#i-info" /></svg></button>
               </div>
             </div>
           </div>
-          <p class="actionEnd">选一件你愿意做的事，试着坚持一周。</p>
+          <div class="impactBridge">
+            <div class="impactSize" aria-live="polite" aria-atomic="true">
+              <svg class="icon" aria-hidden="true"><use href="#i-snow" /></svg>
+              <div><span id="impactScale"></span><strong id="impactArea"></strong></div>
+            </div>
+            <p id="impactContext"></p>
+            <button type="button" id="classWeek"><span>试算全班 30 人坚持一周</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
+          </div>
+          <p class="actionEnd" id="tomorrow"></p>
         </div>
       </section>
     </main>
@@ -1584,7 +1613,8 @@
             href="https://canwin-datahub.ad.umanitoba.ca/data/dataset/cmip6-hudson-bay-sea-ice-thickness-phenology"
             >CanWIN</a
           >
-          的多模型均值。取选定升温水平上下各
+          的多模型均值。0°C 表示相对 1850–1900 年全球平均气温的变化为零。为对比近几十年和更暖的气候，滑块选取 +1°C 到 +4°C，每档相隔 0.5°C。原始数据也包含更低的升温水平。+1°C 档涵盖 2001–2020 年间的 18 个模拟年。
+          取选定升温水平上下各
           0.25°C（含下限、不含上限）的模拟年份分组求均值。偏差校正采用 20
           次模拟，加权方法采用 49 次模拟。两种结果之差并非置信区间。
         </p>
@@ -1593,15 +1623,14 @@
           月 10 日的插画根据这一天与偏差校正组平均结冰日的先后关系切换。冰厚 10
           厘米是模型指标，不能据此判断北极熊能否上冰。
         </p>
-        <h4>05　日常行动</h4>
-        <p>
-          沿用升温实验选定的地区和相邻两组情景，先求两组偏差校正后的平均结冰日之差，再取整。日历上的日期单独取整，手动相减可能相差一天。全球升温情景反映长期累积排放的影响，图中没有将个人行动折算为天数。
-        </p>
-        <p>
-          北极海冰面积与累计二氧化碳排放的关系见
-          <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/">IPCC 第六次评估报告第一工作组第九章</a>。
-          校园场景参考联合国<a href="https://www.un.org/zh/actnow/ten-actions">《为健康的地球采取行动》</a>，插画为校园生活示意。
-        </p>
+        <h4 id="actionMethods" tabindex="-1">05　日常行动 · 情景估算</h4>
+        <p id="teamFormula"></p>
+        <p>每人每天的节约量 × 参与人数 × 坚持天数，得到集体总量。人数和行动量是可调整的示例，实际减排取决于大家原有的出行、用餐和用电习惯。结果按完整精度计算后取整或保留小数，各场景单独估算。</p>
+        <p><b>出行</b>　假设骑行完全替代单人驾驶汽油车，每百公里耗油 8 升。每升国六 B 汽油按 <a href="https://www.ggj.gov.cn/qx/qxllyj/202609/t20260914_49724.htm">2.18 千克 CO₂</a> 估算，只计燃烧环节。原本就会走路或骑车的里程不计入。</p>
+        <p><b>用餐</b>　按<a href="https://doi.org/10.1080/20964129.2022.2130094">中国高校食堂研究（表 2、表 3）</a>，每千克熟米饭对应的上游碳足迹约为 0.45 × 1.48 × 2.55 = 1.70 千克 CO₂e。未计烹饪和废弃处理。每份按 150 克熟米饭示意。食堂相应减少采购和备餐，才可能避免这部分排放。</p>
+        <p><b>用电</b>　假设每台电脑从空转切换到休眠的功率差为 100 瓦。每少空转 1 小时节约 0.1 度电。按<a href="https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/W020251231726284332528.pdf">生态环境部、国家统计局公布的 2023 年北京电力平均排放因子</a> 0.5554 千克 CO₂/度估算，实际结果随设备功率和用电来源变化。</p>
+        <p><b>北极海冰面积的量级参考</b>　<a href="https://doi.org/10.1126/science.aag2345">Notz 与 Stroeve（2016）</a>发现，全球累计每增加 1 吨 CO₂ 排放，北极 9 月平均海冰面积约减少 3 ± 0.3 平方米。取中心值 3 作量级换算。该关系描述全球长期变化，无法预测某次行动保住的具体冰面。这里指海冰面积，与第一章的海冰范围口径不同。用餐的 CO₂e 包含其他温室气体，因此只折算成米饭份数。</p>
+        <p>上一章的结冰日期来自升温情景模拟。校园行动没有直接换算成结冰天数。校园场景参考联合国<a href="https://www.un.org/zh/actnow/ten-actions">《为健康的地球采取行动》</a>，插画为校园生活示意。</p>
         <a href="https://github.com/qqiiseven/polar-ice" class="code"
           >查看源代码
           <svg aria-hidden="true" class="icon i-external">

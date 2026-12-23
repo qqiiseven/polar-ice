@@ -1,60 +1,38 @@
 /* A day on campus closes the story in the same blue as the warming lab. */
 #action {
-  min-height: calc(100vh - var(--bar));
-  min-height: calc(100dvh - var(--bar));
+  min-height: calc(100svh - var(--bar));
   background: linear-gradient(#e4f3ff, #f8fcff 28%, #e4f3ff);
+  --action-gap: clamp(10px, 1.8svh, 22px);
+  display: flex;
+  padding-block: clamp(14px, 2.5svh, 34px);
 }
-#action .kicker {
-  justify-content: center;
-}
+#action .kicker { justify-content: center; }
 #actionTitle {
-  margin: 16px auto 18px;
-  font-size: clamp(35px, 3.65vw, 58px);
+  margin: 10px auto;
+  font-size: clamp(32px, min(3.6vw, 5.8svh), 56px);
   text-align: center;
 }
-.actionLead,
-.actionEnd {
+.actionLead, .actionEnd {
   text-align: center;
   text-wrap: pretty;
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.6;
 }
-.actionLead {
-  font-size: clamp(15px, 1.18vw, 18px);
-}
-#actionResult {
-  color: var(--ink);
-}
-#actionResult strong {
-  color: #0064ce;
-  white-space: nowrap;
-}
-#actionResult:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-#actionResult svg {
-  width: 0.94em;
-  height: 0.94em;
-  vertical-align: -0.08em;
-  margin-left: 0.3em;
-  color: #0064ce;
-}
-.actionEnd {
-  margin-top: clamp(20px, 3.6vh, 40px);
-  font-size: clamp(18px, 1.48vw, 23px);
-  color: var(--ink);
-  font-weight: 620;
-  letter-spacing: 0.045em;
-}
+#actionResult { color: var(--ink); }
+#actionResult strong { color: #0064ce; }
+#actionResult:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+#actionResult svg { width: .94em; height: .94em; vertical-align: -.08em; margin-left: .3em; color: #0064ce; }
+.actionEnd { margin-top: var(--action-gap); color: var(--ink); font-weight: 600; }
 .campus {
   position: relative;
   isolation: isolate;
-  margin-top: clamp(23px, 3.75vh, 42px);
-  min-height: clamp(408px, 34vw, 470px);
+  margin-top: var(--action-gap);
+  min-height: clamp(398px, 34vw, 478px);
   display: flex;
   align-items: center;
   justify-content: flex-end;
   border-radius: 34px;
-  padding: clamp(20px, 2.35vw, 38px);
+  padding: clamp(16px, 2.35svh, 30px) clamp(20px, 2.15vw, 32px);
   background: #bce6ff;
   box-shadow: 0 18px 55px -24px #1461a052;
   overflow: hidden;
@@ -147,203 +125,252 @@
   border-left: 1px solid #1756933b;
 }
 .dayPlan {
-  width: 42.5%;
-  padding: clamp(23px, 2.25vw, 36px);
+  width: 46%;
+  padding: clamp(16px, 2.3svh, 30px) clamp(18px, 1.95vw, 30px);
   border-radius: 25px;
-  background-color: color-mix(in srgb, var(--ice-panel), #f6fbff 48%);
+  background-color: color-mix(in srgb, var(--ice-panel), #f6fbff 70%);
+  color: var(--ink);
+  --inner: clamp(10px, 1.5svh, 18px);
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.45;
 }
 #dayChoices {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: stretch;
 }
-#dayChoices button {
-  gap: 8px;
-  padding: 9px 4px;
-  font-weight: 620;
+#dayChoices button { gap: 7px; padding: 7px 4px; font-weight: 620; }
+.dayIdeas { display: grid; margin: var(--inner) 0 6px; }
+.dayIdeas > div { grid-area: 1 / 1; }
+.dayIdeas > [aria-hidden="true"] { visibility: hidden; }
+.dayIdeas h3 { font-size: clamp(18px, 1.6vw, 25px); letter-spacing: -.025em; }
+.dailyDose, .teamLine, .teamNote, .teamValue, .teamPresets, #impactMethod, .impactSize, .impactBridge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.dayIdeas {
+.dailyDose { gap: 14px; }
+.dailyDose label, .teamLine > label:first-child { color: #1d486d; font-weight: 570; white-space: nowrap; }
+#dose { flex: 1; height: 27px; }
+#doseReading {
+  min-width: 4.6em;
+  color: #005fc7;
+  font-size: 1.13em;
+  font-weight: 690;
+  text-align: right;
+  white-space: nowrap;
+}
+#personalImpact { font-size: 1em; color: #345d7d; line-height: 1.4; }
+.teamInputs {
+  margin: var(--inner) 0;
+  padding-top: var(--inner);
+  border-top: 1px solid #0e59922b;
+}
+.teamLine + .teamLine { margin-top: 9px; }
+.teamPresets {
+  flex: 1;
+  gap: 5px;
+  justify-content: center;
+}
+.teamPresets button {
+  background: #fff9;
+  color: #17538a;
+  min-height: 31px;
+  flex: 1;
+  font-size: .95em;
+  white-space: nowrap;
+  font-weight: 580;
+  border: 1px solid #a3cff277;
+  border-radius: 9px;
+}
+.teamPresets button:hover { background: #fff; }
+.teamPresets button[aria-pressed="true"] {
+  background: linear-gradient(155deg,#1585f6,#0562c9);
+  border-color: transparent;
+  box-shadow: 0 3px 10px -4px #01589b85;
+  color: #fff;
+}
+.teamValue {
+  gap: 4px;
+  padding: 0 8px;
+  border: 1px solid #9dc6e7;
+  background: #ffffffc9;
+  color: #346080;
+  border-radius: 9px;
+  height: 32px;
+  cursor: text;
+}
+.teamValue:focus-within { border-color: #007bea; box-shadow: 0 0 0 2px #138efd3d; }
+.teamValue input {
+  font-size: 1.03em;
+  color: #064a91;
+  width: 6.2ch;
+  padding: 0;
+  text-align: right;
+  font-weight: 650;
+  background: transparent;
+  outline: none;
+  appearance: textfield;
+  border: 0;
+  cursor: text;
+}
+.teamValue input::-webkit-inner-spin-button, .teamValue input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.teamValue input:invalid { color: #ac3405; }
+#teamImpact {
   display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  border-radius: 16px;
+  background: #ffffffc9;
+  border: 1px solid #fff;
+  padding-block: clamp(9px, 1.35svh, 16px);
 }
-.dayIdeas > div {
-  grid-area: 1 / 1;
+#teamImpact div + div { border-left: 1px solid #29649f2b; }
+#teamImpact span { color: #346080; font-size: .95em; display: block; }
+#teamImpact strong {
+  display: block;
+  margin-top: 3px;
+  font-size: clamp(21px, min(2.15vw, 3.7svh), 32px);
+  color: #005fc8;
+  letter-spacing: -.03em;
+  line-height: 1.23;
+  white-space: nowrap;
 }
-/* Let the tallest message set the size so the controls stay still between choices. */
-.dayIdeas > [aria-hidden="true"] {
-  visibility: hidden;
+#teamImpact div:first-child strong { color: #0b507d; }
+.teamNote { justify-content: space-between; color: #436180; font-size: 12px; margin-top: 8px; }
+#impactMethod { color: #055dba; gap: 4px; white-space: nowrap; font-weight: 630; }
+#impactMethod .icon { width: 15px; height: 15px; }
+#impactMethod:hover { text-decoration: underline; }
+.impactBridge {
+  margin-top: var(--action-gap);
+  gap: clamp(18px, 2vw, 32px);
+  padding: clamp(12px, 1.65svh, 21px) clamp(20px, 2.25vw, 34px);
+  background: linear-gradient(110deg,#ffffffdb,#f4fbffef);
+  box-shadow: var(--ice-rim), 0 15px 26px -21px #136caf55;
+  border: 1px solid white;
+  border-radius: 22px;
 }
-.dayIdeas h3 {
-  margin: 0.95em 0 0.42em;
-  color: var(--ink);
-  font-size: clamp(21px, 1.9vw, 29px);
-  letter-spacing: -0.035em;
-  line-height: 1.38;
+.impactSize { gap: 14px; min-width: 19%; }
+.impactSize .icon {
+  background: #dfedff;
+  padding: 11px;
+  border-radius: 50%;
+  color: #0877db;
+  width: 54px;
+  height: 54px;
 }
-.dayIdeas p {
-  color: #284e70;
-  font-size: clamp(15px, 1.13vw, 17px);
-  line-height: 1.76;
-  text-wrap: pretty;
+.impactSize span { font-size: 13px; color: var(--text); white-space: nowrap; }
+.impactSize strong { display: block; color: #005ebf; font-size: clamp(22px, 2vw, 30px); line-height: 1.28; }
+#impactContext {
+  flex: 1;
+  font-size: clamp(13px, 1.04vw, 16px);
+  line-height: 1.65;
+  border-left: 1px solid #1664992b;
+  padding-left: clamp(18px, 2vw, 32px);
 }
-.dayIdeas h4 {
-  font-size: 15px;
-  margin: 1.1em 0 0.3em;
-  padding-top: 1em;
-  border-top: 1px solid #17569326;
-  color: #005dac;
+#classWeek {
+  border-radius: 40px;
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 630;
+  padding: 11px 18px;
+  gap: 9px;
+  background: linear-gradient(140deg,#1086f6,#005eca);
+  color: #fff;
+  box-shadow: var(--ice-rim), 0 6px 17px -6px #035bba85;
+  white-space: nowrap;
 }
-@media (min-width: 901px) and (max-width: 1090px) {
-  #action .wrap {
-    width: 94%;
-  }
-  .dayPlan {
-    width: 45%;
-  }
+#classWeek .icon { width: 17px; height: 17px; }
+#classWeek:hover { box-shadow: var(--ice-rim), 0 7px 18px -4px #035bbaaa; }
+#actionMethods { outline: none; }
+#teamFormula { color: #085ea7; font-weight: 600; }
+@media (min-width: 901px) and (max-width: 1120px) {
+  #action .wrap { width: 94%; }
+  .dayPlan { width: 49.5%; }
+  .teamLine { gap: 7px; }
+  .campusShore { background-size: 115% auto; }
 }
-/* Stack the scene on tall tablets so the chapter can start at the same
-   inset as the others without moving all the extra space above the footer. */
+@media (min-width: 901px) and (min-height: 811px) and (max-height: 890px) {
+  #action { --action-gap: 12px; padding-block: 15px; }
+  .campus { min-height: 435px; padding-block: 15px; }
+  .campusShore { background-size: 112% auto; }
+  .campusSun { bottom: 21cqw; }
+  .campus[data-time="evening"] .campusSun { bottom: 24cqw; }
+  .impactBridge { padding-block: 10px; }
+}
+@media (min-width: 901px) and (max-height: 810px) {
+  #action { --action-gap: 10px; padding-block: 14px; }
+  #actionTitle { margin: 6px 0; font-size: clamp(32px, 3.2vw, 40px); }
+  .dayPlan { --inner: 9px; padding-block: 14px; }
+  .campus { padding-block: 13px; min-height: 365px; }
+  .campusShore { background-size: 104% auto; }
+  .campusSun { left: 11%; bottom: 20cqw; }
+  .campus[data-time="evening"] .campusSun { bottom: 23cqw; }
+  .campusClock { top: 16px; left: 16px; }
+  #dayChoices button { padding-block: 5px; }
+  .impactBridge { padding-block: 9px; }
+  #teamImpact { padding-block: 8px; }
+}
 @media (max-width: 900px), (max-aspect-ratio: 4/5) {
-  #action .wrap {
-    max-width: clamp(680px, 68vh, 920px);
-  }
-  #actionTitle {
-    font-size: clamp(23px, 7vw, 40px);
-  }
-  #action .kicker {
-    font-size: 11px;
-    gap: 10px;
-  }
-  .actionLead {
-    font-size: 15px;
-    line-height: 1.73;
-    text-align: left;
-  }
-  .actionLead + .actionLead {
-    margin-top: 7px;
-  }
+  #action .wrap { max-width: 680px; }
+  #actionTitle { font-size: clamp(21px, 5.8vw, 36px); }
+  #action .kicker { font-size: 11px; gap: 10px; }
+  .actionLead { font-size: 14px; text-align: center; }
   .campus {
     display: block;
-    padding: 0 0 10px;
+    padding: 0 0 12px;
     border-radius: 24px;
-    margin-top: 16px;
   }
-  .campusScene {
-    position: relative;
-    aspect-ratio: 1.76;
-  }
-  .campusShore {
-    background-size: 188% auto;
-  }
-  .campusSun {
-    width: 10%;
-    left: 25%;
-    bottom: 40cqw;
-  }
-  .campus[data-time="noon"] .campusSun {
-    left: 72%;
-    bottom: 50cqw;
-  }
-  .campus[data-time="evening"] .campusSun {
-    left: 75%;
-    bottom: 48cqw;
-    width: 7%;
-  }
-  .campusClock {
-    font-size: 12px;
-    padding: 5px 11px;
-    gap: 7px;
-  }
-  .campusClock span {
-    padding-left: 7px;
-  }
-  .campusClock time {
-    font-size: 14px;
-  }
+  .campusScene { position: relative; aspect-ratio: 2.2; }
+  .campusShore { background-size: 170% auto; }
+  .campusSun { width: 9%; left: 23%; bottom: 30cqw; }
+  .campus[data-time="noon"] .campusSun { left: 72%; bottom: 34cqw; }
+  .campus[data-time="evening"] .campusSun { left: 74%; bottom: 34cqw; width: 7%; }
+  .campusClock { font-size: 12px; padding: 5px 11px; gap: 7px; }
+  .campusClock span { padding-left: 7px; }
+  .campusClock time { font-size: 14px; }
   .dayPlan {
     position: relative;
-    margin: -4% 10px 0;
+    margin: -3% 10px 0;
     width: auto;
     border-radius: 19px;
-    padding: clamp(12px, 3.6vw, 23px);
+    padding: clamp(12px, 3.6vw, 22px);
   }
-  #dayChoices button {
-    font-size: 14px;
-    gap: 5px;
-    padding-block: 8px;
-  }
-  #dayChoices .icon {
-    width: 17px;
-    height: 17px;
-  }
-  .dayIdeas h3 {
-    margin-top: 12px;
-    font-size: clamp(18px, 5.1vw, 24px);
-  }
-  .dayIdeas h4 {
-    margin-top: 0.8em;
-    padding-top: 0.8em;
-  }
-  .dayIdeas p {
-    font-size: 14px;
-    line-height: 1.6;
-  }
-  .actionEnd { margin-top: 12px; }
+  .impactBridge { flex-wrap: wrap; justify-content: center; padding: 15px 16px; gap: 12px; }
+  .impactSize { justify-content: center; }
+  #impactArea { white-space: nowrap; }
+  .impactSize .icon { width: 42px; height: 42px; padding: 8px; }
+  .actionEnd { font-size: 14px; }
 }
-@media (max-width: 575px) {
-  #action {
-    padding-top: 22px;
-  }
-  #actionTitle {
-    margin: 10px auto 13px;
-  }
-  .campus {
-    margin-top: 13px;
-  }
-  .actionEnd {
-    font-size: 16px;
-    letter-spacing: 0;
-  }
+@media (max-width: 540px) {
+  #action .wrap { width: 94%; }
+  #action .actionLead { font-size: 13px; }
+  .dayPlan { --inner: 10px; font-size: 12px; }
+  .campusScene { aspect-ratio: 2.04; }
+  .campusShore { background-size: 172% auto; }
+  .campusClock { top: 9px; left: 10px; padding: 4px 9px; }
+  #dayChoices .icon { width: 17px; height: 17px; }
+  #dayChoices button { font-size: 14px; gap: 4px; }
+  .teamLine, .teamPresets { gap: 4px; }
+  .teamValue { padding-inline: 5px; gap: 2px; }
+  .teamPresets button { font-size: 11px; }
+  .dailyDose { gap: 8px; }
+  .dailyDose label { font-size: 13px; }
+  #doseReading { min-width: 4.1em; }
+  .teamNote { font-size: 11px; gap: 4px; }
+  #teamImpact { border-radius: 12px; }
+  #teamImpact strong { font-size: clamp(17px, 5vw, 21px); }
+  #impactContext { flex-basis: 100%; border: none; padding: 0; text-align: left; }
+  .impactSize strong { font-size: 21px; }
+  #classWeek { font-size: 13px; padding: 8px 16px; }
+  .actionEnd { text-wrap: balance; font-weight: 560; font-size: 13px; }
 }
-@media (max-width: 575px) and (max-height: 800px) {
-  #action { padding-top: 16px; }
-  .actionEnd { margin-top: 7px; }
-  .actionLead { font-size: 14px; line-height: 1.5; }
-  #actionTitle { margin: 7px 0 9px; }
-  .dayIdeas h4 { margin-top: 10px; padding-top: 8px; }
-  .dayIdeas h3 { margin-block: 10px 5px; }
-  .campus { min-height: 0; }
-}
-@media (min-width: 901px) and (max-height: 800px) {
-  #actionTitle {
-    margin: 9px 0 10px;
-    font-size: 40px;
-  }
-  .campus {
-    margin-top: 18px;
-    min-height: 386px;
-    padding-block: 20px;
-  }
-  .dayPlan {
-    padding-block: 22px;
-  }
-  .actionEnd {
-    margin-top: 13px;
-  }
-}
-/* Leave sky above the dome on short, wide projectors. */
-@media (min-width: 1250px) and (max-height: 800px) {
-  .campusShore {
-    background-size: 105% auto;
-  }
-  .campusSun {
-    left: 11%;
-    bottom: 20cqw;
-  }
-  .campus[data-time="evening"] .campusSun {
-    bottom: 23cqw;
-  }
-  .campusClock {
-    top: 16px;
-    left: 16px;
-  }
+@media (max-width: 360px) {
+  .teamLine > label:first-child { width: 2.2em; white-space: normal; line-height: 1.15; }
+  .dayPlan { margin-inline: 6px; padding-inline: 10px; }
+  .teamValue { padding-inline: 4px; }
+  .teamPresets { gap: 2px; }
+  .teamPresets button { font-size: 10.5px; }
+  #dayChoices button { font-size: 13px; }
+  .dayIdeas h3 { font-size: 17px; }
+  .teamNote { font-size: 10px; }
 }

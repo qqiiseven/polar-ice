@@ -63,6 +63,7 @@
 }
 #freezeBoard .temp-wrap { flex: 1; gap: 3px; margin: 0; }
 #freezeBoard #temp { height: 26px; }
+.tempBase { color: #436586; font-size: 12px; line-height: 1.45; text-align: center; text-wrap: balance; }
 #freezeBoard #temp::-webkit-slider-runnable-track {
   height: 8px;
   background: linear-gradient(90deg, #43bff5, #0878e0 33%, #ffb471 76%, #ea7555);
@@ -393,6 +394,7 @@
   #freezeTitle { font-size: clamp(19px, 6vw, 34px); margin: 12px 0 7px; }
   .freezeLead { font-size: 13px; line-height: 1.6; }
   #freezeBoard { border-radius: 20px; }
+  .tempBase { font-size: 11px; margin-top: 4px; }
   #future .warmControls { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-block: 10px; }
   .warmLevels { display: flex; align-items: center; gap: 8px; }
   .warmLevels label { font-size: 13px; gap: 3px; }

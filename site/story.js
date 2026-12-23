@@ -335,25 +335,138 @@
   render();
 })();
 
-// Each part of the day pairs a personal choice with a campus-wide suggestion.
+// An activity amount is per person per day. Keep CO₂e separate from CO₂.
 (() => {
   const scene = $("action").querySelector(".campus");
   const buttons = $("dayChoices").querySelectorAll("button");
   const clock = scene.querySelector("time");
-  const moments = {
-    morning: ["08:00", "去地铁站"],
-    noon: ["12:00", "食堂午餐"],
-    evening: ["21:00", "晚自习后"],
+  const dose = $("dose"), people = $("teamSize"), days = $("teamDays");
+  const fmt = (value, digits = 2) => value.toLocaleString("zh-CN", { maximumFractionDigits: digits });
+  const quantity = (n, unit) => fmt(n) + " " + unit;
+  const mass = kg => kg >= 1000 ? quantity(kg / 1000, "吨") :
+    kg >= 1 ? quantity(kg, "千克") : quantity(kg * 1000, "克");
+  const impact = {
+    morning: {
+      time: "08:00", label: "去地铁站", prompt: "每人每天少开车",
+      min: .5, max: 10, step: .5, value: 2, unit: "公里",
+      resource: d => d * .08, factor: 2.18, resourceName: "节省汽油",
+      format: liters => liters >= 10000 ? quantity(liters / 10000, "万升") : quantity(liters, "升"),
+      assumption: "假设油耗 8 升/百公里，计尾气 CO₂",
+      tomorrow: "明早约一位同学骑车去地铁站。学校可以在校门旁增设停车架。",
+    },
+    noon: {
+      time: "12:00", label: "食堂午餐", prompt: "每人每天少剩米饭",
+      min: 10, max: 150, step: 10, value: 50, unit: "克",
+      resource: d => d / 1000, factor: .45 * 1.48 * 2.55, resourceName: "少浪费熟米饭",
+      format: mass, assumption: "按熟重估算，计采购前的碳足迹",
+      tomorrow: "下一餐先点小份，把一周的剩饭量反馈给食堂，帮助调整备餐。",
+    },
+    evening: {
+      time: "21:00", label: "晚自习后", prompt: "每台每天少空转",
+      min: .5, max: 8, step: .5, value: 1, unit: "小时",
+      resource: d => d * .1, factor: .5554, resourceName: "节约用电",
+      format: kwh => kwh >= 10000 ? quantity(kwh / 10000, "万度") : quantity(kwh, "度"),
+      assumption: "按每人 1 台、功率差 100 瓦估算",
+      tomorrow: "今晚给电脑设好自动休眠，也可以建议机房统一启用节能设置。",
+    },
   };
-  for (const button of buttons) {
+
+  function render() {
+    const scenario = scene.dataset.time;
+    const plan = impact[scenario];
+    const rice = scenario === "noon";
+    const each = plan.resource(plan.value);
+    const count = people.valueAsNumber, span = days.valueAsNumber;
+    const total = each * count * span;
+    const kg = total * plan.factor;
+    const gas = rice ? "CO₂e" : "CO₂";
+    for (const input of [people, days]) {
+      const group = document.querySelector('[data-for="' + input.id + '"]');
+      for (const b of group.children) b.setAttribute("aria-pressed", +b.dataset.n === input.valueAsNumber);
+    }
+    $("doseReading").textContent = quantity(plan.value, plan.unit);
+    dose.setAttribute("aria-valuetext", $("doseReading").textContent);
+    rangePaint("dose");
+    $("personalImpact").textContent = (rice ? "这份米饭的上游碳足迹约为 " : "每人每天估计少排 ") +
+      fmt(each * plan.factor * 1000, 1) + " 克 " + gas;
+    $("assumption").textContent = plan.assumption;
+    $("saveLabel").textContent = "合计" + plan.resourceName;
+    $("carbonLabel").textContent = rice ? "对应上游碳足迹 CO₂e" : "估计少排 CO₂";
+    $("tomorrow").textContent = plan.tomorrow;
+    $("impactScale").textContent = rice ? "相当于食堂米饭" : "海冰面积变化 · 量级参考";
+    document.querySelector(".impactSize use").setAttribute("href", rice ? "#i-meal" : "#i-snow");
+    $("classWeek").querySelector("span").textContent = count === 30 && span === 7
+      ? "再看千人坚持 100 天" : "试算全班 30 人坚持一周";
+    $("impactContext").textContent = rice
+      ? "每份按 150 克熟米饭计算。大家先点小份，食堂相应减少采购，才有机会减少上游排放。"
+      : "按全球长期统计，每多排放 1 吨 CO₂，北极 9 月海冰面积平均少约 3 m²。这里用它来理解减排量的大小。";
+    const invalid = [people, days].find(input => !input.validity.valid || !input.value);
+    if (invalid) {
+      for (const id of ["saveTotal", "carbonTotal", "impactArea"]) $(id).textContent = "—";
+      $("teamFormula").textContent = $("assumption").textContent;
+      $("assumption").textContent = "请输入 1 至 " + fmt(+invalid.max) + " 的整数";
+      return;
+    }
+    $("saveTotal").textContent = plan.format(total);
+    $("carbonTotal").textContent = mass(kg);
+    // The sea-ice sensitivity applies to cumulative CO₂, not other gases.
+    const area = rice ? 0 : kg * 3 / 1000;
+    $("impactArea").textContent = rice
+      ? "约 " + fmt(total / .15, total < 1.5 ? 2 : 0) + " 份"
+      : "约 " + (area < .01 ? fmt(area * 10000, 1) + " cm²" :
+        fmt(area, area < 1 ? 3 : area < 10 ? 1 : 0) + " m²");
+    $("teamFormula").textContent = "当前情景下，" + fmt(count) + " 人坚持 " + fmt(span) + " 天，" +
+      $("doseLabel").textContent + " " + $("doseReading").textContent + "，合计" + plan.resourceName +
+      " " + $("saveTotal").textContent + "，" + (rice ? "对应上游碳足迹" : "估计少排") +
+      "约 " + mass(kg) + " " + gas + "。";
+  }
+
+  function changeTime(button) {
+    const time = button.dataset.time;
+    const plan = impact[time];
+    scene.dataset.time = time;
+    clock.textContent = plan.time;
+    clock.nextElementSibling.textContent = plan.label;
+    for (const option of buttons) {
+      option.setAttribute("aria-pressed", option === button);
+      $(option.getAttribute("aria-controls")).setAttribute("aria-hidden", option !== button);
+    }
+    $("doseLabel").textContent = plan.prompt;
+    for (const key of ["min", "max", "step", "value"]) dose[key] = plan[key];
+    render();
+  }
+  for (const button of buttons) button.onclick = () => changeTime(button);
+  dose.oninput = () => {
+    impact[scene.dataset.time].value = dose.valueAsNumber;
+    render();
+  };
+  for (const input of [people, days]) {
+    input.required = true;
+    input.oninput = render;
+    input.onchange = () => {
+      input.value = clamp(Math.round(input.valueAsNumber || 1), +input.min, +input.max);
+      render();
+    };
+    input.onfocus = () => input.select();
+  }
+  for (const button of document.querySelectorAll(".teamPresets button")) {
     button.onclick = () => {
-      const time = button.dataset.time;
-      scene.dataset.time = time;
-      [clock.textContent, clock.nextElementSibling.textContent] = moments[time];
-      for (const option of buttons) {
-        option.setAttribute("aria-pressed", option === button);
-        $(option.getAttribute("aria-controls")).setAttribute("aria-hidden", option !== button);
-      }
+      $(button.parentElement.dataset.for).value = button.dataset.n;
+      render();
     };
   }
+  $("classWeek").onclick = () => {
+    const isClass = people.valueAsNumber === 30 && days.valueAsNumber === 7;
+    people.value = isClass ? 1000 : 30;
+    days.value = isClass ? 100 : 7;
+    render();
+    $("teamImpact").scrollIntoView({block: "nearest"});
+  };
+  $("impactMethod").onclick = () => {
+    info();
+    $("sources").addEventListener("close", () => { $("sources").scrollTop = 0; }, { once: true });
+    $("actionMethods").focus({ preventScroll: true });
+    $("sources").scrollTop = $("actionMethods").offsetTop - $("sources").querySelector(".row").offsetHeight - 12;
+  };
+  changeTime(buttons[0]);
 })();

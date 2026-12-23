@@ -1840,7 +1840,40 @@ async function dailyActions(p, touch) {
     assert.equal(await read(p, ".campusClock time"), hour);
     assert.equal(await read(p, "#projection"), previous);
   }
-  console.log("Campus scenes, clock and unchanged warming data passed.");
+  const use = async selector => p.locator(selector)[touch ? "tap" : "click"]();
+  const result = async (resource, carbon, context) => {
+    assert.equal(await read(p, "#saveTotal"), resource);
+    assert.equal(await read(p, "#carbonTotal"), carbon);
+    assert.equal(await read(p, "#impactArea"), context);
+  };
+  await result("1.6 万升", "34.88 吨", "约 105 m²");
+  await use("#classWeek");
+  await result("33.6 升", "73.25 千克", "约 0.22 m²");
+  await use('#dayChoices [aria-controls="lunch"]');
+  await result("10.5 千克", "17.83 千克", "约 70 份");
+  assert.match(await read(p, "#carbonLabel"), /CO₂e/);
+  await p.locator("#dose").fill("30");
+  await p.locator("#teamSize").fill("100");
+  await p.locator("#teamDays").fill("30");
+  await result("90 千克", "152.85 千克", "约 600 份");
+  await use('#dayChoices [aria-controls="study"]');
+  await result("300 度", "166.62 千克", "约 0.5 m²");
+  await use('[data-for="teamSize"] [data-n="1"]');
+  await use('[data-for="teamDays"] [data-n="1"]');
+  await result("0.1 度", "55.54 克", "约 1.7 cm²");
+  await use("#impactMethod");
+  await p.locator("#sources").waitFor();
+  assert.match(await read(p, "#teamFormula"), /55.54 克/);
+  await use("#dismiss");
+  await use('#dayChoices [aria-controls="lunch"]');
+  assert.equal(await p.locator("#dose").inputValue(), "30");
+  await p.locator("#dose").fill("50");
+  await use('#dayChoices [aria-controls="commute"]');
+  await use("#classWeek");
+  await use("#classWeek");
+  await result("1.6 万升", "34.88 吨", "约 105 m²");
+  assert.equal(await read(p, "#projection"), previous);
+  console.log("Campus calculator, units, methods, scene changes and unchanged warming data passed.");
 }
 
 async function anchors(p, touch) {
