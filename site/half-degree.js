@@ -6,7 +6,6 @@
   const yearRows = [...document.querySelectorAll(".yearRow")];
   const dateRows = [...pair.querySelectorAll(".freezeRow")];
 
-  const level = t => "+" + t + "°C";
   function dateName(ordinal) {
     const d = (ordinal - 1) % 365 + 1;
     const month = cal.findIndex(end => end >= d);
@@ -39,7 +38,7 @@
       const box = band.getBoundingClientRect();
       const d = 1 + Math.floor(365 * clamp((e.clientX - box.left) / box.width, 0, .99999));
       const thin = (d >= +band.dataset.start && d < +band.dataset.end) || d + 365 < +band.dataset.end;
-      inspectAt(e, level(button.dataset.temp) + " · " + dateName(d) +
+      inspectAt(e, warmingLabel(button.dataset.temp) + " · " + dateName(d) +
         (thin ? "　薄冰或无冰" : "　冰厚 ≥ 10 厘米") + "（模拟）");
     }
     band.addEventListener("pointermove", inspect);
@@ -78,7 +77,7 @@
       band.style.setProperty("--start", (100 * (start - 1) / 365) + "%");
       band.style.setProperty("--end", (100 * (end - 1) / 365) + "%");
       yearRows[i].querySelector("strong").textContent = Math.round(duration) + " 天";
-      yearRows[i].setAttribute("aria-label", level(t) + "，薄冰或无冰期约 " +
+      yearRows[i].setAttribute("aria-label", warmingLabel(t) + "，薄冰或无冰期约 " +
         Math.round(duration) + " 天，平均 " + dateName(start) + "退冰，" + dateName(end) + "结冰");
     });
     $("freezeSummary").innerHTML = "少升温半度，哈德逊湾" + regionName() +
@@ -105,7 +104,7 @@
         (diff > 0 ? "还差 " : "已过 ") + Math.abs(diff) + " 天";
       button.querySelector("strong").textContent = distance;
       button.dataset.waiting = String(diff > 0);
-      button.setAttribute("aria-label", level(cases[i][0]) + "，平均结冰日约为 " + date +
+      button.setAttribute("aria-label", warmingLabel(cases[i][0]) + "，平均结冰日约为 " + date +
         "，12 月 10 日" + distance);
       const cells = document.createDocumentFragment();
       for (let d = start; d <= end; d++) {
@@ -122,7 +121,7 @@
     const waiting = diff > 0;
     $("warmPhoto").dataset.pose = waiting ? "0" : "3";
     $("warmPhoto").setAttribute("aria-label", waiting ? "岸边的北极熊，情景示意" : "冰上的北极熊，情景示意");
-    $("warmReading").textContent = level(temp) + " · 平均结冰日 " + dateName(day + diff);
+    $("warmReading").textContent = warmingLabel(temp) + " · 平均结冰日 " + dateName(day + diff);
     $("warmImpact").textContent = waiting
       ? "海冰尚薄或未形成，北极熊可能仍在岸上等待。"
       : "冰面逐渐形成，北极熊有机会回到冰上捕猎。";
@@ -131,8 +130,8 @@
   function draw() {
     const lower = warmingStart;
     const cases = scenario[region].slice(lower, lower + 2);
-    $("degree").textContent = cases.map(row => level(row[0])).join(" → ");
-    $("temp").setAttribute("aria-valuetext", level(temp) + "，对比 " + $("degree").textContent);
+    $("degree").textContent = cases.map(row => warmingLabel(row[0])).join(" → ");
+    $("temp").setAttribute("aria-valuetext", warmingLabel(temp) + "，对比 " + $("degree").textContent);
     $("ticks").querySelectorAll("button").forEach((button, i) => {
       button.classList.toggle("inPair", i === lower || i === lower + 1);
     });
@@ -141,7 +140,7 @@
         const t = cases[i][0];
         button.dataset.temp = t;
         button.setAttribute("aria-pressed", t === temp);
-        button.querySelector("b").textContent = level(t);
+        button.querySelector("b").textContent = warmingLabel(t);
       });
     }
     drawYear(cases);
@@ -150,7 +149,7 @@
 
   for (const button of [...yearRows, ...dateRows])
     button.onclick = () => setTemp(Number(button.dataset.temp), true);
-  $("freezeDefault").onclick = () => setTemp(2);
+  $("freezeDefault").onclick = () => setTemp(0);
   window.addEventListener("atlas-freeze", draw);
   draw();
 })();

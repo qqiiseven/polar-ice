@@ -15,9 +15,9 @@
     <link rel="icon" href="ice.svg" type="image/svg+xml" />
     <link rel="preload" href="ice-shelf.jpg" as="image" />
     <link rel="stylesheet" href="style.css?v=17" />
-    <script defer fetchpriority="high" src="polar.js?v=8"></script>
+    <script defer fetchpriority="high" src="polar.js?v=9"></script>
     <script defer src="globe.js?v=10"></script>
-    <script defer src="app.js?v=28"></script>
+    <script defer src="app.js?v=29"></script>
     <link rel="stylesheet" href="explore.css?v=10" />
     <link rel="stylesheet" href="wildlife.css?v=13" />
     <script defer src="explore.js?v=23"></script>
@@ -28,12 +28,12 @@
     <link rel="stylesheet" href="glass.css?v=2" />
     <link rel="stylesheet" href="action.css?v=4" />
     <link rel="stylesheet" href="months.css?v=5" />
-    <link rel="stylesheet" href="half-degree.css?v=3" />
+    <link rel="stylesheet" href="half-degree.css?v=4" />
     <link rel="stylesheet" href="chapters.css?v=4" />
     <link rel="stylesheet" href="postcard.css" />
     <script defer src="story.js?v=25"></script>
     <script defer src="seasonal.js?v=9"></script>
-    <script defer src="half-degree.js?v=2"></script>
+    <script defer src="half-degree.js?v=3"></script>
     <script defer src="chapters.js?v=1"></script>
     <script defer src="postcard.js"></script>
     <script defer src="ecosystem.js?v=26"></script>
@@ -1305,12 +1305,12 @@
                 <output id="degree" for="temp"></output>
               </div>
               <div class="temp-wrap">
-                <input type="range" id="temp" min="1" max="4" step="0.5" value="2"
+                <input type="range" id="temp" min="0" max="4" step="0.5" value="0"
                   aria-label="拖动选择全球升温幅度，与相邻半度对比" aria-describedby="tempBase warmBasis" />
                 <div id="ticks"></div>
-                <span class="tempBase" id="tempBase">以 1850–1900 年全球均温为基准（升温 0°C）。+1°C 档含 2001–2020 年间的 18 个模拟年。</span>
+                <span class="tempBase" id="tempBase">升温以 1850–1900 年全球均温为基准。<span id="tempSample"></span></span>
               </div>
-              <button id="freezeDefault" type="button" title="回看 +1.5°C 和 +2°C">
+              <button id="freezeDefault" type="button" title="回看 0°C 和 +0.5°C">
                 <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>重置
               </button>
             </div>
@@ -1672,7 +1672,7 @@
             href="https://canwin-datahub.ad.umanitoba.ca/data/dataset/cmip6-hudson-bay-sea-ice-thickness-phenology"
             >CanWIN</a
           >
-          的多模型均值。0°C 表示相对 1850–1900 年全球平均气温的变化为零。为对比近几十年和更暖的气候，滑块选取 +1°C 到 +4°C，每档相隔 0.5°C。原始数据也包含更低的升温水平。+1°C 档涵盖 2001–2020 年间的 18 个模拟年。
+          的多模型均值。0°C 表示相对 1850–1900 年全球平均气温的变化为零。滑块从 0°C 到 +4°C，每隔 0.5°C 一档。0°C 档取全球温度异常在 [−0.25°C, +0.25°C) 的 62 个模拟年，+0.5°C 档取 [+0.25°C, +0.75°C) 的 20 个模拟年。
           取选定升温水平上下各
           0.25°C（含下限、不含上限）的模拟年份分组求均值。偏差校正采用 20
           次模拟，加权方法采用 49 次模拟。两种结果之差并非置信区间。

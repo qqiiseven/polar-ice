@@ -12,8 +12,8 @@ let ix = 46,
   hy = 2025,
   cut = 30,
   region = 41,
-  temp = 2,
-  warmingStart = 1,
+  temp = 0,
+  warmingStart = 0,
   exporting = location.search.includes("export");
 if (exporting) document.documentElement.classList.add("export");
 const dark = "#123d68",
@@ -788,17 +788,20 @@ function wheel(row) {
     txt(193, 242, "天连续薄冰或无冰", muted, 14, "middle", 520);
   show("wheel", 386, s, "蓝色冰期与橙色薄冰或无冰时段", 386);
 }
+const warmingLabel = (t, unit = "°C") => (Number(t) > 0 ? "+" : "") + t + unit;
+const warmingIndex = (t) => scenario[region].findIndex(([level]) => level === t);
 function future() {
   const a = scenario[region],
-    idx = Math.round(2 * (temp - 1)),
+    idx = warmingIndex(temp),
     [t, n, bc, wm] = a[idx],
-    x = (i) => L + (i * (R - L)) / 6,
-    y = (v) => 292 - (v - 120) * 1.53;
+    x = (i) => L + (i * (R - L)) / (a.length - 1),
+    y = (v) => 292 - (v - 100) * 1.25;
   $("temp").value = t;
   rangePaint("temp");
   press("ticks", t);
+  $("tempSample").textContent = warmingLabel(t) + " 档包含 " + n + " 个模拟年。";
   $("projection").innerHTML =
-    "+" + t + "°C　<span>偏差校正 <b>" +
+    warmingLabel(t) + "　<span>偏差校正 <b>" +
     Math.round(bc) +
     "</b> 天</span><span>模型加权 <b>" +
     Math.round(wm) +
@@ -812,7 +815,7 @@ function future() {
   updateWheel(a[idx]);
   window.dispatchEvent(new Event("atlas-freeze"));
   let s = txt(L, 23, "天", muted, F - 1);
-  for (let k = 120; k <= 280; k += 40)
+  for (let k = 100; k <= 300; k += 40)
     s += line(L, y(k), R, y(k)) + txt(L - 10, y(k) + 5, k, muted, F - 2, "end");
   s += line(x(idx), 42, x(idx), 292, "#7293b0", 1.8, "6 4");
   for (let [j, c] of [
@@ -835,7 +838,7 @@ function future() {
     s += txt(
       x(i),
       324,
-      "+" + t + "°C",
+      warmingLabel(t, small ? "°" : "°C"),
       i === idx ? blue : muted,
       small ? 15 : F - 1,
       "middle",
@@ -851,7 +854,7 @@ function future() {
 // Slider and curve pick the upper end of the comparison (except the first tick).
 // Selecting a row only changes the illustration within the current pair.
 function setTemp(t, keepPair = false) {
-  const start = keepPair ? warmingStart : Math.max(0, (t - 1) * 2 - 1);
+  const start = keepPair ? warmingStart : Math.max(0, warmingIndex(t) - 1);
   if (temp === t && start === warmingStart) return;
   warmingStart = start;
   temp = t;
@@ -859,26 +862,29 @@ function setTemp(t, keepPair = false) {
 }
 group(
   "ticks",
-  scenario[region].map(([t]) => ["+" + t + "°", t]),
+  scenario[region].map(([t]) => [warmingLabel(t, "°"), t]),
   setTemp,
 );
 $("temp").oninput = (e) => setTemp(+e.target.value);
-const modelAt = (p) => clamp(Math.round((6 * (p.x - L)) / (R - L)), 0, 6);
+const modelAt = (p) => {
+  const rows = scenario[region];
+  const fraction = clamp((p.x - L) / (R - L), 0, 1);
+  return rows[Math.round(fraction * (rows.length - 1))];
+};
 scrub(
   "model",
   (p) => {
-    const [t, , b, w] = scenario[region][modelAt(p)];
+    const [t, , b, w] = modelAt(p);
     return (
-      "+" +
-      t +
-      "°C　偏差校正 " +
+      warmingLabel(t) +
+      "　偏差校正 " +
       b.toFixed(1) +
       " 天 · 加权 " +
       w.toFixed(1) +
       " 天"
     );
   },
-  (p) => setTemp(1 + 0.5 * modelAt(p)),
+  (p) => setTemp(modelAt(p)[0]),
 );
 function layout() {
   small = !exporting && innerWidth < 760;
@@ -909,7 +915,7 @@ function wheelRead(e) {
   let d =
     1 +
     Math.floor(((Math.atan2(y - 193, x - 193) / Math.PI / 2 + 1.25) % 1) * 365);
-  const row = scenario[region][(temp - 1) * 2];
+  const row = scenario[region][warmingIndex(temp)];
   const month = cal.findIndex((v) => v >= d);
   const result =
     (d >= Math.round(row[4]) && d < Math.round(row[5])) || d + 365 < Math.round(row[5])

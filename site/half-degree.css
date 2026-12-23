@@ -402,7 +402,13 @@
   #freezeDefault { font-size: 12px; gap: 4px; padding: 6px 10px; }
   #freezeDefault .icon { width: 14px; height: 14px; }
   #freezeBoard .temp-wrap { grid-area: 2 / 1 / 3 / -1; margin-inline: 6px; gap: 0; }
-  #freezeBoard #ticks button { min-width: 34px; margin-inline: -17px; }
+  #freezeBoard #ticks button {
+    --tick-width: clamp(27px, 8.5vw, 38px);
+    min-width: var(--tick-width);
+    margin-inline: calc(var(--tick-width) / -2);
+    font-size: clamp(10px, 3.1vw, 13px);
+    padding-inline: 0;
+  }
   .freezeCharts {
     --col-gap: 6px;
     --label: clamp(50px, 14vw, 65px);

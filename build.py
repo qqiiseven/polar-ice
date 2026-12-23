@@ -65,7 +65,7 @@ models = read("mean.csv")
 scenario = {}
 for region in [42, 41]:
     series = []
-    for target in [1, 1.5, 2, 2.5, 3, 3.5, 4]:
+    for target in [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]:
         g = [
             r
             for r in models

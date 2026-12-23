@@ -70,9 +70,12 @@ for q in (20, 30, 40):
     )
 extent = data["extent"]
 print(f"Sep decline {100 * (1 - mean(extent[-10:]) / mean(extent[:10])):.2f}%")
+assert set(data["scenario"]) == {"41", "42"}
 for region, rows in data["scenario"].items():
+    assert [row[0] for row in rows] == [i / 2 for i in range(9)]
     assert all(n > 0 and b > 0 and w > 0 and x < z for t, n, b, w, x, z in rows)
-    base, end = rows[1], rows[4]
+    levels = {row[0]: row for row in rows}
+    base, end = levels[1.5], levels[3]
     print(region, "+1.5 to +3 C, days, bias-corrected")
     for name, i in [("Duration", 2), ("Retreat", 4), ("Return", 5)]:
         print(f"{name}: {end[i] - base[i]:+.2f}")

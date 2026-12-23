@@ -1159,8 +1159,18 @@ async function habitat(p, touch = false) {
 
 async function populations(p) {
   const temperature = p.locator("#temp");
-  assert.equal(Number(await temperature.inputValue()), 2);
+  assert.equal(await temperature.inputValue(), "0");
+  assert.equal(await temperature.getAttribute("min"), "0");
   await gotoSection(p, "future");
+  assert.equal(await read(p, "#degree"), "0°C → +0.5°C");
+  assert.equal(await p.locator("#ticks button").count(), 9);
+  assert.equal(await read(p, "#ticks button:first-child"), "0°");
+  await expectNumbers(p, "#period", 118, 125);
+  await expectNumbers(p, "#breakDates", 7, 24, 20);
+  await expectNumbers(p, "#freezeDates", 11, 19, 22);
+  await expectNumbers(p, "#actionDays", 7);
+  await expectNumbers(p, "#campusDelay", 3);
+  await p.locator(option("#ticks", 2)).click();
   await expectNumbers(p, "#freezeDelta", 8);
   await expectNumbers(p, "#campusDelay", 8);
   await expectNumbers(p, "#actionDays", 16);
@@ -1212,7 +1222,7 @@ async function populations(p) {
       await expectNumbers(p, "#degree", t);
       await expectNumbers(p, "#projection", Math.round(bc), Math.round(wm));
       const other = data.scenario[region].find(
-        ([level]) => level === (t === 1 ? 1.5 : t - 0.5),
+        ([level]) => level === (t === 0 ? 0.5 : t - 0.5),
       );
       await expectNumbers(p, "#degree", t, other[0]);
       await expectNumbers(p, "#breakDelta", Math.round(Math.abs(melt - other[4])));
@@ -1226,6 +1236,7 @@ async function populations(p) {
         assert.deepEqual(pair, expected);
       }
       await expectNumbers(p, "#modelNote", n);
+      await expectNumbers(p, "#tempSample", t, n);
       await expectNumbers(p, "#period", Math.round(bc));
       await expectNumbers(p, "#wheel", Math.round(bc));
       // December 10 is day 344 on the non-leap calendar.
@@ -1251,15 +1262,21 @@ async function populations(p) {
   await expectNumbers(p, "#degree", 3.5, 4);
   assert.equal(await temperature.inputValue(), "3.5");
   await p.locator("#freezeDefault").click();
-  assert.equal(await temperature.inputValue(), "2");
-  await expectNumbers(p, "#degree", 1.5, 2);
+  assert.equal(await temperature.inputValue(), "0");
+  assert.equal(await read(p, "#degree"), "0°C → +0.5°C");
+  await expectNumbers(p, "#modelNote", 62);
   await p.locator(option("#ticks", 3)).click();
   assert.equal(await temperature.inputValue(), "3");
   await snapshot(p, "warming");
   await p.locator("#model").click();
-  assert.notEqual(await temperature.inputValue(), "3");
+  assert.equal(await temperature.inputValue(), "2");
+  const plot = await p.locator("#model svg").boundingBox();
+  for (const [fraction, level] of [[0.96, "4"], [0.07, "0"]]) {
+    await p.mouse.click(plot.x + plot.width * fraction, plot.y + plot.height / 2);
+    assert.equal(await temperature.inputValue(), level);
+  }
   console.log(
-    "Both surveys, confidence intervals and 14 climate scenarios passed.",
+    "Both surveys, confidence intervals and 18 climate scenarios passed.",
   );
 }
 
