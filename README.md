@@ -19,7 +19,7 @@ python3 standalone.py
 python3 -m http.server 8000 --directory site
 ```
 
-## 数据及边界
+## 数据
 
 - [NSIDC Sea Ice Index v4](https://nsidc.org/data/g02135/versions/4) 提供北半球九月月均范围、25 km 极地立体投影 TIFF 以及 Hudson-Extent 逐日表。选用 1979–2025 完整年。数值取官方表，球面采样按原网格及 Hughes 1980 椭球计算。底图来自 [Natural Earth](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/) 和 [Natural Earth 1:50m 地形阴影](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/)。明暗用于强化地形。
 - 去除 2 月 29 日，保留缺测，全年有缺测则不计算少冰日。逐日全湾范围严格小于历史冬季峰值的 20%、30% 或 40% 即计一天。这个统计量描述全湾环境。
