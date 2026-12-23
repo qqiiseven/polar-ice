@@ -13,6 +13,7 @@ let ix = 46,
   cut = 30,
   region = 41,
   temp = 2,
+  warmingStart = 1,
   exporting = location.search.includes("export");
 if (exporting) document.documentElement.classList.add("export");
 const dark = "#123d68",
@@ -787,55 +788,6 @@ function wheel(row) {
     txt(193, 242, "天连续薄冰或无冰", muted, 14, "middle", 520);
   show("wheel", 386, s, "蓝色冰期与橙色薄冰或无冰时段", 386);
 }
-function calendarChange() {
-  const base = scenario[region][1],
-    cur = scenario[region][(temp - 1) * 2];
-  const x = (d) => 68 + ((d - 120) * 522) / 277;
-  let s = "";
-  for (let [i, d] of [
-    120, 151, 181, 212, 243, 273, 304, 334, 365, 396,
-  ].entries()) {
-    s +=
-      line(x(d), 36, x(d), 127, pale) +
-      txt(
-        x(d),
-        23,
-        i === 8 ? "次年1月" : ((i + 4) % 12) + 1 + "月",
-        muted,
-        13,
-        "middle",
-      );
-  }
-  for (let [j, r] of [base, cur].entries()) {
-    let y = 43 + 44 * j;
-    s +=
-      txt(56, y + 21, "+" + r[0] + "°C", muted, 14, "end", 530) +
-      rect(68, y, 522, 33, "#f2f7fc", 8) +
-      rect(x(r[4]), y, x(r[5]) - x(r[4]), 33, j ? blue : "#4f94c7", 8) +
-      txt(
-        (x(r[4]) + x(r[5])) / 2,
-        y + 22,
-        "约 " + Math.round(r[2]) + " 天",
-        "white",
-        15,
-        "middle",
-        700,
-      );
-  }
-  show("period", 133, s, "偏差校正后的退冰与结冰日期变化", 615);
-  const change = (a, b) =>
-    Math.abs(a - b) < 0.5
-      ? "基本不变"
-      : (a > b ? "推后" : "提前") + "约 " + Math.round(Math.abs(a - b)) + " 天";
-  $("periodNote").textContent =
-    temp === 1.5
-      ? "已选中 +1.5°C 基准组，拖动滑块可与其他升温水平对比。"
-      : "与 +1.5°C 组相比，退冰" +
-        change(cur[4], base[4]) +
-        "，结冰" +
-        change(cur[5], base[5]) +
-        "。";
-}
 function future() {
   const a = scenario[region],
     idx = Math.round(2 * (temp - 1)),
@@ -845,17 +797,8 @@ function future() {
   $("temp").value = t;
   rangePaint("temp");
   press("ticks", t);
-  $("degree").textContent = "+" + t + "°C";
-  // Compare adjacent simulated groups, including the lowest slider position.
-  const higher = a[Math.max(idx, 1)];
-  const lower = a[Math.max(idx - 1, 0)];
-  $("actionCase").textContent =
-    "模型中，全球升温幅度从 " + lower[0] + "°C 增至 " + higher[0] +
-    "°C，哈德逊湾" + regionName() + "的连续薄冰或无冰期";
-  $("actionDays").textContent =
-    "延长约 " + Math.round(higher[2] - lower[2]) + " 天";
   $("projection").innerHTML =
-    "连续薄冰或无冰期　<span>偏差校正 <b>" +
+    "+" + t + "°C　<span>偏差校正 <b>" +
     Math.round(bc) +
     "</b> 天</span><span>模型加权 <b>" +
     Math.round(wm) +
@@ -867,8 +810,7 @@ function future() {
     n +
     " 个模拟年份。点击曲线切换升温水平。";
   updateWheel(a[idx]);
-  calendarChange();
-  window.dispatchEvent(new CustomEvent("atlas-freeze", { detail: a[idx][5] }));
+  window.dispatchEvent(new Event("atlas-freeze"));
   let s = txt(L, 23, "天", muted, F - 1);
   for (let k = 120; k <= 280; k += 40)
     s += line(L, y(k), R, y(k)) + txt(L - 10, y(k) + 5, k, muted, F - 2, "end");
@@ -906,8 +848,12 @@ function future() {
     txt(pos + 6, 25, wm.toFixed(1), alt, F + 2, "start", 680);
   show("model", 340, s, regionName() + "随全球升温变化的连续天数");
 }
-function setTemp(t) {
-  if (temp === t) return;
+// Slider and curve pick the upper end of the comparison (except the first tick).
+// Selecting a row only changes the illustration within the current pair.
+function setTemp(t, keepPair = false) {
+  const start = keepPair ? warmingStart : Math.max(0, (t - 1) * 2 - 1);
+  if (temp === t && start === warmingStart) return;
+  warmingStart = start;
   temp = t;
   future();
 }
@@ -966,7 +912,7 @@ function wheelRead(e) {
   const row = scenario[region][(temp - 1) * 2];
   const month = cal.findIndex((v) => v >= d);
   const result =
-    (d >= row[4] && d <= row[5]) || d + 365 <= row[5]
+    (d >= Math.round(row[4]) && d < Math.round(row[5])) || d + 365 < Math.round(row[5])
       ? "薄冰或无冰"
       : "冰厚 ≥ 10 cm";
   inspectAt(

@@ -460,28 +460,5 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && meltTimer !== null) stopMelt();
   });
-  // This is an independent model illustration, anchored to December 10.
-  function showFreeze(freeze) {
-    const checkDay = cal[11] + 10;
-    const difference = freeze - checkDay;
-    const count = Math.round(Math.abs(difference));
-    const waiting = difference > 0;
-    $("warmPhoto").dataset.pose = waiting ? "0" : "3";
-    $("warmPhoto").setAttribute(
-      "aria-label",
-      waiting ? "北极熊在岸边等待的示意图" : "北极熊在冰面捕猎的示意图",
-    );
-    $("warmReading").textContent =
-      count === 0
-        ? "接近模型平均结冰日"
-        : waiting
-          ? "距平均结冰日还有约 " + count + " 天"
-          : "平均结冰日已过约 " + count + " 天";
-    $("warmImpact").textContent = waiting
-      ? "模型显示薄冰期仍在持续，北极熊可能还要在岸上等待。"
-      : "模型显示薄冰期已过，能否上冰仍取决于当地冰况。";
-  }
-  window.addEventListener("atlas-freeze", (e) => showFreeze(e.detail));
-  showFreeze(scenario[region][Math.round(2 * (temp - 1))][5]);
   syncObserved();
 })();

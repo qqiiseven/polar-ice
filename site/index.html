@@ -17,22 +17,22 @@
     <link rel="stylesheet" href="style.css?v=17" />
     <script defer fetchpriority="high" src="polar.js?v=8"></script>
     <script defer src="globe.js?v=10"></script>
-    <script defer src="app.js?v=27"></script>
+    <script defer src="app.js?v=28"></script>
     <link rel="stylesheet" href="explore.css?v=10" />
     <link rel="stylesheet" href="wildlife.css?v=13" />
     <script defer src="explore.js?v=23"></script>
-    <script defer src="wildlife.js?v=22"></script>
+    <script defer src="wildlife.js?v=23"></script>
     <link rel="stylesheet" href="polar.css?v=15" />
     <link rel="stylesheet" href="story.css?v=16" />
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
     <link rel="stylesheet" href="action.css?v=3" />
     <link rel="stylesheet" href="months.css?v=5" />
-    <link rel="stylesheet" href="half-degree.css?v=1" />
+    <link rel="stylesheet" href="half-degree.css?v=2" />
     <link rel="stylesheet" href="chapters.css?v=4" />
     <script defer src="story.js?v=24"></script>
     <script defer src="seasonal.js?v=9"></script>
-    <script defer src="half-degree.js?v=1"></script>
+    <script defer src="half-degree.js?v=2"></script>
     <script defer src="chapters.js?v=1"></script>
     <script defer src="ecosystem.js?v=26"></script>
   </head>
@@ -814,7 +814,7 @@
             </button>
             <a id="guideLink" href="#bear" aria-haspopup="dialog"><svg class="icon i-paw" aria-hidden="true"><use href="#i-paw" /></svg><span>北极熊图鉴</span></a>
             <a id="pairLink" href="#dayPair" aria-haspopup="dialog"><svg class="icon i-swap" aria-hidden="true"><use href="#i-swap" /></svg>同日对照</a>
-            <a id="toWarming" href="#future"><span>再暖半度，</span>何时结冰？<svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            <a id="toWarming" href="#future"><span>再暖半度，</span>冰季短多久？<svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
           </div>
         </div>
       </section>
@@ -1287,104 +1287,104 @@
         <div class="wrap">
           <div class="row warmtitle">
             <div>
-              <div class="kicker">04 <b></b> 升温 · 模型情景</div>
-              <h2 id="freezeTitle">全球多暖半度，<span id="freezeDelta">结冰晚几天？</span></h2>
+              <div class="kicker">04 <b></b> 未来 · 升温情景</div>
+              <h2 id="freezeTitle">全球多暖半度，<span>冰季会短多久？</span></h2>
             </div>
             <div class="freezeRegion">
               <svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>哈德逊湾
               <div class="segments" id="fgroups" role="group" aria-label="选择哈德逊湾模拟区域"></div>
             </div>
           </div>
-          <p class="freezeLead">
-            仍看 12 月 10 日，哈德逊湾<span id="freezeRegionName"></span>的平均结冰日到了吗？这里用模拟冰厚达到 10 厘米来判断结冰。
-          </p>
+          <p class="freezeLead">北极熊依靠海冰捕猎。拖动滑块，对比气候模型中海冰消退和重新冻结的时间。</p>
           <div id="freezeBoard">
-            <div class="freezeChart">
-              <div id="freezePair" role="group" aria-label="选择一行，对照当天冰况">
-                <div class="freezeHead">
-                  <span>全球升温</span>
-                  <span id="freezeToday"><b>12 月 10 日</b></span>
-                  <span>平均结冰日</span>
+            <div class="warmControls">
+              <div class="warmLevels">
+                <label for="temp"><svg class="icon" aria-hidden="true"><use href="#i-temp" /></svg>全球升温</label>
+                <output id="degree" for="temp"></output>
+              </div>
+              <div class="temp-wrap">
+                <input type="range" id="temp" min="1" max="4" step="0.5" value="2"
+                  aria-label="拖动选择全球升温幅度，与相邻半度对比" aria-describedby="warmBasis" />
+                <div id="ticks"></div>
+              </div>
+              <button id="freezeDefault" type="button" title="回看 +1.5°C 和 +2°C">
+                <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>重置
+              </button>
+            </div>
+            <div class="freezeCharts">
+              <section class="yearChart" aria-labelledby="yearQuestion">
+                <div class="chartTitle">
+                  <h3 id="yearQuestion">全年<span>薄冰或无冰期</span></h3>
+                  <b id="actionDays"></b>
                 </div>
-                <button class="freezeRow" type="button" aria-controls="warmExample">
-                  <b></b><span></span><strong></strong>
-                </button>
-                <button class="freezeRow" type="button" aria-controls="warmExample">
-                  <b></b><span></span><strong></strong>
-                </button>
-                <div class="freezeAxis" aria-hidden="true"><span></span><span></span></div>
-              </div>
-              <div class="freezeLegend">
-                <span>薄冰或无冰</span><span>冰厚 ≥ 10 厘米</span>
-                <span>每格 1 天</span>
-              </div>
-              <p id="freezeSummary"></p>
+                <div id="period" role="group" aria-label="两个升温情景的全年冰况，点选一行查看该情景">
+                  <div class="yearHead"><span>升温</span><div id="yearMonths" aria-hidden="true"></div><span>持续天数</span></div>
+                  <button class="yearRow" type="button" aria-controls="warmExample"><b></b><span></span><strong></strong></button>
+                  <button class="yearRow" type="button" aria-controls="warmExample"><b></b><span></span><strong></strong></button>
+                </div>
+                <div class="freezeLegend">
+                  <span>冰厚 ≥ 10 厘米</span><span>薄冰或无冰</span><span>新增时段</span>
+                </div>
+                <div class="yearEnds">
+                  <div><b id="breakDelta"></b><span id="breakDates"></span></div>
+                  <div><b id="freezeDelta"></b><span id="freezeDates"></span></div>
+                </div>
+              </section>
+              <section class="freezeChart" aria-labelledby="decQuestion">
+                <div class="chartTitle">
+                  <h3 id="decQuestion">再看<span>12 月 10 日</span></h3>
+                  <span class="zoomScale">每格 1 天</span>
+                </div>
+                <div id="freezePair" role="group" aria-label="点选一行，查看 12 月 10 日与模拟平均结冰日的关系">
+                  <div class="freezeHead">
+                    <span>升温</span>
+                    <span id="freezeToday"><b>当天</b></span>
+                    <span>距<span class="meanLabel">平均</span>结冰日</span>
+                  </div>
+                  <button class="freezeRow" type="button" aria-controls="warmExample"><b></b><span></span><strong></strong></button>
+                  <button class="freezeRow" type="button" aria-controls="warmExample"><b></b><span></span><strong></strong></button>
+                  <div class="freezeAxis" aria-hidden="true"><span></span><span></span></div>
+                </div>
+                <div id="warmExample" data-animal="bear" aria-live="polite">
+                  <div id="warmPhoto" class="wildShot" role="img"></div>
+                  <div class="warmCopy">
+                    <b id="warmReading"></b>
+                    <p id="warmImpact"></p>
+                  </div>
+                </div>
+              </section>
             </div>
-            <div id="warmExample" data-animal="bear" aria-live="polite">
-              <div id="warmPhoto" class="wildShot" role="img"></div>
-              <div class="warmCopy">
-                <span><b id="warmSetting"></b>　12 月 10 日 · 情景示意</span>
-                <b id="warmReading"></b>
-                <p id="warmImpact"></p>
-              </div>
+            <div class="warmTakeaway">
+              <p id="freezeSummary" aria-live="polite"></p>
+              <a class="storyNext" href="#action">回到校园，我们能做什么？<svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
             </div>
           </div>
-          <div class="freezeCaption">
-            <span>升温相对 1850–1900 年 · CMIP6 偏差校正模拟均值</span>
-            <button id="freezeDefault" type="button" hidden>回看 +1.5°C 和 +2°C</button>
-          </div>
+          <div class="freezeCaption" id="warmBasis">升温相对 1850–1900 年 · CMIP6 偏差校正模拟 · 时长与日期分别取平均</div>
           <details id="fullLab">
             <summary>
-              <svg class="icon" aria-hidden="true"><use href="#i-temp" /></svg>
-              <span>探索<span class="labRange"> +1°C 到 +4°C 的</span>全年冰况</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-dots" /></svg>
+              <span>查看全年冰况与模型对比</span>
               <svg class="icon" aria-hidden="true"><use href="#i-south" /></svg>
             </summary>
             <div class="lab">
               <div class="dial">
                 <div id="wheel" aria-label="全年薄冰或无冰期示意图"></div>
-                <div id="calKey">
-                  <span>冰厚 ≥ 10 cm</span><span>薄冰或无冰</span>
-                </div>
+                <div id="calKey"><span>冰厚 ≥ 10 cm</span><span>薄冰或无冰</span></div>
               </div>
-              <div class="adjust">
-                <div class="row heatlabel">
-                  <label for="temp">全球升温幅度</label
-                  ><output id="degree" for="temp"></output>
+              <div class="modelbox">
+                <div class="row">
+                  <h3>薄冰或无冰期有多长？</h3>
+                  <div class="methods"><span>偏差校正</span><span>模型加权</span></div>
                 </div>
-                <div class="temp-wrap">
-                  <input
-                    type="range"
-                    id="temp"
-                    min="1"
-                    max="4"
-                    step="0.5"
-                    value="2"
-                    aria-label="相对工业化前的全球升温"
-                  />
-                  <div id="ticks"></div>
-                </div>
-                <div class="warminfo">相对 1850–1900 年的全球平均气温</div>
+                <div id="model" class="plot"></div>
                 <div id="projection" aria-live="polite"></div>
-                <div id="period" class="plot"></div>
-                <p id="periodNote"></p>
+                <div id="modelNote" class="note"></div>
               </div>
-            </div>
-            <div class="chartbox modelbox">
-              <div class="row">
-                <h3>薄冰或无冰期会持续多少天？</h3>
-                <div class="methods">
-                  <span>偏差校正</span><span>模型加权</span>
-                </div>
-              </div>
-              <p class="freezeDuration"><span id="actionCase"></span><strong id="actionDays"></strong>。</p>
-              <div id="model" class="plot"></div>
-              <div id="modelNote" class="note"></div>
             </div>
             <p class="footnote">
-              CMIP6 历史及 SSP5-8.5 模拟按升温水平分组。连续薄冰或无冰期按冰厚低于 10 厘米的连续天数计算，受退冰和结冰两端的变化影响。
+              将 CMIP6 历史及 SSP5-8.5 模拟按全球升温幅度分组。图中用冰厚 10 厘米区分两种冰况。色带按平均退冰日和结冰日绘制，连续薄冰或无冰期的天数单独求平均。日期和天数分别取整。北极熊图片仅示意冰况，实际能否上冰还取决于当地条件。
             </p>
           </details>
-          <a class="storyNext" href="#action"><span><span class="labRange">为了减缓升温，</span>我们能做什么？</span> <svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
         </div>
       </section>
       <section id="action" class="section" aria-labelledby="actionTitle">

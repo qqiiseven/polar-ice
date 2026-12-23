@@ -1,74 +1,156 @@
-// Use the same bias-corrected freeze dates and daily convention as the annual wheel.
+// Compare the same two adjacent CMIP6 groups at both time scales.
+// Durations are ensemble statistics. Mean dates position the bands only.
 (() => {
   const day = cal[11] + 10;
   const pair = $("freezePair");
-  const rows = [...pair.querySelectorAll(".freezeRow")];
-  let lower = 1;
+  const yearRows = [...document.querySelectorAll(".yearRow")];
+  const dateRows = [...pair.querySelectorAll(".freezeRow")];
 
+  const level = t => "+" + t + "°C";
   function dateName(ordinal) {
-    const next = ordinal > 365;
-    const d = next ? ordinal - 365 : ordinal;
+    const d = (ordinal - 1) % 365 + 1;
     const month = cal.findIndex(end => end >= d);
-    return (next ? "次年 " : "") + month + " 月 " + (d - cal[month - 1]) + " 日";
+    return (ordinal > 365 ? "次年 " : "") + month + " 月 " + (d - cal[month - 1]) + " 日";
   }
 
-  function draw() {
-    const series = scenario[region];
-    const index = series.findIndex(row => row[0] === temp);
-    // Row selection keeps the same pair. Beyond it, show the nearest half-degree step.
-    if (index < lower || index > lower + 1) lower = Math.max(0, index - 1);
-    const cases = series.slice(lower, lower + 2);
+  // Aligned month divisions, including the January tail of a cross-year season.
+  for (let i = 0; i < 12; i++) {
+    const label = document.createElement("span");
+    label.textContent = i + 1;
+    label.style.flex = cal[i + 1] - cal[i];
+    $("yearMonths").append(label);
+  }
+  yearRows.forEach((button, i) => {
+    const band = button.querySelector("span");
+    if (i === 1) {
+      // Highlight both extensions on the warmer row, wrapping past Dec 31.
+      for (const part of ["early", "late", "january"]) {
+        const added = document.createElement("em");
+        added.className = part;
+        band.append(added);
+      }
+    }
+    for (const m of cal.slice(1, -1)) {
+      const line = document.createElement("i");
+      line.style.left = (100 * m / 365) + "%";
+      band.append(line);
+    }
+    function inspect(e) {
+      const box = band.getBoundingClientRect();
+      const d = 1 + Math.floor(365 * clamp((e.clientX - box.left) / box.width, 0, .99999));
+      const thin = (d >= +band.dataset.start && d < +band.dataset.end) || d + 365 < +band.dataset.end;
+      inspectAt(e, level(button.dataset.temp) + " · " + dateName(d) +
+        (thin ? "　薄冰或无冰" : "　冰厚 ≥ 10 厘米") + "（模拟）");
+    }
+    band.addEventListener("pointermove", inspect);
+    band.addEventListener("pointerleave", clearTip);
+    band.addEventListener("pointercancel", clearTip);
+  });
+
+  function drawYear(cases) {
+    const [a, b] = cases;
+    const earlier = Math.round(a[4] - b[4]);
+    const later = Math.round(b[5] - a[5]);
+    const longer = Math.round(b[2] - a[2]);
+    $("actionDays").innerHTML = "延长约 <strong>" + longer + "</strong> 天";
+    $("breakDelta").textContent = "退冰早约 " + earlier + " 天";
+    $("freezeDelta").textContent = "结冰晚约 " + later + " 天";
+    function dates(column) {
+      const first = Math.round(a[column]), last = Math.round(b[column]);
+      const end = first > 365 && last <= 396 ? (last - 365) + " 日" : dateName(last);
+      return dateName(first) + " → " + end;
+    }
+    $("breakDates").textContent = dates(4);
+    $("freezeDates").textContent = dates(5);
+    const added = (name, from, to) => {
+      const addition = yearRows[1].querySelector("." + name);
+      addition.style.left = 100 * from / 365 + "%";
+      addition.style.width = 100 * Math.max(0, to - from) / 365 + "%";
+    };
+    added("early", Math.round(b[4]) - 1, Math.round(a[4]) - 1);
+    added("late", Math.min(365, Math.round(a[5]) - 1), Math.min(365, Math.round(b[5]) - 1));
+    added("january", Math.max(0, Math.round(a[5]) - 366), Math.round(b[5]) - 366);
+    cases.forEach(([t, , duration, , melt, freeze], i) => {
+      const band = yearRows[i].querySelector("span");
+      const start = Math.round(melt), end = Math.round(freeze);
+      band.dataset.start = start;
+      band.dataset.end = end;
+      band.style.setProperty("--start", (100 * (start - 1) / 365) + "%");
+      band.style.setProperty("--end", (100 * (end - 1) / 365) + "%");
+      yearRows[i].querySelector("strong").textContent = Math.round(duration) + " 天";
+      yearRows[i].setAttribute("aria-label", level(t) + "，薄冰或无冰期约 " +
+        Math.round(duration) + " 天，平均 " + dateName(start) + "退冰，" + dateName(end) + "结冰");
+    });
+    $("freezeSummary").innerHTML = "少升温半度，哈德逊湾" + regionName() +
+      "的薄冰或无冰期就可能<strong>缩短约 " + longer + " 天</strong>。";
+    $("campusRegion").textContent = "在哈德逊湾" + regionName() + "的模拟中，全球升温从 " +
+      a[0] + "°C 增至 " + b[0] + "°C，";
+    $("campusDelay").textContent = "平均结冰日晚约 " + later + " 天。";
+  }
+
+  function drawDecember(cases) {
     const days = cases.map(row => Math.round(row[5]));
-    const difference = Math.round(cases[1][5] - cases[0][5]);
     const start = Math.min(day - 9, days[0] - 4);
     const end = Math.max(day + 9, days[1] + 4);
     const count = end - start + 1;
-    const place = regionName();
-    $("freezeRegionName").textContent = place;
-    $("freezeDelta").textContent = "结冰晚约 " + difference + " 天";
-    $("freezeDefault").hidden = lower === 1;
-    $("warmSetting").textContent = "+" + temp + "°C";
-    pair.style.setProperty("--today", (100 * (day - start + 0.5) / count) + "%");
+    pair.classList.toggle("longWindow", count > 30);
+    pair.style.setProperty("--today", (100 * (day - start + .5) / count) + "%");
     const axis = pair.querySelector(".freezeAxis");
     axis.firstElementChild.textContent = dateName(start);
     axis.lastElementChild.textContent = dateName(end);
-    rows.forEach((button, i) => {
-      const level = cases[i][0];
-      const label = "+" + level + "°C";
+    dateRows.forEach((button, i) => {
       const date = dateName(days[i]);
-      button.dataset.temp = level;
-      button.setAttribute("aria-pressed", level === temp);
-      button.setAttribute("aria-label", label + "，平均结冰日约为 " + date + "，查看 12 月 10 日的冰况");
-      button.querySelector("b").textContent = label;
-      const result = button.querySelector("strong");
-      result.textContent = date.replace(/^次年 /, "");
-      if (days[i] > 365) result.prepend("次年", document.createElement("br"));
-      const strip = button.querySelector("span");
+      const diff = days[i] - day;
+      const distance = diff === 0 ? "正逢当天" :
+        (diff > 0 ? "还差 " : "已过 ") + Math.abs(diff) + " 天";
+      button.querySelector("strong").textContent = distance;
+      button.dataset.waiting = String(diff > 0);
+      button.setAttribute("aria-label", level(cases[i][0]) + "，平均结冰日约为 " + date +
+        "，12 月 10 日" + distance);
       const cells = document.createDocumentFragment();
       for (let d = start; d <= end; d++) {
         const cell = document.createElement("i");
         if (d >= days[i]) cell.className = "frozen";
+        cell.title = dateName(d) + (d >= days[i] ? " · 冰厚 ≥ 10 厘米" : " · 薄冰或无冰");
         cells.append(cell);
       }
-      strip.replaceChildren(cells);
+      button.querySelector("span").replaceChildren(cells);
     });
-    $("freezeSummary").textContent = days[0] < day && days[1] > day
-      ? `同一天，+${cases[0][0]}°C 组已过平均结冰日约 ${day - days[0]} 天，+${cases[1][0]}°C 组还要等约 ${days[1] - day} 天。`
-      : "两种情景下，平均结冰日都" + (days[1] < day ? "早于" : "晚于") + " 12 月 10 日。";
-    $("campusRegion").textContent = "在哈德逊湾" + place + "的模拟中，全球升温从 " +
-      cases[0][0] + "°C 增至 " + cases[1][0] + "°C，";
-    $("campusDelay").textContent = "平均结冰日晚约 " + difference + " 天。";
+
+    // The photograph illustrates the selected scenario, not an observation of a bear.
+    const diff = days[cases[0][0] === temp ? 0 : 1] - day;
+    const waiting = diff > 0;
+    $("warmPhoto").dataset.pose = waiting ? "0" : "3";
+    $("warmPhoto").setAttribute("aria-label", waiting ? "岸边的北极熊，情景示意" : "冰上的北极熊，情景示意");
+    $("warmReading").textContent = level(temp) + " · 平均结冰日 " + dateName(day + diff);
+    $("warmImpact").textContent = waiting
+      ? "海冰尚薄或未形成，北极熊可能仍在岸上等待。"
+      : "冰面逐渐形成，北极熊有机会回到冰上捕猎。";
   }
 
-  rows.forEach(button => {
-    button.addEventListener("click", () => setTemp(Number(button.dataset.temp)));
-  });
-  $("freezeDefault").addEventListener("click", () => {
-    lower = 1;
-    if (temp === 2) draw();
-    else setTemp(2);
-    rows[1].focus({ preventScroll: true });
-  });
+  function draw() {
+    const lower = warmingStart;
+    const cases = scenario[region].slice(lower, lower + 2);
+    $("degree").textContent = cases.map(row => level(row[0])).join(" → ");
+    $("temp").setAttribute("aria-valuetext", level(temp) + "，对比 " + $("degree").textContent);
+    $("ticks").querySelectorAll("button").forEach((button, i) => {
+      button.classList.toggle("inPair", i === lower || i === lower + 1);
+    });
+    for (const rows of [yearRows, dateRows]) {
+      rows.forEach((button, i) => {
+        const t = cases[i][0];
+        button.dataset.temp = t;
+        button.setAttribute("aria-pressed", t === temp);
+        button.querySelector("b").textContent = level(t);
+      });
+    }
+    drawYear(cases);
+    drawDecember(cases);
+  }
+
+  for (const button of [...yearRows, ...dateRows])
+    button.onclick = () => setTemp(Number(button.dataset.temp), true);
+  $("freezeDefault").onclick = () => setTemp(2);
   window.addEventListener("atlas-freeze", draw);
   draw();
 })();
