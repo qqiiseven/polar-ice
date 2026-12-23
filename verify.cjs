@@ -210,6 +210,8 @@ async function viewport(p, width, height, name) {
   await setLab(p, false);
   await gotoSection(p, "bay");
   await bounds("#heat", "#bayEnter");
+  await bayView(p, false, "season");
+  await bounds("#earlierSeasons", "#recentSeasons");
   await bayView(p, false, "july");
   await bounds("#bayCurve");
   await bayView(p, false);
@@ -624,8 +626,9 @@ async function calendar(p) {
       Number((decade(2016, q) - decade(1989, q)).toFixed(1)),
     );
     await expectNumbers(p, "#season", low(last, q));
-    assert.equal(await read(p, "#lowChange"), (decade(2016, q) - decade(1989, q)).toFixed(1));
-    assert.equal(await read(p, "#highChange"), "24.7");
+    assert.equal(await read(p, "#lowChange"), "+" + (decade(2016, q) - decade(1989, q)).toFixed(1));
+    assert.equal(await read(p, "#highChange"), "−24.7");
+    await expectNumbers(p, "#lowKey", q);
   }
   console.log("Missing observations, heatmap and threshold checks passed.");
 }
@@ -1546,10 +1549,23 @@ async function baySeasons(p, touch = false) {
       if (pixels[i] > 205 && pixels[i + 2] === 255) n++;
     return n;
   });
-  assert(await p.locator("#bayDecades").isVisible());
-  assert.equal(await p.locator('.bayModes [aria-pressed="true"]').getAttribute("data-metric"), "loss");
-  assert.equal(await read(p, "#lowChange"), "21.4");
-  assert.equal(await read(p, "#highChange"), "24.7");
+  assert(await p.locator("#baySeasons").isVisible());
+  assert.equal(await months.inputValue(), "11");
+  assert.equal(await read(p, "#lowChange"), "+21.4");
+  assert.equal(await read(p, "#highChange"), "−24.7");
+  await expectNumbers(p, "#seasonStory", 84, 7, 11);
+  for (const [m, early, recent] of [[7, 13.2, 21.9], [9, 30, 30], [11, 16.6, 25.9]]) {
+    const button = p.locator("#recentSeasons button").nth(m - 1);
+    await button[action]();
+    assert.equal(+await months.inputValue(), m);
+    for (const id of ["#earlierSeasons", "#recentSeasons"]) {
+      assert.equal(await p.locator(id + " button").count(), 12);
+      assert.equal(await read(p, id + ' [aria-pressed="true"]'), String(m));
+    }
+    assert.equal(await read(p, "#lowDays"), early.toFixed(1) + " → " + recent.toFixed(1) + " 天");
+  }
+  assert.equal(await read(p, "#highDays"), "1.8 → 0.0 天");
+  await bayView(p, false);
   assert.equal(await months.inputValue(), "12");
   const period = (start, month) => {
     const begin = (Date.UTC(2001, month - 1, 1) - Date.UTC(2001, 0, 1)) / 86400000;

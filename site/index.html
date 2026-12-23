@@ -27,10 +27,10 @@
     <link rel="stylesheet" href="seasonal.css?v=8" />
     <link rel="stylesheet" href="glass.css?v=2" />
     <link rel="stylesheet" href="action.css?v=3" />
-    <link rel="stylesheet" href="months.css?v=4" />
+    <link rel="stylesheet" href="months.css?v=5" />
     <link rel="stylesheet" href="half-degree.css?v=1" />
     <link rel="stylesheet" href="chapters.css?v=4" />
-    <script defer src="story.js?v=23"></script>
+    <script defer src="story.js?v=24"></script>
     <script defer src="seasonal.js?v=9"></script>
     <script defer src="half-degree.js?v=1"></script>
     <script defer src="chapters.js?v=1"></script>
@@ -435,15 +435,15 @@
           <div class="bayHeading">
             <div class="kicker">02 <b></b> 时间 · 哈德逊湾</div>
             <h2 id="bayTitle">少冰的夏天更长，<span>多冰的冬天更短</span></h2>
-            <p id="seasonStory"><span>两个十年相比，</span>年均少冰日增加 <b id="lowChange"></b> 天，多冰日减少 <b id="highChange"></b> 天。</p>
+            <p id="seasonStory"></p>
           </div>
-          <div class="bayRatio">
-            <span>12 月海冰范围减少量约为 9 月的</span>
-            <strong><b id="bayMultiple"></b> 倍</strong>
+          <div class="bayRatio" aria-label="两个十年的年均天数变化">
+            <div class="lowCount">年均少冰日<strong><b id="lowChange"></b> 天</strong></div>
+            <div class="highCount">年均多冰日<strong><b id="highChange"></b> 天</strong></div>
           </div>
           <div class="bayBoard">
             <div class="bayViews" role="group" aria-label="切换海湾图表">
-              <button type="button" aria-controls="bayHistory" aria-pressed="true">比较两个十年</button>
+              <button type="button" aria-controls="bayHistory" aria-pressed="true">两个十年对比</button>
               <button type="button" aria-controls="bayMonthly" aria-pressed="false">单年海冰地图</button>
             </div>
             <figure id="bayMonthly" class="bayLocator">
@@ -473,7 +473,7 @@
                   </button>
                   <div class="monthTrack">
                     <div id="bayBars" aria-hidden="true"></div>
-                    <input id="bayMonth" type="range" min="1" max="12" value="9" step="1" aria-label="拖动切换海冰月份" />
+                    <input id="bayMonth" type="range" min="1" max="12" value="11" step="1" aria-label="拖动切换海冰月份" />
                     <div id="bayTicks" aria-label="选择月份"></div>
                   </div>
                 </div>
@@ -486,13 +486,33 @@
             </figure>
             <div id="bayHistory" class="bayFocus">
               <div class="bayModes" role="group" aria-label="选择海冰对比方式">
-                <button type="button" aria-controls="bayDecades" aria-pressed="false" data-metric="extent">还剩多少</button>
-                <button type="button" aria-controls="bayDecades" aria-pressed="true" data-metric="loss">减少多少</button>
+                <button type="button" aria-controls="baySeasons" aria-pressed="true" data-metric="season">冰季长短</button>
+                <button type="button" aria-controls="bayDecades" aria-pressed="false" data-metric="extent">月均范围</button>
+                <button type="button" aria-controls="bayDecades" aria-pressed="false" data-metric="loss">每月变化</button>
                 <button type="button" aria-controls="bayJuly" aria-pressed="false" data-metric="july">历年同日</button>
               </div>
-              <div id="bayDecades">
+              <div id="baySeasons">
+                <div class="seasonKey">
+                  <h3>每行一年，每列一天</h3>
+                  <div>
+                    <span class="lowCount" id="lowKey"></span>
+                    <span class="midCount">过渡</span>
+                    <span class="highCount">多冰 ≥ 80%</span>
+                  </div>
+                </div>
+                <div class="seasonCalendar" id="earlierSeasons"></div>
+                <div class="seasonCalendar" id="recentSeasons"></div>
+                <div class="seasonCompare" aria-live="polite" aria-atomic="true">
+                  <b id="seasonMonth"></b>
+                  <div><span>年均少冰日</span><strong id="lowDays"></strong></div>
+                  <div><span>年均多冰日</span><strong id="highDays"></strong></div>
+                </div>
+                <p class="seasonNote">以全湾历史冬季峰值为基准。点月份看变化。</p>
+              </div>
+              <div id="bayDecades" hidden>
                 <div class="bayChartHead">
                   <h3 id="bayMetric"></h3>
+                  <span id="lossRatio">12 月减少量约为 9 月的 <b id="bayMultiple"></b> 倍</span>
                   <span>万 km²</span>
                 </div>
                 <div class="bayPlot">
