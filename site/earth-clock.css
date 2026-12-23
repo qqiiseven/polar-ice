@@ -1,0 +1,192 @@
+/* A clock on the same pale glass and blue type as the other chapters. */
+.earthPoster {
+  display: grid;
+  grid-template-columns: 48% minmax(0,1fr);
+  align-items: stretch;
+  margin: auto;
+  width: min(100%, max(880px, (100svh - var(--bar) - 120px) * 2.08));
+  overflow: hidden;
+  border: 1px solid white;
+  border-radius: var(--radius);
+  background: linear-gradient(125deg,#fff 50%,#f4faff);
+  box-shadow: var(--ice-rim), 0 19px 48px -24px #145d9a48;
+  container-type: inline-size;
+}
+.earthArt {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: center;
+  background: #0879c6 url("arctic-home.jpg") center / contain no-repeat;
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.earthDial { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.clockWood { filter: drop-shadow(5px 9px 5px #042c37a3); }
+#earthSecond { filter: drop-shadow(3px 4px 2px #042c3791); }
+#earthHalo { filter: drop-shadow(0 2px 3px #083065cb); }
+#earthSet {
+  position: absolute;
+  width: 55%;
+  height: 55%;
+  left: 21.38%;
+  top: 20.19%;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+#earthSet:active { cursor: grabbing; }
+#earthAnimals button {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+#earthAnimals button:hover { outline: 2px dashed #fff8bbab; outline-offset: 1px; }
+#earthAnimals button[aria-pressed="true"]:hover { outline: none; }
+.earthArt :focus-visible { outline: 3px solid #ffec70; outline-offset: 2px; }
+.earthWords {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.7cqw;
+  padding: 3.1cqw 3.5cqw;
+  background: radial-gradient(ellipse at top right, #e0f2ff, transparent 60%);
+}
+.earthInfo, .earthTools, #earthNow, #earthHint, .earthReadout, .earthName, .earthAct {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+}
+.earthInfo, .earthTools { justify-content: space-between; }
+#action .earthInfo .kicker {
+  justify-content: flex-start;
+  font-size: clamp(11px,1.12cqw,14px);
+  letter-spacing: .14em;
+  gap: 1em;
+}
+.earthInfo .kicker b { width: 2.6em; }
+.earthReadout {
+  color: var(--text);
+  background: linear-gradient(125deg,#ffffffac,#ffffff75), var(--ice-glass);
+  border: 1px solid #fff;
+  border-radius: 32px;
+  padding: .42em .95em;
+  font-size: max(13px,1.16cqw);
+  font-weight: 550;
+  white-space: nowrap;
+  box-shadow: var(--ice-rim), var(--ice-shadow);
+  -webkit-backdrop-filter: var(--ice-blur);
+  backdrop-filter: var(--ice-blur);
+}
+#earthTime { color: var(--blue); font-size: 1.36em; line-height: 1.35; font-weight: 700; }
+#earthTitle {
+  font-size: clamp(36px,4.45cqw,58px);
+  line-height: 1.2;
+  margin: 0;
+  font-weight: 730;
+}
+.earthScript {
+  width: 54%;
+  max-width: 296px;
+  display: block;
+  margin: .45em 0 0;
+  overflow: visible;
+  transform: rotate(-2deg);
+}
+.earthStory { display: grid; gap: .7cqw; }
+.earthName { color: #055fb7; }
+.earthName .icon { width: 1.5em; height: 1.5em; }
+#earthAnimal { font-size: max(20px, 2cqw); line-height: 1.4; }
+#earthLine { color: var(--ink); line-height: 1.7; font-size: max(16px, 1.75cqw); text-wrap: pretty; }
+.earthAct {
+  padding: 1.35cqw 1.5cqw;
+  margin-top: 1.2cqw;
+  border-radius: 16px;
+  background: linear-gradient(110deg,#e1f2ff,#eaf6ff);
+  box-shadow: var(--ice-rim);
+}
+.earthAct .icon { color: var(--blue); width: 1.45em; height: 1.45em; }
+#earthAct { font-size: max(15px,1.55cqw); color: var(--ink); line-height: 1.65; font-weight: 560; text-wrap: pretty; }
+.earthTools { min-height: 42px; font-size: clamp(14px, 1.37cqw, 17px); color: var(--text); }
+.earthTools svg {
+  width: 1.25em;
+  height: 1.25em;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#earthHint svg { width: 2.35em; height: auto; color: var(--blue); stroke-width: 2.6; }
+#earthNow {
+  border-radius: 99px;
+  padding: .6em 1.1em;
+  background: linear-gradient(155deg,#1388fa,#0567d6 70%,#075dbb);
+  color: white;
+  font-weight: 620;
+  font-size: .94em;
+  line-height: 1.5;
+  box-shadow: var(--ice-rim), 0 6px 17px -6px #035bba85;
+  white-space: nowrap;
+  gap: .5em;
+}
+#earthNow:hover { box-shadow: var(--ice-rim), 0 6px 18px -4px #035bbaaa; }
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+  .earthPoster { width: min(100%,clamp(345px, (100svh - var(--bar) - 83px) * .54, 505px)); grid-template-columns: 100%; border-radius: 20px; }
+  .earthWords { padding: 4cqw 5cqw 3.5cqw; gap: 3.3cqw; }
+  .earthHeading { display: flex; align-items: center; justify-content: space-between; }
+  #earthTitle { font-size: 7cqw; }
+  .earthScript { width: 40%; margin: 0; }
+  #action .earthInfo .kicker { letter-spacing: .08em; gap: .63em; }
+  .earthInfo .kicker b { width: 1.9em; }
+  .earthReadout { padding: .45em .68em; font-size: clamp(11px, 3.1cqw, 14px); }
+  .earthStory { gap: 1.2cqw; }
+  .earthName { gap: .42em; }
+  .earthName .icon { width: 20px; height: 20px; }
+  #earthAnimal { font-size: clamp(16px, 4.9cqw, 21px); }
+  #earthLine { font-size: clamp(13px, 4.1cqw, 18px); }
+  .earthAct { padding: 2.9cqw 3.2cqw; gap: 2cqw; border-radius: 12px; }
+  .earthAct .icon { width: 18px; }
+  #earthAct { font-size: clamp(13px, 3.9cqw, 17px); }
+  .earthTools { font-size: clamp(12px, 3.7cqw, 16px); min-height: 39px; gap: 3px; }
+  #earthNow { min-height: 38px; }
+}
+@media (max-width: 360px) {
+  #earthHint { gap: .3em; }
+  #earthHint svg { width: 1.6em; }
+  #earthNow { padding-inline: .7em; }
+  .earthReadout { gap: .4em; }
+  #action .earthInfo .kicker { letter-spacing: 0; }
+  .earthInfo .kicker b { width: 1.45em; }
+}
+
+#campusActions { margin-top: clamp(15px, 3svh, 34px); }
+#campusActions summary {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  padding: 9px 18px;
+  min-height: 44px;
+  gap: .5em;
+  border-radius: 40px;
+  font-size: clamp(14px, 1.25vw, 17px);
+  color: #175b91;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+#campusActions summary::-webkit-details-marker { display: none; }
+#campusActions summary:hover { background-color: #ffffffb8; }
+#campusActions[open] summary { margin-bottom: 15px; }
+#campusActions[open] summary .icon { transform: rotate(180deg); }
+@media (min-width: 760px) and (max-width: 900px) and (orientation: landscape) {
+  #action .wrap { width: 95%; max-width: 855px; }
+}
+@media (max-width: 759px), (max-width: 900px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  #action { padding-block: 12px; }
+  #campusActions { margin-top: 9px; }
+}

@@ -1162,36 +1162,39 @@ async function populations(p) {
   assert.equal(await temperature.inputValue(), "0");
   assert.equal(await temperature.getAttribute("min"), "0");
   await gotoSection(p, "future");
-  assert.equal(await read(p, "#degree"), "0°C → +0.5°C");
+  assert.equal(await read(p, "#degree"), "0°C 基准");
   assert.equal(await p.locator("#ticks button").count(), 9);
   assert.equal(await read(p, "#ticks button:first-child"), "0°");
+  assert.equal(await read(p, "#actionDays strong"), "0");
+  await p.locator(option("#ticks", 0.5)).click();
   await expectNumbers(p, "#period", 118, 125);
   await expectNumbers(p, "#breakDates", 7, 24, 20);
   await expectNumbers(p, "#freezeDates", 11, 19, 22);
   await expectNumbers(p, "#actionDays", 7);
   await expectNumbers(p, "#campusDelay", 3);
   await p.locator(option("#ticks", 2)).click();
-  await expectNumbers(p, "#freezeDelta", 8);
-  await expectNumbers(p, "#campusDelay", 8);
-  await expectNumbers(p, "#actionDays", 16);
-  await expectNumbers(p, "#breakDelta", 8);
-  await expectNumbers(p, "#period", 155, 171);
-  await expectNumbers(p, "#breakDates", 7, 5, 6, 27);
-  await expectNumbers(p, "#freezeDates", 12, 7, 15);
-  assert.equal(await read(p, "#freezePair .freezeRow:first-of-type strong"), "已过 3 天");
+  await expectNumbers(p, "#freezeDelta", 26);
+  await expectNumbers(p, "#campusDelay", 26);
+  await expectNumbers(p, "#actionDays", 53);
+  await expectNumbers(p, "#breakDelta", 27);
+  await expectNumbers(p, "#period", 118, 171);
+  await expectNumbers(p, "#breakDates", 7, 24, 6, 27);
+  await expectNumbers(p, "#freezeDates", 11, 19, 12, 15);
+  assert.equal(await read(p, "#freezePair .freezeRow:first-of-type strong"), "已过 21 天");
   assert.equal(await read(p, "#freezePair .freezeRow:last-of-type strong"), "还差 5 天");
-  for (const [level, date, pose] of [[1.5, 7, "3"], [2, 15, "0"]]) {
+  for (const [level, month, date, pose] of [[0, 11, 19, "3"], [2, 12, 15, "0"]]) {
     const id = '#freezePair [data-temp="' + level + '"]';
     await p.locator(id).click();
-    await expectNumbers(p, "#warmReading", 12, date);
-    await expectNumbers(p, "#degree", 1.5, 2);
-    await expectNumbers(p, "#actionDays", 16);
-    await expectNumbers(p, "#campusDelay", 8);
+    await expectNumbers(p, "#warmReading", month, date);
+    assert.equal(await read(p, "#degree"), "0°C → +2°C");
+    await expectNumbers(p, "#actionDays", 53);
+    await expectNumbers(p, "#campusDelay", 26);
     assert.equal(await p.locator('.yearRow[aria-pressed="true"]').getAttribute("data-temp"), String(level));
     assert.equal(await p.locator(id).getAttribute("aria-pressed"), "true");
     assert.equal(await p.locator("#warmPhoto").getAttribute("data-pose"), pose);
-    assert.equal(+await temperature.inputValue(), level);
+    assert.equal(await temperature.inputValue(), "2");
   }
+  const axis = await read(p, ".freezeAxis");
   for (const region of [41, 42]) {
     if (region === 41) await gotoSection(p, "survey");
     await p
@@ -1217,20 +1220,27 @@ async function populations(p) {
     const survey = await read(p, "#bearChart");
     await gotoSection(p, "future");
     await setLab(p, true);
+    const base = data.scenario[region][0];
+    assert.equal(base[0], 0);
     for (const [t, n, bc, wm, melt, freeze] of data.scenario[region]) {
       await temperature.fill(String(t));
-      await expectNumbers(p, "#degree", t);
+      assert.equal(await read(p, "#degree"), t ? "0°C → +" + t + "°C" : "0°C 基准");
       await expectNumbers(p, "#projection", Math.round(bc), Math.round(wm));
-      const other = data.scenario[region].find(
-        ([level]) => level === (t === 0 ? 0.5 : t - 0.5),
-      );
-      await expectNumbers(p, "#degree", t, other[0]);
-      await expectNumbers(p, "#breakDelta", Math.round(Math.abs(melt - other[4])));
-      await expectNumbers(p, "#freezeDelta", Math.round(Math.abs(freeze - other[5])));
-      await expectNumbers(p, "#campusDelay", Math.round(Math.abs(freeze - other[5])));
-      await expectNumbers(p, "#actionDays", Math.round(Math.abs(bc - other[2])));
+      const increase = Math.round(bc - base[2]);
+      assert.equal(await read(p, "#actionDays strong"), String(increase));
+      assert.equal(await read(p, ".freezeAxis"), axis);
+      if (t > 0) {
+        await expectNumbers(p, "#breakDelta", Math.round(base[4] - melt));
+        await expectNumbers(p, "#freezeDelta", Math.round(freeze - base[5]));
+        await expectNumbers(p, "#campusDelay", Math.round(freeze - base[5]));
+        await expectNumbers(p, "#freezeSummary", increase);
+      } else {
+        assert.equal(await read(p, "#breakDelta"), "退冰日不变");
+        assert.equal(await read(p, "#freezeDelta"), "结冰日不变");
+        assert.equal(await p.locator(".yearRow[aria-pressed=true]").count(), 1);
+      }
       assert((await read(p, "#freezeSummary")).includes(region === 42 ? "西部" : "南部"));
-      const expected = [t, other[0]].sort((a, b) => a - b);
+      const expected = [0, t];
       for (const selector of [".freezeRow", ".yearRow"]) {
         const pair = await p.locator(selector).evaluateAll(rows => rows.map(r => Number(r.dataset.temp)));
         assert.deepEqual(pair, expected);
@@ -1259,11 +1269,14 @@ async function populations(p) {
     }
   }
   await p.locator(".yearRow").first().click();
-  await expectNumbers(p, "#degree", 3.5, 4);
-  assert.equal(await temperature.inputValue(), "3.5");
+  assert.equal(await read(p, "#degree"), "0°C → +4°C");
+  assert.equal(await temperature.inputValue(), "4");
+  assert.equal(await read(p, "#actionDays strong"), "101");
+  assert.match(await read(p, "#warmReading"), /^0°C/);
   await p.locator("#freezeDefault").click();
   assert.equal(await temperature.inputValue(), "0");
-  assert.equal(await read(p, "#degree"), "0°C → +0.5°C");
+  assert.equal(await read(p, "#degree"), "0°C 基准");
+  assert.equal(await read(p, "#actionDays strong"), "0");
   await expectNumbers(p, "#modelNote", 62);
   await p.locator(option("#ticks", 3)).click();
   assert.equal(await temperature.inputValue(), "3");
@@ -1274,6 +1287,7 @@ async function populations(p) {
   for (const [fraction, level] of [[0.96, "4"], [0.07, "0"]]) {
     await p.mouse.click(plot.x + plot.width * fraction, plot.y + plot.height / 2);
     assert.equal(await temperature.inputValue(), level);
+    assert.equal(await read(p, "#actionDays strong"), level === "4" ? "101" : "0");
   }
   console.log(
     "Both surveys, confidence intervals and 18 climate scenarios passed.",
@@ -1843,9 +1857,12 @@ async function storyFlow(browser) {
 
 async function dailyActions(p, touch) {
   const activate = touch ? "tap" : "click";
-  await p.locator('#letterOptions [data-time="noon"]')[activate]();
-  assert.match(await read(p, "#letterPledge"), /米饭/);
-  assert.equal(await p.locator(".campus").getAttribute("data-time"), "noon");
+  await p.locator('#earthAnimals [data-hour="3"]')[activate]();
+  assert.match(await read(p, "#earthAnimal"), /北极熊/);
+  await p.locator("#earthNow")[activate]();
+  assert.equal(await read(p, "#earthMode"), "本地时间");
+  await p.locator('#earthAnimals [data-hour="12"]')[activate]();
+  assert.match(await read(p, "#earthAnimal"), /大西洋海鹦/);
   await p.locator("#campusActions summary")[activate]();
   const previous = await read(p, "#projection");
   for (const [time, id, hour] of [

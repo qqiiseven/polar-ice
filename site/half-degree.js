@@ -1,4 +1,4 @@
-// Compare the same two adjacent CMIP6 groups at both time scales.
+// Both panels compare the selected scenario with the same regional 0°C baseline.
 // Durations are ensemble statistics. Mean dates position the bands only.
 (() => {
   const day = cal[11] + 10;
@@ -51,13 +51,12 @@
     const earlier = Math.round(a[4] - b[4]);
     const later = Math.round(b[5] - a[5]);
     const longer = Math.round(b[2] - a[2]);
-    $("actionDays").innerHTML = "延长约 <strong>" + longer + "</strong> 天";
-    $("breakDelta").textContent = "退冰早约 " + earlier + " 天";
-    $("freezeDelta").textContent = "结冰晚约 " + later + " 天";
+    $("actionDays").innerHTML = "累计增加 <strong>" + longer + "</strong> 天";
+    $("breakDelta").textContent = earlier ? "退冰早约 " + earlier + " 天" : "退冰日不变";
+    $("freezeDelta").textContent = later ? "结冰晚约 " + later + " 天" : "结冰日不变";
     function dates(column) {
       const first = Math.round(a[column]), last = Math.round(b[column]);
-      const end = first > 365 && last <= 396 ? (last - 365) + " 日" : dateName(last);
-      return dateName(first) + " → " + end;
+      return first === last ? dateName(first) : dateName(first) + " → " + dateName(last);
     }
     $("breakDates").textContent = dates(4);
     $("freezeDates").textContent = dates(5);
@@ -80,23 +79,27 @@
       yearRows[i].setAttribute("aria-label", warmingLabel(t) + "，薄冰或无冰期约 " +
         Math.round(duration) + " 天，平均 " + dateName(start) + "退冰，" + dateName(end) + "结冰");
     });
-    $("freezeSummary").innerHTML = "少升温半度，哈德逊湾" + regionName() +
-      "的薄冰或无冰期就可能<strong>缩短约 " + longer + " 天</strong>。";
-    $("campusRegion").textContent = "在哈德逊湾" + regionName() + "的模拟中，全球升温从 " +
-      a[0] + "°C 增至 " + b[0] + "°C，";
-    $("campusDelay").textContent = "平均结冰日晚约 " + later + " 天。";
+    const location = "哈德逊湾" + regionName();
+    $("freezeSummary").innerHTML = temp === 0
+      ? location + "在 0°C 基准下，每年约有 <strong>" + Math.round(a[2]) + " 天</strong>处于薄冰或无冰期。"
+      : "全球升温 " + temp + "°C 时，" + location + "每年的薄冰或无冰期比 0°C 基准<strong>多约 " + longer + " 天</strong>。";
+    $("campusRegion").textContent = "在" + location + "的模拟中，";
+    $("campusDelay").textContent = temp === 0
+      ? "0°C 基准下的平均结冰日为 " + dateName(Math.round(a[5])) + "。"
+      : "升温 " + temp + "°C 时，平均结冰日比 0°C 基准晚约 " + later + " 天。";
   }
+
+  // Keep December 10 and every day cell in the same position across both regions.
+  const freezeDates = Object.values(scenario).flatMap(rows => rows.map(row => Math.round(row[5])));
+  const start = Math.min(day, ...freezeDates) - 4;
+  const end = Math.max(day, ...freezeDates) + 4;
+  pair.style.setProperty("--today", (100 * (day - start + .5) / (end - start + 1)) + "%");
+  const axis = pair.querySelector(".freezeAxis");
+  axis.firstElementChild.textContent = dateName(start);
+  axis.lastElementChild.textContent = dateName(end);
 
   function drawDecember(cases) {
     const days = cases.map(row => Math.round(row[5]));
-    const start = Math.min(day - 9, days[0] - 4);
-    const end = Math.max(day + 9, days[1] + 4);
-    const count = end - start + 1;
-    pair.classList.toggle("longWindow", count > 30);
-    pair.style.setProperty("--today", (100 * (day - start + .5) / count) + "%");
-    const axis = pair.querySelector(".freezeAxis");
-    axis.firstElementChild.textContent = dateName(start);
-    axis.lastElementChild.textContent = dateName(end);
     dateRows.forEach((button, i) => {
       const date = dateName(days[i]);
       const diff = days[i] - day;
@@ -115,40 +118,42 @@
       }
       button.querySelector("span").replaceChildren(cells);
     });
+  }
 
-    // The photograph illustrates the selected scenario, not an observation of a bear.
-    const diff = days[cases[0][0] === temp ? 0 : 1] - day;
-    const waiting = diff > 0;
+  // Inspecting the baseline photo leaves the slider and both timelines unchanged.
+  function showExample(index) {
+    for (const rows of [yearRows, dateRows])
+      rows.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+    const row = scenario[region][index === 0 ? 0 : warmingIndex(temp)];
+    const freeze = Math.round(row[5]);
+    const waiting = freeze > day;
     $("warmPhoto").dataset.pose = waiting ? "0" : "3";
     $("warmPhoto").setAttribute("aria-label", waiting ? "岸边的北极熊，情景示意" : "冰上的北极熊，情景示意");
-    $("warmReading").textContent = warmingLabel(temp) + " · 平均结冰日 " + dateName(day + diff);
+    $("warmReading").textContent = warmingLabel(row[0]) + " · 平均结冰日 " + dateName(freeze);
     $("warmImpact").textContent = waiting
       ? "海冰尚薄或未形成，北极熊可能仍在岸上等待。"
       : "冰面逐渐形成，北极熊有机会回到冰上捕猎。";
   }
 
   function draw() {
-    const lower = warmingStart;
-    const cases = scenario[region].slice(lower, lower + 2);
-    $("degree").textContent = cases.map(row => warmingLabel(row[0])).join(" → ");
-    $("temp").setAttribute("aria-valuetext", warmingLabel(temp) + "，对比 " + $("degree").textContent);
-    $("ticks").querySelectorAll("button").forEach((button, i) => {
-      button.classList.toggle("inPair", i === lower || i === lower + 1);
-    });
-    for (const rows of [yearRows, dateRows]) {
-      rows.forEach((button, i) => {
+    const rows = scenario[region];
+    const cases = [rows[0], rows[warmingIndex(temp)]];
+    $("degree").textContent = temp === 0 ? "0°C 基准" : "0°C → " + warmingLabel(temp);
+    $("temp").setAttribute("aria-valuetext", $("degree").textContent);
+    for (const buttons of [yearRows, dateRows]) {
+      buttons.forEach((button, i) => {
         const t = cases[i][0];
         button.dataset.temp = t;
-        button.setAttribute("aria-pressed", t === temp);
         button.querySelector("b").textContent = warmingLabel(t);
       });
     }
     drawYear(cases);
     drawDecember(cases);
+    showExample(1);
   }
 
-  for (const button of [...yearRows, ...dateRows])
-    button.onclick = () => setTemp(Number(button.dataset.temp), true);
+  for (const rows of [yearRows, dateRows])
+    rows.forEach((button, i) => button.onclick = () => showExample(i));
   $("freezeDefault").onclick = () => setTemp(0);
   window.addEventListener("atlas-freeze", draw);
   draw();

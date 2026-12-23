@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="style.css?v=17" />
     <script defer fetchpriority="high" src="polar.js?v=9"></script>
     <script defer src="globe.js?v=10"></script>
-    <script defer src="app.js?v=29"></script>
+    <script defer src="app.js?v=30"></script>
     <link rel="stylesheet" href="explore.css?v=10" />
     <link rel="stylesheet" href="wildlife.css?v=13" />
     <script defer src="explore.js?v=23"></script>
@@ -28,14 +28,14 @@
     <link rel="stylesheet" href="glass.css?v=2" />
     <link rel="stylesheet" href="action.css?v=4" />
     <link rel="stylesheet" href="months.css?v=5" />
-    <link rel="stylesheet" href="half-degree.css?v=4" />
+    <link rel="stylesheet" href="half-degree.css?v=5" />
     <link rel="stylesheet" href="chapters.css?v=4" />
-    <link rel="stylesheet" href="postcard.css" />
+    <link rel="stylesheet" href="earth-clock.css?v=2" />
     <script defer src="story.js?v=25"></script>
     <script defer src="seasonal.js?v=9"></script>
-    <script defer src="half-degree.js?v=3"></script>
+    <script defer src="half-degree.js?v=4"></script>
     <script defer src="chapters.js?v=1"></script>
-    <script defer src="postcard.js"></script>
+    <script defer src="earth-clock.js?v=2"></script>
     <script defer src="ecosystem.js?v=26"></script>
   </head>
   <body id="home">
@@ -816,7 +816,7 @@
             </button>
             <a id="guideLink" href="#bear" aria-haspopup="dialog"><svg class="icon i-paw" aria-hidden="true"><use href="#i-paw" /></svg><span>北极熊图鉴</span></a>
             <a id="pairLink" href="#dayPair" aria-haspopup="dialog"><svg class="icon i-swap" aria-hidden="true"><use href="#i-swap" /></svg>同日对照</a>
-            <a id="toWarming" href="#future"><span>再暖半度，</span>冰季短多久？<svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            <a id="toWarming" href="#future"><span>全球升温，</span>冰季短多久？<svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
           </div>
         </div>
       </section>
@@ -1290,14 +1290,14 @@
           <div class="row warmtitle">
             <div>
               <div class="kicker">04 <b></b> 未来 · 升温情景</div>
-              <h2 id="freezeTitle">全球多暖半度，<span>冰季会短多久？</span></h2>
+              <h2 id="freezeTitle">全球升温，<span>冰季会短多久？</span></h2>
             </div>
             <div class="freezeRegion">
               <svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>哈德逊湾
               <div class="segments" id="fgroups" role="group" aria-label="选择哈德逊湾模拟区域"></div>
             </div>
           </div>
-          <p class="freezeLead">北极熊依靠海冰捕猎。拖动滑块，对比气候模型中海冰消退和重新冻结的时间。</p>
+          <p class="freezeLead">第一行固定在 0°C 基准。拖动滑块，看看第二行的海冰会提前多久消退、推迟多久冻结。</p>
           <div id="freezeBoard">
             <div class="warmControls">
               <div class="warmLevels">
@@ -1306,11 +1306,11 @@
               </div>
               <div class="temp-wrap">
                 <input type="range" id="temp" min="0" max="4" step="0.5" value="0"
-                  aria-label="拖动选择全球升温幅度，与相邻半度对比" aria-describedby="tempBase warmBasis" />
+                  aria-label="全球升温幅度，与 0°C 基准对比" aria-describedby="tempBase warmBasis" />
                 <div id="ticks"></div>
                 <span class="tempBase" id="tempBase">升温以 1850–1900 年全球均温为基准。<span id="tempSample"></span></span>
               </div>
-              <button id="freezeDefault" type="button" title="回看 0°C 和 +0.5°C">
+              <button id="freezeDefault" type="button" title="回到 0°C 基准">
                 <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>重置
               </button>
             </div>
@@ -1320,13 +1320,13 @@
                   <h3 id="yearQuestion">全年<span>薄冰或无冰期</span></h3>
                   <b id="actionDays"></b>
                 </div>
-                <div id="period" role="group" aria-label="两个升温情景的全年冰况，点选一行查看该情景">
+                <div id="period" role="group" aria-label="全年冰况，第一行为 0°C 基准，第二行为所选升温幅度。点选一行查看动物示意">
                   <div class="yearHead"><span>升温</span><div id="yearMonths" aria-hidden="true"></div><span>持续天数</span></div>
                   <button class="yearRow" type="button" aria-controls="warmExample"><b></b><span></span><strong></strong></button>
                   <button class="yearRow" type="button" aria-controls="warmExample"><b></b><span></span><strong></strong></button>
                 </div>
                 <div class="freezeLegend">
-                  <span>冰厚 ≥ 10 厘米</span><span>薄冰或无冰</span><span>新增时段</span>
+                  <span>冰厚 ≥ 10 厘米</span><span>薄冰或无冰</span><span>比基准新增</span>
                 </div>
                 <div class="yearEnds">
                   <div><b id="breakDelta"></b><span id="breakDates"></span></div>
@@ -1362,7 +1362,7 @@
               <a class="storyNext" href="#action">回到校园，我们能做什么？<svg class="icon i-arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
             </div>
           </div>
-          <div class="freezeCaption" id="warmBasis">CMIP6 偏差校正模拟 · 时长与日期分别取平均</div>
+          <div class="freezeCaption" id="warmBasis">CMIP6 偏差校正模拟 · 时长与日期分别取均值，差值取整</div>
           <details id="fullLab">
             <summary>
               <svg class="icon" aria-hidden="true"><use href="#i-dots" /></svg>
@@ -1390,62 +1390,98 @@
           </details>
         </div>
       </section>
-      <section id="action" class="section" aria-labelledby="actionTitle">
+      <section id="action" class="section" aria-labelledby="earthTitle">
         <div class="wrap">
-          <article class="polarLetter" aria-labelledby="actionTitle">
-            <div id="postcardArt" role="img" aria-label="夕阳下，北极熊妈妈抱着小熊。脚下的浮冰像一支正在融化的冰棒。"></div>
-            <div class="letterPaper">
-              <div class="letterHead">
-                <div class="letterRoute">05 <i></i> 校园 <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg> 哈德逊湾</div>
-                <svg id="letterPostage" aria-hidden="true" viewBox="0 0 150 88" xmlns="http://www.w3.org/2000/svg" width="150" height="88">
-                  <g transform="rotate(7 112 44)">
-                    <rect x="80" y="6" width="64" height="76" fill="#fffaf0" stroke="#86a1b6" stroke-width="2" stroke-dasharray="3 3"/>
-                    <path fill="#aedcff" d="M85 11h54v66H85z"/>
-                    <circle cx="119" cy="31" r="12" fill="#ff965e"/>
-                    <path d="m85 49 19-22 16 18 9-8 10 12v18H85Z" fill="#fff"/>
-                    <path d="m104 27 5 18 7-2 4 5 9-11-3 11 6-1 7 5v12H85V51l14-14 1 4Z" fill="#246699"/>
-                    <path d="M85 54h54v23H85Z" fill="#194e85"/>
-                    <path d="M85 57h32m7 0h15m-37 4h24" stroke="#abdfee" stroke-width="2"/>
-                    <text x="112" y="72" text-anchor="middle" fill="white" font-size="8" font-family="Arial" letter-spacing="1.5">ARCTIC</text>
+          <article class="earthPoster" aria-labelledby="earthTitle">
+            <div class="earthArt">
+              <svg class="earthDial" viewBox="0 0 1254 1254" aria-hidden="true">
+                <defs>
+                  <radialGradient id="earthRim">
+                    <stop offset=".62" stop-color="#003b51" stop-opacity="0"/>
+                    <stop offset=".87" stop-color="#003b51" stop-opacity=".36"/>
+                    <stop offset="1" stop-color="#003b51" stop-opacity=".04"/>
+                  </radialGradient>
+                  <linearGradient id="earthBark">
+                    <stop stop-color="#422615"/>
+                    <stop offset=".23" stop-color="#89532c"/>
+                    <stop offset=".45" stop-color="#cb904d"/>
+                    <stop offset=".7" stop-color="#815127"/>
+                    <stop offset="1" stop-color="#452911"/>
+                  </linearGradient>
+                  <linearGradient id="earthLeaf" x2="1" y2=".7">
+                    <stop stop-color="#ffeb5b"/><stop offset=".54" stop-color="#9acf27"/><stop offset="1" stop-color="#27843a"/>
+                  </linearGradient>
+                  <g id="earthSprig">
+                    <path d="M0 0Q-5-32-42-35Q-44-4 0 0Z" fill="url(#earthLeaf)" stroke="#50841c" stroke-width="1.8"/>
+                    <path d="M1 1Q-17-17-34-29M-16-14l-2-9m-6 3-9-1" fill="none" stroke="#437821" stroke-width="2"/>
                   </g>
-                  <g fill="none" stroke="#255982" stroke-width="1.8" opacity=".68">
-                    <path d="M4 35q14-7 28 0t28 0 28 0 16 3M4 43q14-7 28 0t28 0 28 0 16 3M4 51q14-7 28 0t28 0 28 0 16 3"/>
+                  <g id="earthTwig">
+                    <path fill="url(#earthBark)" stroke="#553319" stroke-width="2" d="M-13 6 -12-47 -14-67 -9-104 -12-128 -9-145 -10-176 -6-198 -7-232 6-233 9-207 8-186 12-166 9-132 13-112 10-81 14-55 13 6Z"/>
+                    <path d="M-5-5 -7-59 -2-96 -5-111M5-64 3-86 6-108M-4-130l2-29-3-17 5-23M3-192l-2-20" fill="none" stroke="#482708" opacity=".61" stroke-width="2.8"/>
+                    <path d="m-5-54 4-31m-5-55 2-14m0-37 2-16" fill="none" stroke="#ffe8a6" stroke-width="2" opacity=".76"/>
+                    <use href="#earthSprig" transform="translate(1 -218) rotate(18) scale(.9)"/>
+                    <use href="#earthSprig" transform="translate(3 -207) scale(-.63 .63) rotate(-8)"/>
+                    <use href="#earthSprig" transform="translate(-5 -131) rotate(-14) scale(.56)"/>
                   </g>
+                  <filter id="earthGrain" x="-6%" y="-16%" width="112%" height="132%">
+                    <feTurbulence baseFrequency=".19" numOctaves="3" result="rough"/>
+                    <feDisplacementMap in="SourceGraphic" in2="rough" scale="3.7" xChannelSelector="R" yChannelSelector="G"/>
+                  </filter>
+                </defs>
+                <g transform="translate(613 598)">
+                  <circle r="344" fill="url(#earthRim)"/>
+                  <g id="earthTicks" fill="none" stroke="#fffce6" stroke-linecap="round"></g>
+                  <g filter="drop-shadow(0px 2px 3px #05487d)"><g id="earthNumbers" fill="none" stroke="#fffef5" stroke-linecap="round" stroke-linejoin="round" stroke-width="9.5" filter="url(#earthGrain)"></g></g>
+                  <g class="clockWood">
+                    <use href="#earthTwig" id="earthHour" transform="rotate(305) scale(1.22 .72)"/>
+                    <use href="#earthTwig" id="earthMinute" transform="rotate(60)"/>
+                  </g>
+                  <g id="earthSecond">
+                    <path d="M0 60V-311" stroke="#704219" stroke-width="7" opacity=".48"/>
+                    <path d="M0 60V-311" stroke="#ffda55" stroke-width="4.3"/>
+                    <circle cy="61" r="10" fill="#ffda55" stroke="#8d5c0d" stroke-width="2"/>
+                    <path d="M0-317Q-18-299 0-281Q18-299 0-317" fill="#ffe870" stroke="#9c6a14" stroke-width="2"/>
+                  </g>
+                  <circle r="22" fill="#432817"/>
+                  <circle r="18" fill="#ce8b44" stroke="#f1b568" stroke-width="2"/>
+                  <circle r="12" fill="none" stroke="#7b461d" stroke-width="2"/>
+                  <circle r="6" fill="#704018"/>
+                </g>
+                <g id="earthHalo" visibility="hidden" fill="none" stroke="#ffec70" stroke-linecap="round" stroke-width="6">
+                  <ellipse rx="102" ry="134" stroke-dasharray="530 12 135 25" transform="rotate(-4)"/>
+                  <path d="M73-98q42 48 35 112m-195 44q21 64 77 73M-96-95l-20-10m34-6-9-25m30 18 3-18"/>
+                </g>
+              </svg>
+              <div id="earthSet" role="slider" aria-label="拨动时针" tabindex="0" aria-valuemin="1" aria-valuemax="12" aria-valuenow="12" aria-describedby="earthHint"></div>
+              <div id="earthAnimals" role="group" aria-label="点动物，拨到它对应的整点"></div>
+            </div>
+            <div class="earthWords">
+              <div class="earthInfo">
+                <div class="kicker">05 <b></b> 行动 · 地球时钟</div>
+                <div class="earthReadout"><span id="earthMode">本地时间</span> <time id="earthTime" role="timer">00:00:00</time></div>
+              </div>
+              <div class="earthHeading">
+                <h2 id="earthTitle">我们<span>共同的家</span></h2>
+                <svg class="earthScript" viewBox="0 0 502 116" aria-hidden="true">
+                  <g fill="none" stroke="#318bd6" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" filter="url(#earthGrain)">
+                    <path d="M49 24C27-24-15 88 27 76C55 69 69 2 33 26M65 42Q47 106 88 39Q75 85 97 61M102 40 94 73Q109 31 121 42"/>
+                    <path d="M166 42C160 34 132 49 149 55C177 64 148 78 139 68M191 14 174 72Q188 38 199 41C210 42 186 81 211 62"/>
+                    <path d="M236 45C229 29 202 69 218 70Q228 70 241 40Q229 86 251 60M257 40 249 69Q263 33 275 41M281 57C316 48 294 22 279 53C269 78 296 68 305 55"/>
+                    <path d="M331 43C320 30 295 67 312 68Q324 67 346 11Q323 81 346 58M380 12 364 68C372 47 389 26 391 41C389 54 381 78 402 56"/>
+                    <path d="M419 39C405 31 391 70 408 65C422 62 431 29 415 42Q425 56 439 40M441 36 434 65Q459 19 451 64C461 36 472 24 468 47Q457 77 479 53M479 51C513 36 485 23 478 49Q470 76 497 53"/>
+                  </g>
+                  <path d="M14 107 Q175 74 489 83Q245 85 41 110L77 101Z" fill="#79c5f5" filter="url(#earthGrain)"/>
                 </svg>
               </div>
-              <div class="letterText">
-                <h2 id="actionTitle">亲爱的小熊，</h2>
-                <p>下课后，穿过两排梧桐，我就到宿舍了。</p>
-                <p>你和妈妈的路，却要等海面结冰才会出现。</p>
+              <div class="earthStory" aria-live="polite" aria-atomic="true">
+                <div class="earthName"><svg class="icon" aria-hidden="true"><use href="#i-paw" /></svg><strong id="earthAnimal"></strong></div>
+                <p id="earthLine"></p>
+                <div class="earthAct"><svg class="icon" aria-hidden="true"><use href="#i-leaf" /></svg><p id="earthAct"></p></div>
               </div>
-              <div class="letterChoice">
-                <p id="letterInvite">选一件小事，这周一起少排一点碳</p>
-                <div id="letterOptions" role="group" aria-labelledby="letterInvite">
-                  <button type="button" data-time="morning" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-bike"/></svg>骑车出行</button>
-                  <button type="button" data-time="noon" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-meal"/></svg>按需打饭</button>
-                  <button type="button" data-time="evening" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>随手节电</button>
-                </div>
-                <p id="letterPledge" aria-live="polite"></p>
-                <svg id="letterPaw" aria-hidden="true" hidden viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
-                  <g transform="rotate(-14 60 60)" fill="#c44b32" stroke="#c44b32">
-                    <circle cx="60" cy="60" r="56" stroke-width="3" fill="none"/>
-                    <circle cx="60" cy="60" r="50" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
-                    <path d="M35 64c-6-10 13-28 25-28s31 18 25 28c-5 8-15 1-25 1s-20 7-25-1Z"/>
-                    <ellipse cx="51" cy="26" rx="6" ry="10" transform="rotate(-9 51 26)"/>
-                    <ellipse cx="69" cy="26" rx="6" ry="10" transform="rotate(9 69 26)"/>
-                    <ellipse cx="35" cy="37" rx="6" ry="9" transform="rotate(-32 35 37)"/>
-                    <ellipse cx="85" cy="37" rx="6" ry="9" transform="rotate(32 85 37)"/>
-                    <text x="60" y="89" font-family="sans-serif" font-weight="bold" text-anchor="middle" font-size="17" stroke="none">一周之约</text>
-                  </g>
-                </svg>
+              <div class="earthTools">
+                <span id="earthHint"><svg viewBox="0 0 50 28" aria-hidden="true"><path d="M48 21Q20 34 4 4m-2 15L3 3l15 6"/></svg>点动物，或拨动时针</span>
+                <button id="earthNow" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M12 7v5l3 2"/></svg>回到现在</button>
               </div>
-              <div class="letterFoot">
-                <button class="letterBtn" type="button" id="letterSeal"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>盖个爪印，约好一周</button>
-                <button class="letterBtn" type="button" id="letterSave" hidden><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>保存明信片</button>
-                <button type="button" id="letterEdit" hidden>改一改</button>
-                <label class="letterSign">署名<input id="letterName" type="text" maxlength="10" autocomplete="off" aria-label="署名，选填，仅用于这张明信片" placeholder="远方的朋友"/></label>
-              </div>
-              <div id="letterStatus" role="status"></div>
             </div>
           </article>
           <details id="campusActions">
@@ -1672,7 +1708,7 @@
             href="https://canwin-datahub.ad.umanitoba.ca/data/dataset/cmip6-hudson-bay-sea-ice-thickness-phenology"
             >CanWIN</a
           >
-          的多模型均值。0°C 表示相对 1850–1900 年全球平均气温的变化为零。滑块从 0°C 到 +4°C，每隔 0.5°C 一档。0°C 档取全球温度异常在 [−0.25°C, +0.25°C) 的 62 个模拟年，+0.5°C 档取 [+0.25°C, +0.75°C) 的 20 个模拟年。
+          的多模型均值。0°C 表示相对 1850–1900 年全球平均气温的变化为零。滑块从 0°C 到 +4°C，每隔 0.5°C 一档。累计变化用所选档与同一地区的 0°C 档直接相减，计算后取整。0°C 档取全球温度异常在 [−0.25°C, +0.25°C) 的 62 个模拟年，+0.5°C 档取 [+0.25°C, +0.75°C) 的 20 个模拟年。
           取选定升温水平上下各
           0.25°C（含下限、不含上限）的模拟年份分组求均值。偏差校正采用 20
           次模拟，加权方法采用 49 次模拟。两种结果之差并非置信区间。

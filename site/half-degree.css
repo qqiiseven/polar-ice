@@ -78,7 +78,7 @@
   box-shadow: 0 1px 10px #00589163, 0 0 0 1px #5da7d5;
 }
 #freezeBoard #ticks button { line-height: 24px; border-radius: 24px; }
-#ticks .inPair { background: #d4eaff; color: #065eb9; font-weight: 640; }
+#ticks button:first-child { background: #d4eaff; color: #065eb9; font-weight: 640; }
 #ticks button[aria-pressed="true"] { background: #066cdc; color: #fff; }
 #freezeDefault, #fullLab > summary {
   font-size: 14px;
@@ -203,11 +203,9 @@
   background: #ffffffbf;
   z-index: 2;
 }
-.freezeRow span { display: flex; gap: clamp(1px, .12vw, 2px); }
-.freezeRow i { flex: 1; border-radius: 3px; background: var(--thin); }
+.freezeRow span { display: flex; gap: 1px; }
+.freezeRow i { flex: 1; border-radius: 1px; background: var(--thin); }
 .freezeRow i.frozen { background: var(--frozen); }
-#freezePair.longWindow .freezeRow span { gap: 1px; }
-#freezePair.longWindow i { border-radius: 1px; }
 #freezePair .freezeRow[data-waiting="true"] strong { color: var(--warm-ink); }
 #freezePair .freezeRow[data-waiting="false"] strong { color: #0665c5; }
 #freezeToday { position: relative; color: var(--ink); z-index: 1; pointer-events: none; }
@@ -425,7 +423,8 @@
   .meanLabel { display: none; }
   .yearRow strong, .freezeRow strong { font-size: 14px; }
   .yearRow span, .freezeRow span { height: 67%; }
-  .freezeRow span { gap: 1px; }
+  .freezeRow span { gap: 0; }
+  .freezeRow i { border-radius: 0; box-shadow: inset 1px 0 #ffffff57; }
   .yearHead, .freezeHead { margin-bottom: 2px; }
   #freezeToday::after { top: calc(100% + 2px); }
   .chartTitle h3 { font-size: clamp(16px, 4.65vw, 20px); }

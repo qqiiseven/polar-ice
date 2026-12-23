@@ -13,7 +13,6 @@ let ix = 46,
   cut = 30,
   region = 41,
   temp = 0,
-  warmingStart = 0,
   exporting = location.search.includes("export");
 if (exporting) document.documentElement.classList.add("export");
 const dark = "#123d68",
@@ -851,12 +850,8 @@ function future() {
     txt(pos + 6, 25, wm.toFixed(1), alt, F + 2, "start", 680);
   show("model", 340, s, regionName() + "随全球升温变化的连续天数");
 }
-// Slider and curve pick the upper end of the comparison (except the first tick).
-// Selecting a row only changes the illustration within the current pair.
-function setTemp(t, keepPair = false) {
-  const start = keepPair ? warmingStart : Math.max(0, warmingIndex(t) - 1);
-  if (temp === t && start === warmingStart) return;
-  warmingStart = start;
+// The slider, ticks and model curve all select the second row.
+function setTemp(t) {
   temp = t;
   future();
 }
