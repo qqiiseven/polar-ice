@@ -1090,7 +1090,7 @@ $("save").onclick = async () => {
       if (sample?.kind === "ocean") {
         write($("pointCoords").textContent, 84, 339, 24, muted);
         write(
-          sample.series.filter(Boolean).length + " / 47 年有冰",
+          sample.series.filter(Boolean).length + " / 47 年本海域会结冰",
           84,
           442,
           65,

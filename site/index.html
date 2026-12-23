@@ -30,10 +30,12 @@
     <link rel="stylesheet" href="months.css?v=5" />
     <link rel="stylesheet" href="half-degree.css?v=3" />
     <link rel="stylesheet" href="chapters.css?v=4" />
+    <link rel="stylesheet" href="postcard.css" />
     <script defer src="story.js?v=25"></script>
     <script defer src="seasonal.js?v=9"></script>
     <script defer src="half-degree.js?v=2"></script>
     <script defer src="chapters.js?v=1"></script>
+    <script defer src="postcard.js"></script>
     <script defer src="ecosystem.js?v=26"></script>
   </head>
   <body id="home">
@@ -1390,84 +1392,141 @@
       </section>
       <section id="action" class="section" aria-labelledby="actionTitle">
         <div class="wrap">
-          <div class="kicker">05 <b></b> 行动 · 校园生活</div>
-          <h2 id="actionTitle">回到校园，<span>一起能省下多少？</span></h2>
-          <p class="actionLead">
-            <a href="#future" id="actionResult" title="回到升温实验调整情景">
-              <span id="campusRegion"></span><strong id="campusDelay"></strong><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>
-            </a>
-          </p>
-          <div class="campus" data-time="morning">
-            <div class="campusScene" aria-hidden="true">
-              <div class="campusSky"></div>
-              <div class="campusSun"></div>
-              <div class="campusShore"></div>
-              <div class="campusClock"><time>08:00</time><span>去地铁站</span></div>
-            </div>
-            <div class="dayPlan">
-              <div class="segments" id="dayChoices" role="group" aria-label="选择校园生活场景">
-                <button type="button" data-time="morning" aria-controls="commute" aria-pressed="true">
-                  <svg class="icon" aria-hidden="true"><use href="#i-bike" /></svg>出行
-                </button>
-                <button type="button" data-time="noon" aria-controls="lunch" aria-pressed="false">
-                  <svg class="icon" aria-hidden="true"><use href="#i-meal" /></svg>用餐
-                </button>
-                <button type="button" data-time="evening" aria-controls="study" aria-pressed="false">
-                  <svg class="icon" aria-hidden="true"><use href="#i-bulb" /></svg>用电
-                </button>
+          <article class="polarLetter" aria-labelledby="actionTitle">
+            <div id="postcardArt" role="img" aria-label="夕阳下，北极熊妈妈抱着小熊。脚下的浮冰像一支正在融化的冰棒。"></div>
+            <div class="letterPaper">
+              <div class="letterHead">
+                <div class="letterRoute">05 <i></i> 校园 <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg> 哈德逊湾</div>
+                <svg id="letterPostage" aria-hidden="true" viewBox="0 0 150 88" xmlns="http://www.w3.org/2000/svg" width="150" height="88">
+                  <g transform="rotate(7 112 44)">
+                    <rect x="80" y="6" width="64" height="76" fill="#fffaf0" stroke="#86a1b6" stroke-width="2" stroke-dasharray="3 3"/>
+                    <path fill="#aedcff" d="M85 11h54v66H85z"/>
+                    <circle cx="119" cy="31" r="12" fill="#ff965e"/>
+                    <path d="m85 49 19-22 16 18 9-8 10 12v18H85Z" fill="#fff"/>
+                    <path d="m104 27 5 18 7-2 4 5 9-11-3 11 6-1 7 5v12H85V51l14-14 1 4Z" fill="#246699"/>
+                    <path d="M85 54h54v23H85Z" fill="#194e85"/>
+                    <path d="M85 57h32m7 0h15m-37 4h24" stroke="#abdfee" stroke-width="2"/>
+                    <text x="112" y="72" text-anchor="middle" fill="white" font-size="8" font-family="Arial" letter-spacing="1.5">ARCTIC</text>
+                  </g>
+                  <g fill="none" stroke="#255982" stroke-width="1.8" opacity=".68">
+                    <path d="M4 35q14-7 28 0t28 0 28 0 16 3M4 43q14-7 28 0t28 0 28 0 16 3M4 51q14-7 28 0t28 0 28 0 16 3"/>
+                  </g>
+                </svg>
               </div>
-              <div class="dayIdeas">
-                <div id="commute"><h3>骑车去地铁站，替代单人驾车</h3></div>
-                <div id="lunch" aria-hidden="true"><h3>午餐先打小份，不够再添</h3></div>
-                <div id="study" aria-hidden="true"><h3>离开前，让闲置电脑休眠</h3></div>
+              <div class="letterText">
+                <h2 id="actionTitle">亲爱的小熊，</h2>
+                <p>下课后，穿过两排梧桐，我就到宿舍了。</p>
+                <p>你和妈妈的路，却要等海面结冰才会出现。</p>
               </div>
-              <div class="dailyDose">
-                <label for="dose" id="doseLabel"></label>
-                <input type="range" id="dose" aria-describedby="personalImpact" />
-                <output for="dose" id="doseReading"></output>
-              </div>
-              <p id="personalImpact"></p>
-              <div class="teamInputs">
-                <div class="teamLine">
-                  <label for="teamSize">参与人数</label>
-                  <div class="teamPresets" role="group" aria-label="常用人数" data-for="teamSize">
-                    <button type="button" data-n="1">1 人</button>
-                    <button type="button" data-n="30">30 人</button>
-                    <button type="button" data-n="1000">千人</button>
-                    <button type="button" data-n="10000">万人</button>
-                  </div>
-                  <label class="teamValue"><input type="number" inputmode="numeric" id="teamSize" min="1" max="100000" value="1000" aria-label="自定参与人数" />人</label>
+              <div class="letterChoice">
+                <p id="letterInvite">选一件小事，这周一起少排一点碳</p>
+                <div id="letterOptions" role="group" aria-labelledby="letterInvite">
+                  <button type="button" data-time="morning" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-bike"/></svg>骑车出行</button>
+                  <button type="button" data-time="noon" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-meal"/></svg>按需打饭</button>
+                  <button type="button" data-time="evening" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>随手节电</button>
                 </div>
-                <div class="teamLine">
-                  <label for="teamDays">坚持天数</label>
-                  <div class="teamPresets" role="group" aria-label="常用天数" data-for="teamDays">
-                    <button type="button" data-n="1">1 天</button>
-                    <button type="button" data-n="7">一周</button>
-                    <button type="button" data-n="30">30 天</button>
-                    <button type="button" data-n="100">100 天</button>
+                <p id="letterPledge" aria-live="polite"></p>
+                <svg id="letterPaw" aria-hidden="true" hidden viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+                  <g transform="rotate(-14 60 60)" fill="#c44b32" stroke="#c44b32">
+                    <circle cx="60" cy="60" r="56" stroke-width="3" fill="none"/>
+                    <circle cx="60" cy="60" r="50" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
+                    <path d="M35 64c-6-10 13-28 25-28s31 18 25 28c-5 8-15 1-25 1s-20 7-25-1Z"/>
+                    <ellipse cx="51" cy="26" rx="6" ry="10" transform="rotate(-9 51 26)"/>
+                    <ellipse cx="69" cy="26" rx="6" ry="10" transform="rotate(9 69 26)"/>
+                    <ellipse cx="35" cy="37" rx="6" ry="9" transform="rotate(-32 35 37)"/>
+                    <ellipse cx="85" cy="37" rx="6" ry="9" transform="rotate(32 85 37)"/>
+                    <text x="60" y="89" font-family="sans-serif" font-weight="bold" text-anchor="middle" font-size="17" stroke="none">一周之约</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="letterFoot">
+                <button class="letterBtn" type="button" id="letterSeal"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>盖个爪印，约好一周</button>
+                <button class="letterBtn" type="button" id="letterSave" hidden><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>保存明信片</button>
+                <button type="button" id="letterEdit" hidden>改一改</button>
+                <label class="letterSign">署名<input id="letterName" type="text" maxlength="10" autocomplete="off" aria-label="署名，选填，仅用于这张明信片" placeholder="远方的朋友"/></label>
+              </div>
+              <div id="letterStatus" role="status"></div>
+            </div>
+          </article>
+          <details id="campusActions">
+            <summary>如果大家一起做，能省下多少？<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p class="actionLead">
+              <a href="#future" id="actionResult" title="回到升温实验调整情景">
+                <span id="campusRegion"></span><strong id="campusDelay"></strong><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>
+              </a>
+            </p>
+            <div class="campus" data-time="morning">
+              <div class="campusScene" aria-hidden="true">
+                <div class="campusSky"></div>
+                <div class="campusSun"></div>
+                <div class="campusShore"></div>
+                <div class="campusClock"><time>08:00</time><span>去地铁站</span></div>
+              </div>
+              <div class="dayPlan">
+                <div class="segments" id="dayChoices" role="group" aria-label="选择校园生活场景">
+                  <button type="button" data-time="morning" aria-controls="commute" aria-pressed="true">
+                    <svg class="icon" aria-hidden="true"><use href="#i-bike" /></svg>出行
+                  </button>
+                  <button type="button" data-time="noon" aria-controls="lunch" aria-pressed="false">
+                    <svg class="icon" aria-hidden="true"><use href="#i-meal" /></svg>用餐
+                  </button>
+                  <button type="button" data-time="evening" aria-controls="study" aria-pressed="false">
+                    <svg class="icon" aria-hidden="true"><use href="#i-bulb" /></svg>用电
+                  </button>
+                </div>
+                <div class="dayIdeas">
+                  <div id="commute"><h3>骑车去地铁站，替代单人驾车</h3></div>
+                  <div id="lunch" aria-hidden="true"><h3>午餐先打小份，不够再添</h3></div>
+                  <div id="study" aria-hidden="true"><h3>离开前，让闲置电脑休眠</h3></div>
+                </div>
+                <div class="dailyDose">
+                  <label for="dose" id="doseLabel"></label>
+                  <input type="range" id="dose" aria-describedby="personalImpact" />
+                  <output for="dose" id="doseReading"></output>
+                </div>
+                <p id="personalImpact"></p>
+                <div class="teamInputs">
+                  <div class="teamLine">
+                    <label for="teamSize">参与人数</label>
+                    <div class="teamPresets" role="group" aria-label="常用人数" data-for="teamSize">
+                      <button type="button" data-n="1">1 人</button>
+                      <button type="button" data-n="30">30 人</button>
+                      <button type="button" data-n="1000">千人</button>
+                      <button type="button" data-n="10000">万人</button>
+                    </div>
+                    <label class="teamValue"><input type="number" inputmode="numeric" id="teamSize" min="1" max="100000" value="1000" aria-label="自定参与人数" />人</label>
                   </div>
-                  <label class="teamValue"><input type="number" inputmode="numeric" id="teamDays" min="1" max="365" value="100" aria-label="自定坚持天数" />天</label>
+                  <div class="teamLine">
+                    <label for="teamDays">坚持天数</label>
+                    <div class="teamPresets" role="group" aria-label="常用天数" data-for="teamDays">
+                      <button type="button" data-n="1">1 天</button>
+                      <button type="button" data-n="7">一周</button>
+                      <button type="button" data-n="30">30 天</button>
+                      <button type="button" data-n="100">100 天</button>
+                    </div>
+                    <label class="teamValue"><input type="number" inputmode="numeric" id="teamDays" min="1" max="365" value="100" aria-label="自定坚持天数" />天</label>
+                  </div>
+                </div>
+                <div id="teamImpact" aria-live="polite" aria-atomic="true">
+                  <div><span id="saveLabel"></span><strong id="saveTotal"></strong></div>
+                  <div><span id="carbonLabel"></span><strong id="carbonTotal"></strong></div>
+                </div>
+                <div class="teamNote">
+                  <span id="assumption"></span>
+                  <button type="button" id="impactMethod" aria-haspopup="dialog">怎么算的<svg class="icon" aria-hidden="true"><use href="#i-info" /></svg></button>
                 </div>
               </div>
-              <div id="teamImpact" aria-live="polite" aria-atomic="true">
-                <div><span id="saveLabel"></span><strong id="saveTotal"></strong></div>
-                <div><span id="carbonLabel"></span><strong id="carbonTotal"></strong></div>
-              </div>
-              <div class="teamNote">
-                <span id="assumption"></span>
-                <button type="button" id="impactMethod" aria-haspopup="dialog">怎么算的<svg class="icon" aria-hidden="true"><use href="#i-info" /></svg></button>
-              </div>
             </div>
-          </div>
-          <div class="impactBridge">
-            <div class="impactSize" aria-live="polite" aria-atomic="true">
-              <svg class="icon" aria-hidden="true"><use href="#i-snow" /></svg>
-              <div><span id="impactScale"></span><strong id="impactArea"></strong></div>
+            <div class="impactBridge">
+              <div class="impactSize" aria-live="polite" aria-atomic="true">
+                <svg class="icon" aria-hidden="true"><use href="#i-snow" /></svg>
+                <div><span id="impactScale"></span><strong id="impactArea"></strong></div>
+              </div>
+              <p id="impactContext"></p>
+              <button type="button" id="classWeek"><span>试算全班 30 人坚持一周</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
             </div>
-            <p id="impactContext"></p>
-            <button type="button" id="classWeek"><span>试算全班 30 人坚持一周</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
-          </div>
-          <p class="actionEnd" id="tomorrow"></p>
+            <p class="actionEnd" id="tomorrow"></p>
+          </details>
         </div>
       </section>
     </main>

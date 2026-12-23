@@ -1817,6 +1817,7 @@ async function storyFlow(browser) {
     await p.locator("#" + from + " .storyNext").click();
     await atSection(p, to);
   }
+  await p.locator("#campusActions summary").click();
   await p.locator("#actionResult").click();
   await p.waitForFunction(() => location.hash === "#future");
   await p.close();
@@ -1824,6 +1825,11 @@ async function storyFlow(browser) {
 }
 
 async function dailyActions(p, touch) {
+  const activate = touch ? "tap" : "click";
+  await p.locator('#letterOptions [data-time="noon"]')[activate]();
+  assert.match(await read(p, "#letterPledge"), /米饭/);
+  assert.equal(await p.locator(".campus").getAttribute("data-time"), "noon");
+  await p.locator("#campusActions summary")[activate]();
   const previous = await read(p, "#projection");
   for (const [time, id, hour] of [
     ["noon", "lunch", "12:00"],
