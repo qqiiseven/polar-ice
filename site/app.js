@@ -453,11 +453,11 @@ function heat() {
     cut +
     "% 阈值。切换阈值时，浅蓝色标出的少冰日随之变化，蓝色观测曲线保持不变。";
   const colors = [
-    [5, 77, 176],
-    [20, 128, 226],
-    [66, 187, 237],
-    [161, 224, 250],
     [235, 248, 255],
+    [161, 224, 250],
+    [66, 187, 237],
+    [20, 128, 226],
+    [5, 77, 176],
   ];
   const rgb = (v) => {
     if (v == null) return "#9aabba";
@@ -515,7 +515,8 @@ function heat() {
     'l8 -6 v12z"/></g>';
   s +=
     '<g id="activeCol">' +
-    line(0, top, 0, top + rh * 47, "#ffffffbd", 1.5, "4 4") +
+    line(0, top, 0, top + rh * 47, "#073d7566", 2.8, "4 4") +
+    line(0, top, 0, top + rh * 47, "#ffffffdf", 1.5, "4 4") +
     '<circle id="cursor" r="6.3" fill="#ff7141" stroke="white" stroke-width="2"/></g>';
   show(
     "heat",

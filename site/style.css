@@ -944,11 +944,11 @@ h3 {
   border-radius: 10px;
   background: linear-gradient(
     90deg,
-    #054db0,
-    #1480e2,
-    #42bbed,
+    #ebf8ff,
     #a1e0fa,
-    #ebf8ff
+    #42bbed,
+    #1480e2,
+    #054db0
   );
 }
 .key b {
